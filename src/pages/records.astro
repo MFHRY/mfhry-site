@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="记录">
+  <h1>记录</h1>
+  <p class="muted">镜像存档 · 点开即看原站完整内容</p>
+
+  <div class="grid single">
+    <a class="card" href="/standwithjensen/">
+      <div class="card-head">
+        <h3>Stand with Jensen · 致 NVIDIA 董事会的一封公开信</h3>
+        <span class="stars">整站镜像</span>
+      </div>
+      <p class="desc">三十三年值得一个答案。我们要求 NVIDIA 董事会让黄仁勋回归，直到独立调查完成并有明确证据。</p>
+      <p class="excerpt">主视觉、公开信全文、历年照片、精选留言、签名墙，全部本地存档。</p>
+      <div class="meta">
+        <span class="lang"><i style="background:#76b900"></i>镜像</span>
+        <span>每 15 分钟同步</span>
+        <span>15 种语言</span>
+      </div>
+    </a>
+  </div>
+
+  <p class="muted">
+    <a href="/records/history/">看以前和现在（每 15 分钟的统计 + 每日整页快照）→</a>
+  </p>
+
+  <style>
+    .single {
+      grid-template-columns: 1fr;
+      margin: 14px 0 10px;
+    }
+  </style>
+</Base>

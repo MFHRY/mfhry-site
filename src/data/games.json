@@ -1,0 +1,257 @@
+[
+  {
+    "slug": "gold-miner",
+    "title": "黄金矿工",
+    "desc": "经典甩钩玩法：60 秒内抓金块、钻石和福袋冲分，抓石头会拖慢你。",
+    "tag": "休闲",
+    "emoji": "⛏️",
+    "href": "/games/gold-miner/",
+    "status": "play"
+  },
+  {
+    "slug": "2048",
+    "title": "2048",
+    "desc": "方向键滑动合并数字，一路合到 2048。手机可以滑动操作。",
+    "tag": "益智",
+    "emoji": "🔢",
+    "href": "/games/2048/",
+    "status": "play"
+  },
+  {
+    "slug": "snake",
+    "title": "贪吃蛇",
+    "desc": "经典贪吃蛇：吃果子变长，越吃越快，别撞墙也别咬到自己。",
+    "tag": "街机",
+    "emoji": "🐍",
+    "href": "/games/snake/",
+    "status": "play"
+  },
+  {
+    "slug": "breakout",
+    "title": "打砖块",
+    "desc": "鼠标移动挡板，把砖块全部打掉。三颗球，逐关加速。",
+    "tag": "街机",
+    "emoji": "🧱",
+    "href": "/games/breakout/",
+    "status": "play"
+  },
+  {
+    "slug": "rhythm",
+    "title": "音游（osu 谱面）",
+    "desc": "下落式音游：直连 osu! 镜像搜歌现下谱面，25 首二次元一键曲单（アイドル、Bad Apple、One Last Kiss、World is Mine、wowaka、DECO*27、ハチ…），也能自己搜歌；键位、轨道数、判定严格度可改。",
+    "tag": "音乐",
+    "emoji": "🎵",
+    "href": "/games/rhythm/",
+    "status": "play",
+    "note": "在线下载谱面"
+  },
+  {
+    "slug": "whack",
+    "title": "打地鼠",
+    "desc": "60 秒内敲地鼠，敲中 +10、敲空扣 5，地鼠越冒越快。",
+    "tag": "休闲",
+    "emoji": "🐹",
+    "href": "/games/whack/",
+    "status": "play"
+  },
+  {
+    "slug": "jump",
+    "title": "跳一跳",
+    "desc": "按住蓄力、松手起跳，落点越准跳得越远；跳空就掉下去。",
+    "tag": "街机",
+    "emoji": "🐤",
+    "href": "/games/jump/",
+    "status": "play"
+  },
+  {
+    "slug": "tetris",
+    "title": "俄罗斯方块",
+    "desc": "经典俄罗斯方块：七种方块、消行加速、下一个预览，键盘和触屏都能玩。",
+    "tag": "街机",
+    "emoji": "🟦",
+    "href": "/games/tetris/",
+    "status": "play"
+  },
+  {
+    "slug": "maze",
+    "title": "走迷宫",
+    "desc": "随机生成的三关迷宫，方向键或滑动走到底，总用时越短越好。",
+    "tag": "益智",
+    "emoji": "🧭",
+    "href": "/games/maze/",
+    "status": "play"
+  },
+  {
+    "slug": "reversi",
+    "title": "黑白棋",
+    "desc": "8×8 翻转棋，和会抢角的电脑对弈，能赢一把不容易。",
+    "tag": "棋类",
+    "emoji": "⚪",
+    "href": "/games/reversi/",
+    "status": "play"
+  },
+  {
+    "slug": "minesweeper",
+    "title": "扫雷",
+    "desc": "9×9 经典扫雷：左键翻开、右键插旗，手机长按插旗，计时比速度。",
+    "tag": "益智",
+    "emoji": "💣",
+    "href": "/games/minesweeper/",
+    "status": "play"
+  },
+  {
+    "slug": "memory",
+    "title": "记忆翻牌",
+    "desc": "4×4 翻牌配对，记住位置，用最少的步数翻完。",
+    "tag": "益智",
+    "emoji": "🃏",
+    "href": "/games/memory/",
+    "status": "play"
+  },
+  {
+    "slug": "puzzle15",
+    "title": "数字华容道",
+    "desc": "4×4 滑块拼图，把 1–15 按顺序推回原位，计步计时。",
+    "tag": "益智",
+    "emoji": "🔢",
+    "href": "/games/puzzle15/",
+    "status": "play"
+  },
+  {
+    "slug": "gomoku",
+    "title": "五子棋",
+    "desc": "15×15 棋盘，人机对战或双人同屏；电脑会连自己的子，也会堵你的。",
+    "tag": "棋类",
+    "emoji": "⚫",
+    "href": "/games/gomoku/",
+    "status": "play"
+  },
+  {
+    "slug": "pong",
+    "title": "乒乓",
+    "desc": "最原始的对打：鼠标或手指控制球拍，和会追球的 AI 打到 7 分。",
+    "tag": "街机",
+    "emoji": "🏓",
+    "href": "/games/pong/",
+    "status": "play"
+  },
+  {
+    "slug": "flappy",
+    "title": "像素鸟",
+    "desc": "点一下拍翅膀，穿过一根根水管；撞了就重来，只看最高分。",
+    "tag": "休闲",
+    "emoji": "🐤",
+    "href": "/games/flappy/",
+    "status": "play"
+  },
+  {
+    "slug": "invaders",
+    "title": "太空侵略者",
+    "desc": "守住底线，一波波打光外星人，越打越快，漏一个就扣命。",
+    "tag": "街机",
+    "emoji": "👾",
+    "href": "/games/invaders/",
+    "status": "play"
+  },
+  {
+    "slug": "is7",
+    "title": "合成 IS-7",
+    "desc": "合并玩法：小坦克两两相撞合成更大的，一路合到 IS-7 重坦。需要联网加载。",
+    "tag": "休闲",
+    "emoji": "🪖",
+    "href": "/games/is7/",
+    "status": "play",
+    "note": "在线加载"
+  },
+  {
+    "slug": "fx-sim",
+    "title": "FX 模拟交易终端",
+    "desc": "多品种杠杆外汇模拟：1分钟 / 10分钟 / 1日 / 5天 / 1月 / 1年共享持久 K 线，跨设备同步；开多开空、杠杆、止盈止损与爆仓全都有。",
+    "tag": "模拟",
+    "emoji": "💱",
+    "href": "/games/fx-sim/",
+    "status": "play"
+  },
+  {
+    "slug": "cs16",
+    "title": "CS 1.6",
+    "desc": "play-cs.com 的浏览器版反恐精英：直接进服务器开打，不用装客户端。",
+    "tag": "FPS",
+    "emoji": "🎯",
+    "href": "/games/cs16/",
+    "status": "play",
+    "note": "第三方站"
+  },
+  {
+    "slug": "pelican",
+    "title": "鹈鹕的休息日",
+    "desc": "一只骑自行车的鹈鹕沿路前行，白天 / 日落 / 夜晚三种光景，节奏可调、能暂停。",
+    "tag": "治愈",
+    "emoji": "🚲",
+    "href": "/games/pelican/",
+    "status": "play"
+  },
+  {
+    "slug": "sokoban",
+    "title": "推箱子",
+    "desc": "经典推箱子：把箱子推到亮点上，方向键 / WASD / 滑动操作，多关卡递进。",
+    "tag": "益智",
+    "emoji": "🧱",
+    "href": "/games/sokoban/",
+    "status": "play"
+  },
+  {
+    "slug": "linklink",
+    "title": "连连看",
+    "desc": "点两张相同图案，路径不超过两个拐弯即可消除，全部消除通关。",
+    "tag": "休闲",
+    "emoji": "🔗",
+    "href": "/games/linklink/",
+    "status": "play"
+  },
+  {
+    "slug": "match3",
+    "title": "三消",
+    "desc": "交换相邻宝石，三颗同色连成一行 / 列消除，60 秒冲分。",
+    "tag": "益智",
+    "emoji": "💎",
+    "href": "/games/match3/",
+    "status": "play"
+  },
+  {
+    "slug": "sudoku",
+    "title": "数独",
+    "desc": "9×9 数独，简单到困难三档，填满不重复即通关，可提示。",
+    "tag": "益智",
+    "emoji": "🔢",
+    "href": "/games/sudoku/",
+    "status": "play"
+  },
+  {
+    "slug": "dodger",
+    "title": "飞机大战",
+    "desc": "左右躲避敌机流星，吃星得分，空格射击打敌机，越久越快。",
+    "tag": "街机",
+    "emoji": "✈️",
+    "href": "/games/dodger/",
+    "status": "play"
+  },
+  {
+    "slug": "bubble",
+    "title": "泡泡龙",
+    "desc": "瞄准射泡泡，三个同色消除，悬空泡泡会掉落，清空通关。",
+    "tag": "休闲",
+    "emoji": "🫧",
+    "href": "/games/bubble/",
+    "status": "play"
+  },
+  {
+    "slug": "huarong",
+    "title": "华容道",
+    "desc": "滑动滑块把曹操移到出口，经典三国华容道，步数越少越好。",
+    "tag": "益智",
+    "emoji": "🧩",
+    "href": "/games/huarong/",
+    "status": "play"
+  }
+]

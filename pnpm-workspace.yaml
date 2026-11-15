@@ -1,0 +1,8 @@
+packages: []
+
+strictDepBuilds: false
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd
