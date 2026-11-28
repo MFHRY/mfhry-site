@@ -458,6 +458,14 @@ window.MFHRY_SONGS = [
   {
     title: '我的喜欢 · 动画 / 乐队',
     items: [
+      { label: '余花にみとれて', artist: '25時、ナイトコードで。 / MEIKO / keeno', r2: '/api/r2?key=music/2657386320.flac', cover: '/api/r2?key=music/cover-2657386320.png&v=2', lyrics: '/api/r2?key=music/lyrics/2657386320.json', zh: '心醉余花', nc: 2657386320 },
+      { label: '転生林檎 (Game size.)', artist: '初音ミク / 天馬司 / 鳳えむ / 草薙寧々 / 神代類 / ワンダーランズ×ショウタイム', r2: '/api/r2?key=music/2643051028.flac', cover: '/api/r2?key=music/cover-2643051028.png&v=2', lyrics: '/api/r2?key=music/lyrics/2643051028.json', zh: '转生苹果（游戏剪辑版）', nc: 2643051028 },
+      { label: 'ムリムリ進化論 (Anime Size)', artist: '七音阿卡莉', r2: '/api/r2?key=music/2725686034.flac', cover: '/api/r2?key=music/cover-2725686034.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2725686034.json', zh: '无理无理进化论（动画剪辑版）', nc: 2725686034 },
+      { label: 'only my railgun -15th Anniversary version-', artist: 'fripSide', r2: '/api/r2?key=music/2639312921.flac', cover: '/api/r2?key=music/cover-2639312921.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2639312921.json', zh: '只有我的电磁炮（15 周年纪念版）', nc: 2639312921 },
+      { label: 'aLIEz (澤野弘之 LIVE）', artist: '瑞葵(mizuki)', r2: '/api/r2?key=music/1313052233.flac', cover: '/api/r2?key=music/cover-1313052233.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/1313052233.json', zh: 'aLIEz（泽野弘之现场版）', nc: 1313052233 },
+      { label: '光るなら-TV size-', artist: 'Goose house', r2: '/api/r2?key=music/29710133.flac', cover: '/api/r2?key=music/cover-29710133.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/29710133.json', zh: '若能变成光（电视剪辑版）', nc: 29710133 },
+      { label: 'Blue', artist: 'YOASOBI', r2: '/api/r2?key=music/1885363800.flac', cover: '/api/r2?key=music/cover-1885363800.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/1885363800.json', zh: '蓝色', nc: 1885363800 },
+      { label: 'KILLA', artist: 'YOASOBI', r2: '/api/r2?key=music/3458256007.flac', cover: '/api/r2?key=music/cover-3458256007.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3458256007.json', zh: '杀手', nc: 3458256007 },
       { label: '群青讃歌 (feat. 星乃一歌&花里みのり&小豆沢こはね&天馬司&宵崎奏&初音ミク)', artist: 'Eve / プロジェクトセカイ / 初音ミク / 星乃一歌 / 花里みのり / 小豆沢こはね / 天馬司 / 宵崎奏', r2: '/api/r2?key=music/1914690498.flac', cover: '/api/r2?key=music/cover-1914690498.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/1914690498.json', zh: '群青赞歌', nc: 1914690498 },
       { label: '化けの花 (Bake no hana)', artist: 'なきそ / 25時、ナイトコードで。 / KAITO', r2: '/api/r2?key=music/2638269333.flac', cover: '/api/r2?key=music/cover-2638269333.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2638269333.json', zh: '诡化之花', nc: 2638269333 },
       { label: 'ETERNAL FLAME 〜空の箱〜 (1chorus edit)', artist: 'ダイヤモンドダスト', r2: '/api/r2?key=music/2686502911.flac', cover: '/api/r2?key=music/cover-2686502911.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2686502911.json', zh: '永恒焰火·空匣（副歌剪辑版）', nc: 2686502911 },
@@ -506,6 +514,11 @@ window.MFHRY_SONGS = [
   {
     title: '我的喜欢 · 日系流行',
     items: [
+      { label: '4nim0sity|99.999999999%|', artist: 'イチ', r2: '/api/r2?key=music/2151515528.flac', cover: '/api/r2?key=music/cover-2151515528.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2151515528.json', zh: '无尽敌意', nc: 2151515528 },
+      { label: 'Crucified', artist: 'Army of Lovers', r2: '/api/r2?key=music/27491481.flac', cover: '/api/r2?key=music/cover-27491481.png&v=2', lyrics: '/api/r2?key=music/lyrics/27491481.json', zh: '钉在十字架上', nc: 27491481 },
+      { label: 'FRAGILE', artist: '山下達郎', r2: '/api/r2?key=music/28712318.flac', cover: '/api/r2?key=music/cover-28712318.png&v=2', lyrics: '/api/r2?key=music/lyrics/28712318.json', zh: '脆弱', nc: 28712318 },
+      { label: 'Rather Be', artist: 'Clean Bandit / Jess Glynne', r2: '/api/r2?key=music/28422343.flac', cover: '/api/r2?key=music/cover-28422343.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/28422343.json', zh: '愿意', nc: 28422343 },
+      { label: '根本没有这样的bgm', artist: '雷米克斯', r2: '/api/r2?key=music/3440563363.flac', cover: '/api/r2?key=music/cover-3440563363.png&v=2', nc: 3440563363 },
       { label: '真夜中のドア〜stay with me (シングルver.)', artist: '松原みき', r2: '/api/r2?key=music/1317285056.flac', cover: '/api/r2?key=music/cover-1317285056.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/1317285056.json', zh: '午夜之门～留在我身边（单曲版）', nc: 1317285056 },
       { label: '真夜中のドア〜stay with me (2023 mix)', artist: '松原みき', r2: '/api/r2?key=music/2053101040.flac', cover: '/api/r2?key=music/cover-2053101040.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2053101040.json', zh: '午夜之门～留在我身边（2023 混音版）', nc: 2053101040 },
       { label: 'poster boy', artist: '2hollis', r2: '/api/r2?key=music/2046138188.flac', cover: '/api/r2?key=music/cover-2046138188.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2046138188.json', zh: '海报男孩', nc: 2046138188 },
@@ -728,6 +741,7 @@ window.MFHRY_SONGS = [
   {
     title: '我的喜欢 · FUNK',
     items: [
+      { label: 'Lost my umbrella×Jumpstyle(丢失の雨伞)', artist: 'Trispect / broken. / Forsingwuoayn / Zcypher', r2: '/api/r2?key=music/3376552053.flac', cover: '/api/r2?key=music/cover-3376552053.jpg&v=2', zh: '丢失的雨伞×跳跃舞曲', nc: 3376552053 },
       { label: 'HOVE（FUNK）', artist: '越心', r2: '/api/r2?key=music/3441291533.flac', cover: '/api/r2?key=music/cover-3441291533.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3441291533.json', zh: 'HOVE（放克）', nc: 3441291533 },
       { label: 'MONTAGEM 486 (jumpstyle funk)', artist: 'Jamvana', r2: '/api/r2?key=music/3344733912.flac', cover: '/api/r2?key=music/cover-3344733912.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3344733912.json', zh: '混剪·486 跳跃放克', nc: 3344733912 },
       { label: 'HOMAGE FUNK', artist: 'KIXIA / KREZUS / MC KAIQUE SP', r2: '/api/r2?key=music/2752128676.flac', cover: '/api/r2?key=music/cover-2752128676.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2752128676.json', zh: '致敬放克', nc: 2752128676 },
