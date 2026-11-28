@@ -41,6 +41,11 @@
       letter-spacing:-0.01em;
       overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
     }
+    .ap-artist-link{ color:inherit; text-decoration:none; cursor:pointer;
+      border-bottom:1px solid transparent; }
+    .ap-artist-link:hover{ color:var(--ap-text); border-bottom-color:currentColor; }
+    .ap-artist-link:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:2px; }
+    .ap-artist-sep{ opacity:.5; padding:0 2px; }
     /* ---- 进度条 [65][66][67][68] ---- */
     .ap-seekwrap{ display:flex; flex-direction:column; gap:var(--ap-space-2); }
     .ap-seek{
@@ -877,6 +882,36 @@
       s.classList.toggle('ap-err', !!isErr);
     }
 
+    _artistLinks(el, value) {
+      value = value || '';
+      if (el.getAttribute('data-artists') === value) return;
+      el.setAttribute('data-artists', value);
+      el.textContent = '';
+      var names = Array.from(new Set(value.split(/\s+\/\s+/).map(function (name) {
+        return name.trim().replace(/^feat\.\s*/i, '');
+      }).filter(Boolean)));
+      if (!names.length) { el.textContent = value; return; }
+      names.forEach(function (name, i) {
+        if (i) {
+          var sep = document.createElement('span');
+          sep.className = 'ap-artist-sep';
+          sep.textContent = '/';
+          el.appendChild(sep);
+        }
+        var link = document.createElement('a');
+        link.className = 'ap-artist-link';
+        link.href = '/music/?artist=' + encodeURIComponent(name);
+        link.textContent = name;
+        link.setAttribute('aria-label', '查看作者 ' + name + ' 的歌曲');
+        link.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this._emit('ap-artist-open', { artist: name });
+        }.bind(this));
+        el.appendChild(link);
+      }, this);
+    }
+
     _syncMeta() {
       if (!this._q) return;
       var t = AP.Store.track();
@@ -884,13 +919,14 @@
       if (!t) {
         title.textContent = '未选择曲目';
         artist.textContent = this._tracks.length ? '从下方曲单挑一首' : '曲单为空';
+        artist.removeAttribute('data-artists');
         art.innerHTML = '';
         return;
       }
       var prevTitle = title.textContent;
       var nextTitle = t.zh || t.label || '未知曲目';
       title.textContent = nextTitle;
-      artist.textContent = t.artist || t.label || '';
+      this._artistLinks(artist, t.artist || t.label || '');
       /* 切歌时标题/封面轻微渐入，避免生硬跳变（尊重减弱动效） */
       var soft = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (soft && nextTitle && prevTitle !== nextTitle && title.animate) {
@@ -980,6 +1016,7 @@
           '<span class="ap-rowtime ap-num">' + (t.durText || '') + '</span>' +
           '<button class="ap-rowdel ap-focusable" type="button" data-del="' + i + '" ' +
           'aria-label="从播放列表移除 ' + esc(t.zh || t.label || '') + '">' + AP.ICON.close + '</button>';
+        self._artistLinks(row.querySelector('.ap-rowartist'), t.artist || t.label || '');
         /* 点击行切歌并自动播放（[121]）；不跳回顶部（[122] 由 scrollTop 保持实现） */
         var onClick = function () { self._select(i, true); };
         var onKey = function (ev) {
