@@ -218,8 +218,11 @@
                  0 20px 50px rgba(0,0,0,.52), 0 0 0 1px rgba(255,255,255,.10) inset;
     }
     :host([fs]) .ap-art{
-      width:78px; height:78px; border-radius:19px;
-      box-shadow:0 20px 50px rgba(0,0,0,.52), 0 0 0 1px rgba(255,255,255,.10) inset;
+      width:clamp(220px,26vw,360px); height:clamp(220px,26vw,360px); border-radius:24px;
+      box-shadow:0 24px 70px rgba(0,0,0,.56), 0 0 0 1px rgba(255,255,255,.12) inset;
+    }
+    @media (max-width:700px){
+      :host([fs]) .ap-art{ width:144px; height:144px; border-radius:20px; }
     }
     :host([fs]) .ap-title{
       font-size:17px; letter-spacing:-0.02em;
@@ -577,7 +580,7 @@
         var dir = dx < 0 ? 1 : -1;                     /* 左滑 = 下一首 */
         var nb = n > 1 ? self._tracks[(self._idx + dir + n) % n] : null;
         self.dispatchEvent(new CustomEvent('ap-swipe', {
-          detail: { dir: dir, progress: Math.min(1, Math.abs(dx) / SWITCH_AT), cover: (nb && nb.cover) || '' },
+          detail: { dir: dir, progress: Math.min(1, Math.abs(dx) / SWITCH_AT), cover: (nb && nb.cover) || '', immersive: (nb && (nb.immersive || nb.cover)) || '' },
           bubbles: true, composed: true
         }));
       };

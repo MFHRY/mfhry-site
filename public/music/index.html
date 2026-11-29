@@ -322,8 +322,8 @@
   /* ---------------- 全屏：左播放卡片 + 右滚动字幕 ---------------- */
   /* 用 fixed 铺满整个视口：Safari 全屏时 100vh 可能略小于可用高度，会露出一圈 */
   .pg-root[data-fs]{
-    position:fixed; inset:0; z-index:40; width:auto; height:auto; min-height:0;
-    overflow:hidden; color:#f5f5f7; background:#0b0b0d; isolation:isolate;
+    position:fixed; inset:0; z-index:40; width:100vw; height:100vh; height:100dvh; min-height:0;
+    padding:0; overflow:hidden; color:#f5f5f7; background:#0b0b0d; isolation:isolate;
   }
   /* 背景：当前封面放大模糊 + 暗角。inset 扩到 -28%，把模糊淡出的边缘推到屏幕外，
      否则边缘会透出一圈"淡化"的光晕（Safari 上尤其明显） */
@@ -359,6 +359,22 @@
       radial-gradient(110% 80% at 18% 0%, rgba(var(--pg-tint,10,132,255),.26), transparent 62%),
       radial-gradient(100% 70% at 88% 100%, rgba(var(--pg-tint,10,132,255),.18), transparent 60%),
       linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.72));
+  }
+  @media (max-width:700px){
+    .pg-root[data-fs]::before{
+      inset:0; transform:none; filter:none;
+      background-image:var(--fs-immersive,var(--fs-cover,none)),
+        radial-gradient(70% 60% at 22% 18%,rgba(var(--pg-tint),.34),transparent 72%),
+        radial-gradient(70% 60% at 82% 86%,rgba(var(--pg-tint),.24),transparent 74%);
+    }
+    .pg-root[data-fs]::after{
+      background-color:rgba(0,0,0,.24);
+      background-image:linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.58));
+    }
+    .pg-fs-peek{
+      inset:0; transform:none; filter:none;
+      background-image:var(--fs-peek-immersive,var(--fs-peek-cover,none));
+    }
   }
   /* 原生全屏元素同样铺满（含 Safari 前缀） */
   .pg-root[data-fs]:fullscreen,
@@ -682,11 +698,11 @@
   <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="回到歌词">歌词</button>
 </div>
 
-<script src="/songs.js?v=27"></script>
+<script src="/songs.js?v=29"></script>
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
-<script src="/music/ap-player.js?v=14"></script>
+<script src="/music/ap-player.js?v=15"></script>
 <script src="/music/ap-lyrics.js?v=5"></script>
 <script src="/music/ap-comments.js?v=4"></script>
 <script src="/music/ap-mv.js?v=5"></script>
@@ -788,7 +804,7 @@
       return {
         id: s.r2 ? ('r2:' + (s.title || '')) : ('osu:' + s.setId),
         label: s.title || '未知曲目', zh: s.title || '', artist: s.artist || '',
-        src: s.r2 || '', cover: s.cover || '', lyrics: s.lyrics || '',
+        src: s.r2 || '', cover: s.cover || '', immersive: s.immersive || '', lyrics: s.lyrics || '',
         nc: s.nc || '', mv: s.mv || null, setId: s.setId || null
       };
     });
@@ -817,7 +833,7 @@
     if (i >= 0) {
       /* 合并新字段（歌词 / 封面 / 直链 / MV），修复旧条目（原逻辑保留） */
       var dup = queue[i], changed = false;
-      ['src', 'cover', 'lyrics', 'nc', 'mv', 'artist'].forEach(function (k) {
+      ['src', 'cover', 'immersive', 'lyrics', 'nc', 'mv', 'artist'].forEach(function (k) {
         if (t[k] && dup[k] !== t[k]) { dup[k] = t[k]; changed = true; }
       });
       if (changed) {
@@ -1050,6 +1066,7 @@
     }
     if (t) {
       setTint(t.cover || '');
+      if (fsOn || rootEl.hasAttribute('data-fs')) syncFsArtwork();
       document.title = (t.zh || t.label || '音乐') + ' · mfhry.store';   /* [200] */
       saveJSON(LSH, tid(t));
       announce('正在播放 ' + (t.zh || t.label || ''));
@@ -1183,6 +1200,16 @@
     else mv.removeAttribute('fs');
   }
 
+  function syncFsArtwork() {
+    var cur = AP.Store.track();
+    var cover = (cur && cur.cover) || '';
+    var immersive = (cur && (cur.immersive || cur.cover)) || '';
+    if (cover) rootEl.style.setProperty('--fs-cover', 'url("' + cover + '")');
+    else rootEl.style.removeProperty('--fs-cover');
+    if (immersive) rootEl.style.setProperty('--fs-immersive', 'url("' + immersive + '")');
+    else rootEl.style.removeProperty('--fs-immersive');
+  }
+
   function enterFs(trigger) {
     fsTriggerEl = trigger || null;
     /* 字幕用面板里的歌词实例，先确保已挂载 */
@@ -1193,10 +1220,8 @@
       requestAnimationFrame(function () { if (ly._measure) ly._measure(); });
     });
     rootEl.setAttribute('data-fs', '');         /* 页面切两栏：左卡片 / 右字幕 */
-    /* 用当前封面做全屏背景，避免纯黑 */
-    var cur = AP.Store.track();
-    if (cur && cur.cover) rootEl.style.setProperty('--fs-cover', 'url("' + cur.cover + '")');
-    else rootEl.style.removeProperty('--fs-cover');
+    /* 电脑使用正常封面虚化铺底，手机优先使用独立沉浸图 */
+    syncFsArtwork();
     try { player.setAttribute('fs', ''); } catch (e) { }   /* 播放卡片切到玻璃全屏样式 */
     /* 卡片内列表收起，待播改到最底一排，竖向空间留给字幕（退出时还原） */
     try {
@@ -1222,6 +1247,7 @@
     fsOn = false;
     rootEl.removeAttribute('data-fs');
     rootEl.style.removeProperty('--fs-cover');
+    rootEl.style.removeProperty('--fs-immersive');
     var qb = $('fsQueue');
     if (qb) { qb.hidden = true; qb.innerHTML = ''; }
     var ly = _mods.lyrics;
@@ -1318,10 +1344,14 @@
   document.addEventListener('ap-swipe', function (ev) {
     if (!fsPeek) return;
     var d = ev.detail || {};
-    if (!fsOn || !d.progress || !d.cover) { fsPeek.style.opacity = '0'; return; }
-    if (fsPeek.dataset.cover !== d.cover) {
-      fsPeek.dataset.cover = d.cover;
-      fsPeek.style.setProperty('--fs-peek-cover', 'url("' + d.cover + '")');
+    var cover = d.cover || '';
+    var immersive = d.immersive || cover;
+    if (!fsOn || !d.progress || !immersive) { fsPeek.style.opacity = '0'; return; }
+    var key = cover + '|' + immersive;
+    if (fsPeek.dataset.cover !== key) {
+      fsPeek.dataset.cover = key;
+      fsPeek.style.setProperty('--fs-peek-cover', 'url("' + cover + '")');
+      fsPeek.style.setProperty('--fs-peek-immersive', 'url("' + immersive + '")');
     }
     fsPeek.style.opacity = String(Math.min(0.85, d.progress * 0.8).toFixed(2));
   });
@@ -1904,8 +1934,8 @@
     return {
       id: src ? ('r2:' + h.label) : ('osu:' + h.label),
       label: h.label, zh: h.zh || h.label, artist: h.artist || ho.artist || '',
-      src: src, cover: h.cover || ho.cover || '', lyrics: h.lyrics || ho.lyrics || '',
-      nc: h.nc || '', mv: h.mv || null, setId: h.setId || ho.id || null
+      src: src, cover: h.cover || ho.cover || '', immersive: h.immersive || ho.immersive || '',
+      lyrics: h.lyrics || ho.lyrics || '', nc: h.nc || '', mv: h.mv || null, setId: h.setId || ho.id || null
     };
   }
 
@@ -1917,6 +1947,25 @@
   var vol = parseFloat(localStorage.getItem(LSV));
   if (!isFinite(vol)) vol = 0.85;
   player.volume = vol;
+  var catalogCovers = Object.create(null);
+  var catalogSources = Object.create(null);
+  (window.MFHRY_SONGS || []).forEach(function (g) {
+    (g.items || []).forEach(function (h) {
+      if (h.r2) catalogSources[h.r2] = h;
+      if (!h.nc) return;
+      var prev = catalogCovers[String(h.nc)];
+      if (!prev || (!prev.r2 && h.r2)) catalogCovers[String(h.nc)] = h;
+    });
+  });
+  var coversChanged = false;
+  queue.forEach(function (t) {
+    var h = (t.nc && catalogCovers[String(t.nc)]) || (t.src && catalogSources[t.src]);
+    if (!h) return;
+    ['cover', 'immersive'].forEach(function (k) {
+      if (h[k] && t[k] !== h[k]) { t[k] = h[k]; coversChanged = true; }
+    });
+  });
+  if (coversChanged) persist();
   player.tracks = queue;
 
   var idx = loadJSON(LSI, 0) | 0;
@@ -2032,7 +2081,9 @@
         ctx = ctx || canvas.getContext('2d', { willReadFrequently: true });
         ctx.clearRect(0, 0, n, n);
         ctx.filter = 'blur(10px) saturate(155%) brightness(0.55)';
-        ctx.drawImage(img, 0, 0, n, n);
+        var scale = Math.max(n / img.naturalWidth, n / img.naturalHeight);
+        var sw = n / scale, sh = n / scale;
+        ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, n, n);
         ctx.filter = 'none';
         var px = ctx.getImageData(0, 0, n, n).data;
         /* 取四角 16x16 的平均色，作为状态栏主题色 */
@@ -2100,7 +2151,8 @@
     if (!fs) { edge = null; coverUrl = ''; paintPage(dark ? '#0b0b10' : '#f5f5f7'); return; }
     var t = null;
     try { t = window.AP && AP.Store && AP.Store.track && AP.Store.track(); } catch (e) { }
-    var url = (t && t.cover) || '';
+    var mobileFs = window.matchMedia('(max-width:700px)').matches;
+    var url = (t && (mobileFs ? (t.immersive || t.cover) : t.cover)) || '';
     if (url !== coverUrl) {
       coverUrl = url;
       edge = null;
