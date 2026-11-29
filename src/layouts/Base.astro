@@ -65,6 +65,23 @@ const pageTitle = `${title} · ${site.name}`;
     </footer>
 
     <script is:inline>
+      // 手机导航是横向滚动的：进到 文件 / 投稿 这类靠后的页面时，把当前项滚进视野
+      (function () {
+        var nav = document.querySelector('.site-header nav');
+        var active = nav && nav.querySelector('a.on');
+        if (!nav || !active) return;
+        function reveal() {
+          var nr = nav.getBoundingClientRect();
+          var ar = active.getBoundingClientRect();
+          var left = nav.scrollLeft + ar.left - nr.left - (nav.clientWidth - ar.width) / 2;
+          nav.scrollLeft = Math.max(0, left);
+        }
+        requestAnimationFrame(reveal);
+        window.addEventListener('load', reveal, { once: true });
+      })();
+    </script>
+
+    <script is:inline>
       // 前端错误上报：/api/log → D1 client_errors（每页最多 8 条，localhost 不上报）
       (function () {
         if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
