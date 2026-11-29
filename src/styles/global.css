@@ -729,6 +729,13 @@ a.game:hover {
   font-size: 13px;
   color: var(--muted);
 }
+.footer-links {
+  display: flex;
+  gap: 16px;
+}
+.footer-links a {
+  color: var(--accent);
+}
 
 @media (max-width: 560px) {
   .hero {

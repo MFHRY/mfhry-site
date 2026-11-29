@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 
 <Base title="记录">
   <h1>记录</h1>
-  <p class="muted">镜像存档 · 点开即看原站完整内容</p>
+  <p class="muted">网站镜像存档与匿名设备数据</p>
 
   <div class="grid single">
     <a class="card" href="/standwithjensen/">
@@ -18,6 +18,20 @@ import Base from '../layouts/Base.astro';
         <span class="lang"><i style="background:#76b900"></i>镜像</span>
         <span>每 15 分钟同步</span>
         <span>15 种语言</span>
+      </div>
+    </a>
+
+    <a class="card" href="/device-stats/">
+      <div class="card-head">
+        <h3>设备性能统计</h3>
+        <span class="stars">匿名采集</span>
+      </div>
+      <p class="desc">查看访客设备性能强劲、适中、较弱的占比，了解本站访客的整体设备水平。</p>
+      <p class="excerpt">每台设备每天轻量测试一次，不记录 IP、精确型号或浏览记录。</p>
+      <div class="meta">
+        <span class="lang"><i style="background:var(--accent)"></i>实时汇总</span>
+        <span>强 / 中 / 弱</span>
+        <span>隐私优先</span>
       </div>
     </a>
   </div>
