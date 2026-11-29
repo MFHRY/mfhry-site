@@ -219,16 +219,82 @@
 
   /* 作者详情 */
   .pg-artist-page{ min-width:0; }
-  .pg-artist-head{ display:flex; align-items:flex-start; gap:20px; margin:0 0 24px;
-    padding-bottom:20px; border-bottom:1px solid var(--pg-divider); }
+  .pg-artist-head{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:20px;
+    margin:0 0 20px; padding-bottom:20px; border-bottom:1px solid var(--pg-divider); }
   .pg-artist-back{ flex:0 0 auto; min-height:44px; padding:0 14px; border:1px solid var(--pg-divider);
     border-radius:12px; background:rgba(255,255,255,.55); color:var(--pg-text);
     font:inherit; font-size:13px; cursor:pointer; }
   .pg-root[data-theme="dark"] .pg-artist-back{ background:rgba(28,28,30,.65); }
   .pg-artist-back:hover{ background:rgba(0,0,0,.06); }
-  .pg-artist-head h2{ margin:0; font-size:24px; line-height:1.3; overflow-wrap:anywhere; }
-  .pg-artist-head p{ margin:7px 0 0; color:var(--pg-text-2); font-size:13px; }
-  @media (max-width:520px){ .pg-artist-head{ gap:12px; } .pg-artist-head h2{ font-size:20px; } }
+  .pg-artist-ident{ display:flex; align-items:center; gap:16px; min-width:0; }
+  .pg-artist-avatar{ width:76px; height:76px; flex:0 0 76px; border-radius:50%; object-fit:cover;
+    border:1px solid var(--pg-divider); background:rgba(255,255,255,.5);
+    box-shadow:0 10px 24px -14px rgba(0,0,0,.35); }
+  .pg-root[data-theme="dark"] .pg-artist-avatar{ background:rgba(28,28,30,.65); }
+  .pg-artist-copy{ min-width:0; }
+  .pg-artist-head h2{ margin:0; font-size:clamp(22px,3.4vw,30px); line-height:1.22; overflow-wrap:anywhere;
+    letter-spacing:-.025em; }
+  .pg-artist-head p{ margin:6px 0 0; color:var(--pg-text-2); font-size:13px; }
+  .pg-artist-stats{ font-variant-numeric:tabular-nums; }
+  .pg-artist-profile{ margin:0 0 24px; padding:18px 20px 20px; border:1px solid var(--pg-divider);
+    border-radius:20px; background:
+      radial-gradient(120% 160% at 8% -30%,rgba(10,132,255,.11),transparent 58%),
+      rgba(255,255,255,.46); }
+  .pg-root[data-theme="dark"] .pg-artist-profile{ background:
+      radial-gradient(120% 160% at 8% -30%,rgba(10,132,255,.13),transparent 58%),
+      rgba(28,28,30,.5); }
+  .pg-artist-profile[hidden]{ display:none !important; }
+  .pg-ap-loading,.pg-ap-empty{ margin:0; color:var(--pg-text-2); font-size:13px; line-height:1.7; }
+  .pg-ap-head{ display:flex; align-items:baseline; gap:10px; margin:0 0 8px; }
+  .pg-ap-head h3{ margin:0; font-size:14px; font-weight:650; letter-spacing:-.01em; }
+  .pg-ap-head span{ color:var(--pg-text-2); font-size:11.5px; letter-spacing:.04em; }
+  .pg-ap-bio{ margin:0; color:var(--pg-text); font-size:13.5px; line-height:1.82; white-space:pre-line;
+    overflow-wrap:anywhere; }
+  .pg-ap-bio.is-clamped{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  .pg-ap-more{ margin:7px 0 0; padding:0; border:0; background:none; color:rgba(10,132,255,.95);
+    font:inherit; font-size:12.5px; cursor:pointer; }
+  .pg-ap-rep{ margin-top:18px; padding-top:16px; border-top:1px solid var(--pg-divider); }
+  .pg-rep-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .pg-rep{ display:grid; grid-template-columns:34px minmax(0,1fr); align-items:center; gap:10px;
+    min-height:64px; padding:8px; border:1px solid transparent; border-radius:12px; box-sizing:border-box;
+    color:var(--pg-text); transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+  .pg-rep:hover{ color:var(--pg-text); background:rgba(255,255,255,.62); border-color:var(--pg-divider);
+    transform:translateY(-1px); }
+  .pg-root[data-theme="dark"] .pg-rep:hover{ background:rgba(255,255,255,.06); }
+  .pg-rep img,.pg-rep .ph{ width:34px; height:34px; border-radius:9px; object-fit:cover;
+    background:rgba(0,0,0,.08); }
+  .pg-root[data-theme="dark"] .pg-rep img,.pg-root[data-theme="dark"] .pg-rep .ph{ background:rgba(255,255,255,.08); }
+  .pg-rep-copy{ min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .pg-rep-title{ display:flex; align-items:baseline; gap:6px; min-width:0; font-size:13px; font-weight:600;
+    line-height:1.38; }
+  .pg-rep-title b{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pg-rep-title i{ flex:0 0 auto; color:var(--pg-text-2); font-size:10.5px; font-style:normal; font-weight:400; }
+  .pg-rep-album{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pg-text-2);
+    font-size:11.5px; line-height:1.4; }
+  .pg-artist-local-head{ margin-top:2px; }
+  @media (max-width:1000px){
+    .pg-rep-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  @media (max-width:700px){
+    .pg-artist-head{ gap:14px; }
+    .pg-artist-avatar{ width:60px; height:60px; flex-basis:60px; }
+    .pg-artist-ident{ gap:12px; }
+    .pg-rep-grid{ grid-template-columns:1fr; }
+  }
+  @media (max-width:520px){
+    .pg-artist-head{ grid-template-columns:1fr; align-items:start; gap:12px; }
+    .pg-artist-back{ justify-self:start; min-height:40px; }
+    .pg-artist-profile{ padding:16px; border-radius:16px; }
+    .pg-artist-head h2{ font-size:22px; }
+  }
+  @media (max-width:600px){
+    .pg-bar{ display:block; padding-bottom:8px; margin-bottom:18px; }
+    .pg-bar h1{ margin-bottom:4px; }
+    .pg-nav{ margin-left:0; flex-wrap:nowrap; overflow-x:auto; gap:2px;
+      scrollbar-width:none; -ms-overflow-style:none; }
+    .pg-nav::-webkit-scrollbar{ display:none; }
+    .pg-nav a{ flex:0 0 auto; }
+  }
 
   /* 内联 toast：圆角 12px，2s 自动消失 [203][204] */
   .pg-toast{
@@ -587,10 +653,18 @@
     <section class="pg-artist-page" id="artistPage" aria-labelledby="artistName" hidden>
       <div class="pg-artist-head">
         <button class="pg-artist-back" id="artistBack" type="button">返回曲单</button>
-        <div>
-          <h2 id="artistName"></h2>
-          <p id="artistMeta"></p>
+        <div class="pg-artist-ident">
+          <img class="pg-artist-avatar" id="artistAvatar" alt="" width="76" height="76" loading="lazy" decoding="async" hidden />
+          <div class="pg-artist-copy">
+            <h2 id="artistName"></h2>
+            <p id="artistMeta"></p>
+            <p class="pg-artist-stats" id="artistStats" hidden></p>
+          </div>
         </div>
+      </div>
+      <div class="pg-artist-profile" id="artistProfile" aria-live="polite" hidden></div>
+      <div class="pg-cathead pg-artist-local-head">
+        <h2 class="pg-gtitle" style="margin:0">本站收录</h2>
       </div>
       <div class="pg-catalog" id="artistCatalog"></div>
     </section>
@@ -608,7 +682,7 @@
   <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="回到歌词">歌词</button>
 </div>
 
-<script src="/songs.js?v=26"></script>
+<script src="/songs.js?v=27"></script>
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
@@ -1282,7 +1356,9 @@
   var artistListOpen = false;
   var artistPageOpen = false;
   var artistScroll = 0;
+  var artistProfileSerial = 0;
   var ART_SHOW = 10;
+  var ARTIST_PROFILE_TTL = 3 * 24 * 60 * 60 * 1000;
 
   function artistsOf(h) {
     return Array.from(new Set((h.artist || '').split(/\s+\/\s+/).map(function (name) {
@@ -1351,6 +1427,187 @@
     syncArtistsPanel();
   }
 
+  function hideArtistProfile() {
+    artistProfileSerial++;
+    var box = $('artistProfile'), avatar = $('artistAvatar'), stats = $('artistStats');
+    if (box) { box.hidden = true; box.textContent = ''; }
+    if (avatar) { avatar.hidden = true; avatar.removeAttribute('src'); }
+    if (stats) { stats.hidden = true; stats.textContent = ''; }
+  }
+
+  function applyArtistNeteaseMeta(name, data) {
+    if (artistFilter !== name || !data || !data.artist) return;
+    var avatar = $('artistAvatar'), stats = $('artistStats');
+    if (avatar && data.artist.avatar) {
+      avatar.src = data.artist.avatar + (data.artist.avatar.indexOf('?') === -1 ? '?param=160y160' : '');
+      avatar.alt = name + ' 头像';
+      avatar.hidden = false;
+    }
+    if (stats) {
+      var bits = [];
+      if (data.artist.musicSize) bits.push(data.artist.musicSize + ' 首单曲');
+      if (data.artist.albumSize) bits.push(data.artist.albumSize + ' 张专辑');
+      stats.textContent = '网易云音乐' + (bits.length ? ' · ' + bits.join(' · ') : '');
+      stats.hidden = false;
+    }
+  }
+
+  function renderArtistProfile(name, data) {
+    var box = $('artistProfile');
+    if (!box || artistFilter !== name) return;
+    box.hidden = false;
+    box.textContent = '';
+    applyArtistNeteaseMeta(name, data);
+    if (!data || !data.matched || (!data.bio && !(data.topSongs || []).length)) {
+      var empty = document.createElement('p');
+      empty.className = 'pg-ap-empty';
+      empty.textContent = '网易云暂未匹配到这位歌手，下面是本站收录的曲目。';
+      box.appendChild(empty);
+      return;
+    }
+
+    if (data.bio) {
+      var head = document.createElement('div');
+      head.className = 'pg-ap-head';
+      var title = document.createElement('h3');
+      title.textContent = '网易云简介';
+      head.appendChild(title);
+      box.appendChild(head);
+      var bio = document.createElement('p');
+      bio.className = 'pg-ap-bio';
+      bio.textContent = data.bio;
+      if (data.bio.length > 220) {
+        bio.classList.add('is-clamped');
+        var more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'pg-ap-more';
+        more.textContent = '展开完整简介';
+        more.setAttribute('aria-expanded', 'false');
+        more.addEventListener('click', function () {
+          var open = bio.classList.toggle('is-clamped');
+          more.textContent = open ? '展开完整简介' : '收起简介';
+          more.setAttribute('aria-expanded', String(!open));
+        });
+        box.appendChild(bio);
+        box.appendChild(more);
+      } else {
+        box.appendChild(bio);
+      }
+    }
+
+    var songs = data.topSongs || [];
+    if (!songs.length) return;
+    var rep = document.createElement('div');
+    rep.className = 'pg-ap-rep';
+    var repHead = document.createElement('div');
+    repHead.className = 'pg-ap-head';
+    var repTitle = document.createElement('h3');
+    repTitle.textContent = '网易云代表作';
+    var repCount = document.createElement('span');
+    repCount.textContent = 'TOP ' + songs.length;
+    repHead.appendChild(repTitle);
+    repHead.appendChild(repCount);
+    rep.appendChild(repHead);
+
+    var grid = document.createElement('div');
+    grid.className = 'pg-rep-grid';
+    songs.forEach(function (song) {
+      var id = String(song.id || '').replace(/\D/g, '');
+      if (!id) return;
+      var link = document.createElement('a');
+      link.className = 'pg-rep';
+      link.href = 'https://music.163.com/song?id=' + id;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      link.title = '在网易云打开《' + (song.name || '') + '》';
+      if (song.cover) {
+        var cover = document.createElement('img');
+        cover.src = song.cover + (song.cover.indexOf('?') === -1 ? '?param=120y120' : '');
+        cover.alt = '';
+        cover.loading = 'lazy';
+        cover.decoding = 'async';
+        cover.referrerPolicy = 'no-referrer';
+        cover.addEventListener('error', function () { cover.hidden = true; });
+        link.appendChild(cover);
+      } else {
+        var ph = document.createElement('span');
+        ph.className = 'ph';
+        ph.setAttribute('aria-hidden', 'true');
+        link.appendChild(ph);
+      }
+      var copy = document.createElement('span');
+      copy.className = 'pg-rep-copy';
+      var line = document.createElement('span');
+      line.className = 'pg-rep-title';
+      var titleText = document.createElement('b');
+      titleText.textContent = song.name || '';
+      line.appendChild(titleText);
+      if (song.alias && song.alias !== song.name && song.alias.length <= 14) {
+        var alias = document.createElement('i');
+        alias.textContent = song.alias;
+        line.appendChild(alias);
+      }
+      copy.appendChild(line);
+      if (song.album && song.album !== song.name) {
+        var album = document.createElement('span');
+        album.className = 'pg-rep-album';
+        album.textContent = song.album;
+        copy.appendChild(album);
+      }
+      link.appendChild(copy);
+      grid.appendChild(link);
+    });
+    if (grid.children.length) {
+      rep.appendChild(grid);
+      box.appendChild(rep);
+    }
+  }
+
+  function loadArtistProfile(name) {
+    var box = $('artistProfile');
+    if (!box) return;
+    var serial = ++artistProfileSerial;
+    var avatar = $('artistAvatar'), stats = $('artistStats');
+    if (avatar) { avatar.hidden = true; avatar.removeAttribute('src'); }
+    if (stats) { stats.hidden = true; stats.textContent = ''; }
+    box.hidden = false;
+    box.textContent = '';
+    var loading = document.createElement('p');
+    loading.className = 'pg-ap-loading';
+    loading.textContent = '正在读取网易云简介与代表作…';
+    box.appendChild(loading);
+
+    var cacheKey = 'mfhry-artist-profile:' + name;
+    try {
+      var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && cached.at && Date.now() - cached.at < ARTIST_PROFILE_TTL && cached.data) {
+        renderArtistProfile(name, cached.data);
+        return;
+      }
+    } catch (e) { }
+
+    fetch('/api/artist-profile?name=' + encodeURIComponent(name), { headers: { accept: 'application/json' } })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.json();
+      })
+      .then(function (data) {
+        if (serial !== artistProfileSerial || artistFilter !== name || data.error) return;
+        renderArtistProfile(name, data);
+        if (data.matched) {
+          try { localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { }
+        }
+      })
+      .catch(function () {
+        if (serial !== artistProfileSerial || artistFilter !== name) return;
+        box.textContent = '';
+        var failed = document.createElement('p');
+        failed.className = 'pg-ap-empty';
+        failed.textContent = '网易云简介暂时加载失败，请稍后再试。';
+        box.appendChild(failed);
+      });
+  }
+
   function openArtist(name, push) {
     name = (name || '').trim();
     if (!name) return;
@@ -1371,6 +1628,7 @@
     document.title = name + ' · 音乐 · mfhry.store';
     renderArtists();
     renderCatalog($('artistCatalog'));
+    loadArtistProfile(name);
     if (push) history.pushState({ artist: name }, '', '/music/?artist=' + encodeURIComponent(name));
     window.scrollTo({ top: 0, behavior: 'auto' });
     announce('已打开作者 ' + name + ' 的详情，共 ' + count + ' 首');
@@ -1383,6 +1641,7 @@
     $('artistPage').hidden = true;
     $('mainGrid').hidden = false;
     $('artistCatalog').textContent = '';
+    hideArtistProfile();
     document.title = '音乐 · mfhry.store';
     renderArtists();
     renderCatalog();

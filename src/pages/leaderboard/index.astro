@@ -313,8 +313,9 @@ import Base from '../../layouts/Base.astro';
   .tablewrap {
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    overflow: hidden;
+    overflow-x: auto;
     background: var(--card);
+    -webkit-overflow-scrolling: touch;
   }
   table.board {
     width: 100%;

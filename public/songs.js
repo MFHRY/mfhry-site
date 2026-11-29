@@ -508,7 +508,12 @@ window.MFHRY_SONGS = [
       { label: 'ショウタイム・ルーラー (feat. 天馬司&鳳えむ&草薙寧々&神代類&鏡音リン)', artist: 'ワンダーランズ×ショウタイム / 鏡音リン / 天馬司 / 鳳えむ / 草薙寧々 / 神代類', r2: '/api/r2?key=music/2038892592.mp3', cover: '/api/r2?key=music/cover-2038892592.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2038892592.json', zh: '开幕时刻的支配者', nc: 2038892592 },
       { label: '強風オールバック (feat. 鏡音リン&天馬司&鳳えむ&草薙寧々&神代類)', artist: 'ワンダーランズ×ショウタイム / 鏡音リン / ゆこぴ', r2: '/api/r2?key=music/2132951282.mp3', cover: '/api/r2?key=music/cover-2132951282.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2132951282.json', zh: '强风大背头', nc: 2132951282 },
       { label: '混沌ブギ (Game size.)', artist: 'ワンダーランズ×ショウタイム / KAITO / 天馬司 / 鳳えむ / 草薙寧々 / 神代類', r2: '/api/r2?key=music/2688448360.flac', cover: '/api/r2?key=music/cover-2688448360.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2688448360.json', zh: '混沌布吉', nc: 2688448360 },
-      { label: '1000年生きてる (feat. 天馬司&鳳えむ&草薙寧々&神代類&巡音ルカ)', artist: 'ワンダーランズ×ショウタイム / いよわ / 巡音ルカ', r2: '/api/r2?key=music/2707003981.mp3', cover: '/api/r2?key=music/cover-2707003981.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2707003981.json', zh: '存活千年', nc: 2707003981 }
+      { label: '1000年生きてる (feat. 天馬司&鳳えむ&草薙寧々&神代類&巡音ルカ)', artist: 'ワンダーランズ×ショウタイム / いよわ / 巡音ルカ', r2: '/api/r2?key=music/2707003981.mp3', cover: '/api/r2?key=music/cover-2707003981.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2707003981.json', zh: '存活千年', nc: 2707003981 },
+      { label: 'Duvet', artist: 'Bôa', r2: '/api/r2?key=music/3956911.flac', cover: '/api/r2?key=music/cover-3956911.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3956911.json', zh: 'Duvet（玲音 片头曲）', nc: 3956911 },
+      { label: 'レクイエム', artist: '柊奈绪', r2: '/api/r2?key=music/583503.flac', cover: '/api/r2?key=music/cover-583503.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/583503.json', zh: '安魂曲（黄昏少女×失忆 插曲）', nc: 583503 },
+      { label: 'Barricades', artist: '澤野弘之 / R!N/Gemie / mpi / Yosh', r2: '/api/r2?key=music/482636088.flac', cover: '/api/r2?key=music/cover-482636088.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/482636088.json', zh: '壁垒（进击的巨人 第二季）', nc: 482636088 },
+      { label: 'aLIEz', artist: '瑞葵(mizuki) / SawanoHiroyuki[nZk]', r2: '/api/r2?key=music/29307041.flac', cover: '/api/r2?key=music/cover-29307041.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/29307041.json', zh: 'aLIEz（泽野弘之原版）', nc: 29307041 },
+      { label: '鳥の詩', artist: 'Lia', r2: '/api/r2?key=music/28151022.flac', cover: '/api/r2?key=music/cover-28151022.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/28151022.json', zh: '鸟之诗（完整版）', nc: 28151022 }
     ]
   },
   {
@@ -735,7 +740,8 @@ window.MFHRY_SONGS = [
       { label: 'ピーキーピーキー', artist: 'ゆーり(Yuri)', r2: '/api/r2?key=music/2161762180.mp3', cover: '/api/r2?key=music/cover-2161762180.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2161762180.json', zh: '叽叽喳喳', nc: 2161762180 },
       { label: 'ウシロジカン', artist: 'ゆーり(Yuri) / 原口沙輔', r2: '/api/r2?key=music/2665581074.mp3', cover: '/api/r2?key=music/cover-2665581074.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2665581074.json', zh: '消极时间', nc: 2665581074 },
       { label: 'ビジネスバタ', artist: 'ゆーり(Yuri) / 原口沙輔', r2: '/api/r2?key=music/3316734644.mp3', cover: '/api/r2?key=music/cover-3316734644.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3316734644.json', zh: '社畜狂想曲', nc: 3316734644 },
-      { label: '将棋一番！', artist: 'ゆこぴ / 歌愛ユキ', r2: '/api/r2?key=music/3410708242.mp3', cover: '/api/r2?key=music/cover-3410708242.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3410708242.json', nc: 3410708242 }
+      { label: '将棋一番！', artist: 'ゆこぴ / 歌愛ユキ', r2: '/api/r2?key=music/3410708242.mp3', cover: '/api/r2?key=music/cover-3410708242.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3410708242.json', nc: 3410708242 },
+      { label: 'はじまりの曲 (バンドアレンジVer.)', artist: '厚揚げろが。', r2: '/api/r2?key=music/3427387737.flac', cover: '/api/r2?key=music/cover-3427387737.jpg&v=2', zh: '开始之歌（乐队改编版）', nc: 3427387737 }
     ]
   },
   {
@@ -770,6 +776,7 @@ window.MFHRY_SONGS = [
       { label: 'Heavenly Jumpstyle Rock Version', artist: 'TWXNY / Sxilwix / INNXCENCE / Aaron Kos', r2: '/api/r2?key=music/3367413247.flac', cover: '/api/r2?key=music/cover-3367413247.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3367413247.json', zh: '天堂跳跃舞曲（摇滚版）', nc: 3367413247 },
       { label: '反乌托邦×拼接遗憾×Sinos De Natal', artist: 'Vince丷 / 见过夏天P / Ciyo', r2: '/api/r2?key=music/3398249541.mp3', cover: '/api/r2?key=music/cover-3398249541.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3398249541.json', zh: '反乌托邦×拼接遗憾×圣诞钟声', nc: 3398249541 },
       { label: 'MONTAGEM 486 JUMPSTYLE', artist: 'Yilu7i / freezepain / CVRCH / Sin Wecokat', r2: '/api/r2?key=music/3356010532.flac', cover: '/api/r2?key=music/cover-3356010532.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3356010532.json', zh: '混剪·486 跳跃舞曲', nc: 3356010532 },
+      { label: '486 FUNK', artist: 'Trispect / broken.', r2: '/api/r2?key=music/3412168478.flac', cover: '/api/r2?key=music/cover-3412168478.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3412168478.json', zh: '486 放克', nc: 3412168478 },
     ]
   }
 ];
