@@ -1,0 +1,354 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="设备性能统计" description="匿名采集的访客设备性能强、中、弱占比，不保存 IP 或设备型号。">
+  <section class="stats-head">
+    <div>
+      <h1>设备性能统计</h1>
+      <p class="muted">来看看访问这个网站的设备，性能大致是什么水平。</p>
+    </div>
+    <span class="live"><i></i>匿名统计</span>
+  </section>
+
+  <div class="tier-grid">
+    <article class="tier-card strong">
+      <div class="tier-title"><span class="tier-icon">↗</span><h2>性能强劲</h2></div>
+      <p class="tier-value" data-tier="strong">—<small>%</small></p>
+      <p class="tier-desc">高负载游戏、剪辑和创作更从容</p>
+      <div class="tier-count" data-count="strong">等待数据</div>
+    </article>
+    <article class="tier-card medium">
+      <div class="tier-title"><span class="tier-icon">→</span><h2>性能适中</h2></div>
+      <p class="tier-value" data-tier="medium">—<small>%</small></p>
+      <p class="tier-desc">网页、影音和日常应用流畅运行</p>
+      <div class="tier-count" data-count="medium">等待数据</div>
+    </article>
+    <article class="tier-card weak">
+      <div class="tier-title"><span class="tier-icon">↘</span><h2>性能较弱</h2></div>
+      <p class="tier-value" data-tier="weak">—<small>%</small></p>
+      <p class="tier-desc">大型游戏或高负载任务容易受限</p>
+      <div class="tier-count" data-count="weak">等待数据</div>
+    </article>
+  </div>
+
+  <section class="panel overview" aria-labelledby="overview-title">
+    <div class="panel-head">
+      <div>
+        <h2 id="overview-title">整体占比</h2>
+        <p id="sample" class="muted">正在读取统计数据…</p>
+      </div>
+      <span id="updated" class="muted"></span>
+    </div>
+    <div class="stack" role="img" aria-label="强、中、弱设备占比">
+      <span class="seg strong" data-bar="strong"></span>
+      <span class="seg medium" data-bar="medium"></span>
+      <span class="seg weak" data-bar="weak"></span>
+    </div>
+    <div class="legend">
+      <span><i class="strong"></i>强劲 <b data-percent="strong">—</b></span>
+      <span><i class="medium"></i>适中 <b data-percent="medium">—</b></span>
+      <span><i class="weak"></i>较弱 <b data-percent="weak">—</b></span>
+    </div>
+    <div class="metric-grid">
+      <div><span>移动设备</span><strong id="mobile">—</strong></div>
+      <div><span>平均 CPU 指数</span><strong id="cpu">—</strong></div>
+      <div><span>平均帧率</span><strong id="fps">—</strong></div>
+      <div><span>卡顿帧耗时</span><strong id="jank">—</strong></div>
+    </div>
+  </section>
+
+  <section class="panel device" aria-labelledby="device-title">
+    <div class="device-copy">
+      <h2 id="device-title">这台设备的水平</h2>
+      <p class="muted" id="device-status">页面打开后会自动进行约两秒的轻量测试，不影响正常浏览。</p>
+    </div>
+    <div class="device-result" id="device-result" aria-live="polite">
+      <span class="device-tier" id="device-tier">测试中</span>
+      <div class="device-details" id="device-details">请保持当前页面在前台</div>
+      <div class="device-specs" id="device-specs" hidden></div>
+    </div>
+  </section>
+
+  <details class="panel method">
+    <summary>统计方法与隐私说明</summary>
+    <div>
+      <p>每台设备每天最多测试一次，用随机编号去重。测试包含一小段 CPU 计算和约一秒的屏幕帧稳定性采样，并结合浏览器提供的逻辑核心数、内存档位进行粗分档。</p>
+      <ul>
+        <li><b>强劲：</b>CPU 指数 ≥ 75,000，帧率 ≥ 50 FPS，且核心 ≥ 6 或内存 ≥ 8 GB。</li>
+        <li><b>较弱：</b>CPU 指数 &lt; 25,000，帧率 &lt; 32 FPS，或核心 ≤ 2、内存 ≤ 2 GB。</li>
+        <li><b>适中：</b>未达到以上两档的设备。</li>
+      </ul>
+      <p>结果受系统负载、温度、浏览器和省电模式影响，仅用于了解访客设备的整体分布，不代表专业跑分。本站不记录 IP、精确设备型号、显卡型号或用户代理；开启“请勿跟踪”或浏览器全局隐私控制的访客不会参与采集，本地存储不可用时也不会测试。</p>
+    </div>
+  </details>
+
+  <noscript><p class="muted">启用 JavaScript 后可以查看占比；本站不会追踪你的浏览记录。</p></noscript>
+
+  <script is:inline>
+    (() => {
+      const labels = { strong: '性能强劲', medium: '性能适中', weak: '性能较弱' };
+      const format = n => Number(n || 0).toLocaleString('zh-CN');
+
+      window.addEventListener('mfhry:performance', event => {
+        const d = event.detail || {};
+        if (d.optedOut) {
+          document.getElementById('device-status').textContent = '你已开启隐私保护，这台设备不会参与统计。';
+          document.getElementById('device-tier').textContent = '未参与';
+          document.getElementById('device-tier').className = 'device-tier opted';
+          document.getElementById('device-details').textContent = '仍然可以查看全站汇总数据';
+          document.getElementById('device-specs').hidden = true;
+          return;
+        }
+        if (d.running) {
+          document.getElementById('device-status').textContent = '正在进行轻量测试，请保持当前页面在前台…';
+          return;
+        }
+        if (!d.tier || !d.visitor) return;
+        document.getElementById('device-status').textContent = '测试完成，这台设备已匿名计入一次统计。';
+        document.getElementById('device-tier').textContent = labels[d.tier];
+        document.getElementById('device-tier').className = 'device-tier ' + d.tier;
+        document.getElementById('device-details').textContent = `CPU ${format(d.cpu)} · ${d.fps} FPS${d.cores ? ` · ${d.cores} 核` : ''}${d.memory ? ` · ${d.memory} GB 内存档位` : ''}`;
+        const hardware = d.cores || d.memory
+          ? `${d.cores || '未知'} 核${d.memory ? ` · ≥ ${d.memory} GB` : ''}`
+          : '浏览器未提供';
+        const specs = [
+          ['CPU 指数', format(d.cpu), '短时计算吞吐，越高越快'],
+          ['屏幕帧率', d.fps + ' FPS', '越高越流畅'],
+          ['慢帧耗时', d.jank + ' ms', '最慢 10% 帧的平均耗时，越低越好'],
+          ['硬件配置', hardware, '逻辑核心数与浏览器内存档位'],
+        ];
+        const specElements = specs.map(([name, value, hint]) => {
+          const item = document.createElement('div');
+          const label = document.createElement('span');
+          label.textContent = name;
+          const strong = document.createElement('strong');
+          strong.textContent = value;
+          const small = document.createElement('small');
+          small.textContent = hint;
+          item.append(label, strong, small);
+          return item;
+        });
+        document.getElementById('device-specs').replaceChildren(...specElements);
+        document.getElementById('device-specs').hidden = false;
+        load();
+      });
+
+      function render(data) {
+        const total = Number(data.total || 0);
+        const percentages = data.percentages || {};
+        for (const tier of ['strong', 'medium', 'weak']) {
+          const value = Number(percentages[tier] || 0);
+          const count = Number(data.counts?.[tier] || 0);
+          const valueEl = document.querySelector(`[data-tier="${tier}"]`);
+          valueEl.replaceChildren(document.createTextNode(value.toFixed(1)));
+          const small = document.createElement('small');
+          small.textContent = '%';
+          valueEl.append(small);
+          document.querySelector(`[data-count="${tier}"]`).textContent = total ? `${format(count)} 台设备` : '暂无样本';
+          document.querySelector(`[data-percent="${tier}"]`).textContent = total ? value.toFixed(1) + '%' : '—';
+          document.querySelector(`[data-bar="${tier}"]`).style.width = (total ? value : 0) + '%';
+        }
+        document.getElementById('sample').textContent = total ? `已收集 ${format(total)} 台设备的匿名测试` : '还没有设备样本，第一台设备正在测试后才会显示。';
+        document.getElementById('updated').textContent = data.updatedAt ? '更新于 ' + new Date(data.updatedAt).toLocaleString('zh-CN') : '';
+        const avg = data.average || {};
+        document.getElementById('mobile').textContent = total ? avg.mobile.toFixed(1) + '%' : '—';
+        document.getElementById('cpu').textContent = total ? format(Math.round(avg.cpu)) : '—';
+        document.getElementById('fps').textContent = total ? avg.fps.toFixed(1) + ' FPS' : '—';
+        document.getElementById('jank').textContent = total ? avg.jank.toFixed(1) + ' ms' : '—';
+      }
+
+      async function load() {
+        try {
+          const response = await fetch('/api/device-performance', { cache: 'no-store' });
+          if (!response.ok) throw new Error('unavailable');
+          render(await response.json());
+        } catch {
+          document.getElementById('sample').textContent = '暂时无法读取统计，请稍后刷新页面。';
+        }
+      }
+      load();
+      setInterval(() => {
+        if (document.visibilityState === 'visible') load();
+      }, 60000);
+    })();
+  </script>
+
+  <style>
+    .stats-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin: 10px 0 24px;
+    }
+    h1 { margin-bottom: 7px; }
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .live i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .tier-card, .panel {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+    }
+    .tier-card {
+      padding: 21px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tier-card::after {
+      content: '';
+      position: absolute;
+      width: 130px;
+      height: 130px;
+      right: -70px;
+      top: -75px;
+      border-radius: 50%;
+      background: var(--tier-soft);
+    }
+    .strong { --tier: #58c99b; --tier-soft: rgba(88, 201, 155, .12); }
+    .medium { --tier: #e8b75d; --tier-soft: rgba(232, 183, 93, .12); }
+    .weak { --tier: #df7f87; --tier-soft: rgba(223, 127, 135, .12); }
+    .tier-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--tier);
+    }
+    .tier-title h2 { margin: 0; font-size: 17px; }
+    .tier-icon {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 29px;
+      border-radius: 9px;
+      background: var(--tier-soft);
+      font-size: 20px;
+    }
+    .tier-value {
+      margin: 18px 0 6px;
+      font-size: clamp(38px, 5vw, 54px);
+      line-height: 1;
+      font-weight: 750;
+      letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .tier-value small { margin-left: 4px; font-size: 20px; color: var(--muted); }
+    .tier-desc { color: var(--muted); font-size: 13px; margin: 12px 0 17px; }
+    .tier-count { padding-top: 13px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+    .panel { margin-top: 18px; padding: 23px; }
+    .panel-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .panel h2 { margin: 0 0 6px; font-size: 19px; }
+    .panel p { line-height: 1.7; }
+    .panel-head p { margin: 0; font-size: 13px; }
+    #updated { font-size: 12px; white-space: nowrap; }
+    .stack {
+      display: flex;
+      height: 24px;
+      margin: 25px 0 15px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    .seg { background: var(--tier); transition: width .5s ease; }
+    .seg + .seg { box-shadow: -2px 0 0 var(--card); }
+    .legend { display: flex; justify-content: center; gap: 25px; font-size: 13px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--tier); }
+    .legend b { color: var(--fg); font-variant-numeric: tabular-nums; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 23px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .metric-grid div { display: flex; flex-direction: column; gap: 7px; }
+    .metric-grid div + div { border-left: 1px solid var(--border); padding-left: 20px; }
+    .metric-grid span { color: var(--muted); font-size: 12px; }
+    .metric-grid strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+    .device { display: flex; justify-content: space-between; align-items: center; gap: 25px; }
+    .device p { margin: 0; font-size: 13px; }
+    .device-result { min-width: 245px; text-align: right; }
+    .device-tier { display: inline-block; font-size: 18px; font-weight: 700; color: var(--muted); }
+    .device-tier.strong, .device-tier.medium, .device-tier.weak { color: var(--tier); }
+    .device-tier.opted { color: var(--muted); }
+    .device-details { margin-top: 7px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .device-specs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 22px;
+      width: min(470px, 100%);
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+    .device-specs[hidden] { display: none; }
+    .device-specs div { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; align-items: baseline; }
+    .device-specs span { color: var(--muted); font-size: 11px; }
+    .device-specs strong { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .device-specs small { grid-column: 1 / -1; color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .method { padding: 0; }
+    .method summary {
+      cursor: pointer;
+      padding: 18px 23px;
+      font-weight: 650;
+      list-style-position: inside;
+    }
+    .method > div { padding: 0 23px 20px; color: var(--muted); font-size: 13px; }
+    .method p { margin: 0 0 10px; }
+    .method ul { margin: 10px 0; padding-left: 20px; }
+    .method li { margin: 6px 0; }
+    .method b { color: var(--fg); }
+
+    @media (max-width: 760px) {
+      .tier-grid { gap: 10px; }
+      .tier-card { padding: 16px 13px; }
+      .tier-title { gap: 6px; }
+      .tier-title h2 { font-size: 14px; }
+      .tier-icon { width: 24px; height: 24px; font-size: 17px; }
+      .tier-desc { min-height: 40px; font-size: 11px; }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); gap: 18px 0; }
+      .metric-grid div:nth-child(3) { border-left: 0; padding-left: 0; }
+      .metric-grid div:nth-child(n+3) { padding-top: 15px; border-top: 1px solid var(--border); }
+      .device { align-items: flex-start; flex-direction: column; gap: 16px; }
+      .device-result { text-align: left; min-width: 0; }
+    }
+    @media (max-width: 430px) {
+      .stats-head { align-items: flex-start; margin-bottom: 18px; }
+      .live { font-size: 11px; padding: 6px 9px; }
+      .tier-grid { grid-template-columns: 1fr; }
+      .tier-card { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 17px; }
+      .tier-title { grid-column: 1; }
+      .tier-value { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; font-size: 36px; }
+      .tier-desc { grid-column: 1; min-height: 0; margin: 8px 0 12px; }
+      .tier-count { grid-column: 1 / -1; }
+      .panel { padding: 18px; }
+      .panel-head { flex-direction: column; }
+      #updated { white-space: normal; }
+      .legend { gap: 13px; font-size: 12px; }
+      .metric-grid strong { font-size: 16px; }
+    }
+  </style>
+</Base>
