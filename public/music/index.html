@@ -98,14 +98,20 @@
   .pg-grid{ display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr);
     grid-template-areas:"player modules" "player catalog";
     gap:var(--pg-gap); align-items:start; }
-  #col-player{ grid-area:player; grid-column:auto; grid-row:auto; align-self:stretch; }
-  #col-modules{ grid-area:modules; grid-column:auto; grid-row:auto; }
-  #catalogSection{ grid-area:catalog; grid-column:auto; grid-row:auto; min-width:0; }
+  #col-player{ grid-area:player; align-self:stretch; }
+  #col-modules{ grid-area:modules; }
+  #catalogSection{ grid-area:catalog; min-width:0; }
   .pg-grid[hidden],.pg-artist-page[hidden]{ display:none !important; }
   @media (max-width:900px){
     .pg-grid{ grid-template-columns:minmax(0,1fr); grid-template-areas:none; }
     #col-player,#col-modules,#catalogSection{ grid-area:auto; grid-column:1; grid-row:auto; }
+    #col-player{ order:1; }
+    #col-modules{ order:2; }
+    #catalogSection{ order:3; }
     .pg-grid{ gap:20px; }
+  }
+  @media (min-width:901px){
+    #col-modules{ min-height:360px; }
   }
 
   .pg-col{ min-width:0; display:flex; flex-direction:column; gap:var(--pg-gap); }
@@ -1209,6 +1215,7 @@
     var prev = activeMod;
     if (prev && panels[prev]) scrollMemo[prev] = window.scrollY;
     activeMod = mod;
+    modEl(mod);
     /* 全屏 CSS 用它决定显示歌词还是 MV（.pg-root[data-fs][data-mod="mv"]） */
     try { root.setAttribute('data-mod', mod); } catch (e) { }
     tabs.forEach(function (b) {
