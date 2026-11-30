@@ -25,10 +25,10 @@
   html.pg-fs-active, html.pg-fs-active body{ background:#0b0b0d; }
 
   .pg-root{
-    --pg-max:1200px;                 /* [191] 页面最大宽 */
+    --pg-max:1280px;                 /* [191] 页面最大宽 */
     --pg-tint:10,132,255;            /* 当前歌曲封面主色（原色） */
     --pg-tint-lit:96,160,255;        /* 提亮版，用于铺满整页的背景 */
-    --pg-pad:24px;                   /* [191] 左右 padding */
+    --pg-pad:28px;                   /* [191] 左右 padding */
     --pg-gap:24px;                   /* [30][195] 模块间距 16–24 */
     --pg-text:#1d1d1f;               /* [19] */
     --pg-text-2:#86868b;
@@ -74,34 +74,43 @@
   /* 顶部导航 */
   .pg-bar{ display:flex; align-items:center; gap:16px; flex-wrap:wrap;
     padding-bottom:16px; border-bottom:1px solid var(--pg-divider); margin-bottom:24px; }
-  .pg-bar h1{ margin:0; font-size:22px; font-weight:600; letter-spacing:-0.02em; }
+  .pg-brand{ display:flex; align-items:baseline; gap:10px; min-width:0; }
+  .pg-brand h1{ margin:0; font-size:24px; font-weight:650; letter-spacing:-0.03em; }
+  .pg-brand p{ margin:0; color:var(--pg-text-2); font-size:12px; font-weight:400;
+    letter-spacing:.01em; }
   .pg-bar small{ color:var(--pg-text-2); font-size:12px; font-weight:400;
     letter-spacing:-0.01em; }
-  .pg-nav{ margin-left:auto; display:flex; flex-wrap:wrap; gap:4px; }
+  .pg-nav{ margin-left:auto; display:flex; flex-wrap:wrap; gap:2px; padding:3px;
+    border:1px solid var(--pg-divider); border-radius:14px;
+    background:rgba(255,255,255,.42); }
+  .pg-root[data-theme="dark"] .pg-nav{ background:rgba(28,28,30,.46); }
   .pg-nav a{ color:var(--pg-text-2); text-decoration:none; font-size:13px;
-    padding:8px 10px; border-radius:10px; min-height:44px; box-sizing:border-box;
+    padding:7px 11px; border-radius:10px; min-height:36px; box-sizing:border-box;
     display:inline-flex; align-items:center; transition:background-color .24s cubic-bezier(.4,0,.2,1),
       color .24s cubic-bezier(.4,0,.2,1); }
   .pg-nav a:hover{ background:rgba(0,0,0,.05); color:var(--pg-text); }
   .pg-root[data-theme="dark"] .pg-nav a:hover{ background:rgba(255,255,255,.07); }
-  .pg-nav a[aria-current="page"]{ color:var(--pg-text); font-weight:600; }
+  .pg-nav a[aria-current="page"]{ color:var(--pg-text); font-weight:600;
+    background:rgba(255,255,255,.78); box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .pg-root[data-theme="dark"] .pg-nav a[aria-current="page"]{ background:rgba(255,255,255,.11); }
 
-  /* 主栅格：左侧播放器 + 右侧模块；曲单独占下一行 */
-  .pg-grid{ display:grid; grid-template-columns:minmax(0,420px) minmax(0,1fr);
+  /* 主栅格：左侧播放器吸顶，右侧歌词与曲单同行滚动 */
+  .pg-grid{ display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr);
+    grid-template-areas:"player modules" "player catalog";
     gap:var(--pg-gap); align-items:start; }
-  #col-player{ grid-column:1; grid-row:1; }
-  #col-modules{ grid-column:2; grid-row:1; }
-  #catalogSection{ grid-column:1 / -1; grid-row:2; min-width:0; }
+  #col-player{ grid-area:player; grid-column:auto; grid-row:auto; align-self:stretch; }
+  #col-modules{ grid-area:modules; grid-column:auto; grid-row:auto; }
+  #catalogSection{ grid-area:catalog; grid-column:auto; grid-row:auto; min-width:0; }
   .pg-grid[hidden],.pg-artist-page[hidden]{ display:none !important; }
   @media (max-width:900px){
-    .pg-grid{ grid-template-columns:minmax(0,1fr); }
-    #col-player,#col-modules,#catalogSection{ grid-column:1; grid-row:auto; }
+    .pg-grid{ grid-template-columns:minmax(0,1fr); grid-template-areas:none; }
+    #col-player,#col-modules,#catalogSection{ grid-area:auto; grid-column:1; grid-row:auto; }
+    .pg-grid{ gap:20px; }
   }
 
   .pg-col{ min-width:0; display:flex; flex-direction:column; gap:var(--pg-gap); }
-  /* 播放器不吸顶：避免桌面端滚动时遮挡左侧曲单，保证曲目始终可选 */
-  .pg-sticky{ position:static; }
-  @media (max-width:900px){ .pg-sticky{ position:static; } }
+  .pg-sticky{ position:sticky; top:16px; display:flex; flex-direction:column; gap:16px; }
+  @media (max-width:900px){ .pg-sticky{ position:static; gap:14px; } }
 
   /* segmented control：文字色 + 短下划线，不用彩底 [186] */
   .pg-tabs{ display:flex; gap:2px; padding:2px; border-bottom:1px solid var(--pg-divider);
@@ -141,19 +150,41 @@
   }
 
 
-  /* 曲单表头：标题 + 数量 + 复位 */
-  .pg-cathead{ display:flex; align-items:baseline; gap:10px; margin:0 0 8px; }
+  /* 曲单：标题、筛选与分类折叠 */
+  .pg-cathead{ display:flex; align-items:center; gap:10px; margin:0 0 14px; }
+  .pg-cathead h2#cat-ttl{ margin:0; color:var(--pg-text); font-size:22px; font-weight:650;
+    letter-spacing:-.03em; }
   .pg-cathead .n{ font-size:12px; color:var(--pg-text-2); font-variant-numeric:tabular-nums; }
   .pg-cathead .reset{ margin-left:auto; border:0; background:none; color:rgba(10,132,255,.95);
     font-size:12px; cursor:pointer; padding:0; }
   .pg-cathead .reset[hidden]{ display:none; }
+
+  .pg-browse{ display:flex; align-items:center; gap:8px; margin:0 0 12px; }
+  .pg-filter{ display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0;
+    height:44px; padding:0 12px; box-sizing:border-box; border:1px solid var(--pg-divider);
+    border-radius:13px; background:rgba(255,255,255,.58); color:var(--pg-text-2); }
+  .pg-root[data-theme="dark"] .pg-filter{ background:rgba(28,28,30,.62); }
+  .pg-filter:focus-within{ box-shadow:0 0 0 2px #f5f5f7,0 0 0 4px rgba(10,132,255,.72); }
+  .pg-root[data-theme="dark"] .pg-filter:focus-within{
+    box-shadow:0 0 0 2px #0b0b10,0 0 0 4px rgba(10,132,255,.72); }
+  .pg-filter svg{ width:16px; height:16px; flex:0 0 auto; }
+  .pg-filter input{ flex:1 1 auto; min-width:0; height:100%; border:0; outline:none;
+    background:transparent; color:var(--pg-text); font:inherit; font-size:13.5px;
+    letter-spacing:-.01em; }
+  .pg-filter input::placeholder{ color:var(--pg-text-2); }
+  .pg-filter-clear{ display:inline-flex; align-items:center; justify-content:center;
+    width:28px; height:28px; flex:0 0 auto; padding:0; border:0; border-radius:50%;
+    background:rgba(0,0,0,.08); color:var(--pg-text-2); font:inherit; font-size:16px;
+    line-height:1; cursor:pointer; }
+  .pg-root[data-theme="dark"] .pg-filter-clear{ background:rgba(255,255,255,.11); }
+  .pg-filter-clear[hidden]{ display:none; }
 
   /* 作者分类标签 */
   .pg-artists-wrap{ margin:0 0 12px; }
   .pg-artists{ display:flex; flex-wrap:wrap; gap:6px; margin:0; }
   .pg-artists[hidden]{ display:none !important; }
   .pg-artists-toggle{ display:none; align-items:center; gap:8px; width:100%; min-height:44px;
-    padding:0 12px; border:1px solid var(--pg-divider); border-radius:12px;
+    padding:0 13px; border:1px solid var(--pg-divider); border-radius:13px;
     background:rgba(255,255,255,.5); color:var(--pg-text); font:inherit; font-size:13px;
     cursor:pointer; }
   .pg-root[data-theme="dark"] .pg-artists-toggle{ background:rgba(28,28,30,.6); }
@@ -163,59 +194,83 @@
   .pg-artists .pg-art span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .pg-artists:not(.open) .pg-art.extra{ display:none; }
   .pg-art.more{ border-style:dashed; color:var(--pg-text-2); }
-  .pg-art{ display:inline-flex; align-items:center; gap:5px; min-height:30px; padding:4px 11px;
-    border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05);
-    color:rgba(255,255,255,.78); font-size:12px; cursor:pointer; user-select:none;
+  .pg-art{ display:inline-flex; align-items:center; gap:5px; min-height:32px; padding:4px 11px;
+    border-radius:999px; border:1px solid var(--pg-divider); background:rgba(255,255,255,.52);
+    color:var(--pg-text-2); font-size:12px; cursor:pointer; user-select:none;
     transition:background .18s ease, color .18s ease, border-color .18s ease; }
-  .pg-art:hover{ background:rgba(255,255,255,.11); color:#fff; }
-  .pg-art[aria-pressed="true"]{ background:rgba(10,132,255,.22); border-color:rgba(10,132,255,.55); color:#fff; }
+  .pg-root[data-theme="dark"] .pg-art{ background:rgba(28,28,30,.58); }
+  .pg-art:hover{ background:rgba(0,0,0,.05); color:var(--pg-text); }
+  .pg-root[data-theme="dark"] .pg-art:hover{ background:rgba(255,255,255,.08); }
+  .pg-art[aria-pressed="true"]{ background:rgba(10,132,255,.16); border-color:rgba(10,132,255,.46);
+    color:var(--pg-text); }
   .pg-art i{ font-style:normal; font-size:11px; opacity:.62; }
   .pg-art:focus-visible{ outline:none; box-shadow:0 0 0 2px rgba(10,132,255,.55); }
 
-  /* 歌曲目录（保留旧站全部曲单） */
-  .pg-catalog{ display:flex; flex-direction:column; gap:12px; }
+  /* 曲单分类：每类一张轻卡片，点开再选歌 */
+  .pg-catalog{ display:flex; flex-direction:column; gap:8px; }
   .pg-gtitle{ font-size:13px; font-weight:600; letter-spacing:-0.02em;
     color:var(--pg-text-2); margin-top:4px; }
-  .pg-gtoggle{ display:flex; align-items:center; gap:8px; width:100%; padding:0;
-    border:0; background:none; font:inherit; text-align:left; color:var(--pg-text-2); }
-  .pg-gtoggle i{ font-style:normal; font-size:11px; font-weight:400; opacity:.7; }
-  .pg-gtoggle:focus-visible{ outline:2px solid #0a84ff; outline-offset:4px; border-radius:4px; }
+  .pg-group{ border:1px solid var(--pg-divider); border-radius:18px; overflow:hidden;
+    background:rgba(255,255,255,.48); transition:background-color .2s ease,border-color .2s ease; }
+  .pg-root[data-theme="dark"] .pg-group{ background:rgba(28,28,30,.48); }
+  .pg-group:hover{ border-color:rgba(10,132,255,.2); }
+  .pg-gtoggle{ display:flex; align-items:center; gap:10px; width:100%; min-height:54px;
+    padding:12px 16px; box-sizing:border-box; border:0; background:transparent;
+    font:inherit; text-align:left; color:var(--pg-text); cursor:pointer; }
+  .pg-gtoggle:hover{ background:rgba(0,0,0,.03); }
+  .pg-root[data-theme="dark"] .pg-gtoggle:hover{ background:rgba(255,255,255,.04); }
+  .pg-gtoggle .pg-gname{ min-width:0; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; font-size:14px; font-weight:600; letter-spacing:-.015em; }
+  .pg-gtoggle .pg-gcount{ flex:0 0 auto; min-width:26px; padding:2px 7px; border-radius:999px;
+    background:rgba(0,0,0,.06); color:var(--pg-text-2); font-style:normal; font-size:11px;
+    text-align:center; font-variant-numeric:tabular-nums; }
+  .pg-root[data-theme="dark"] .pg-gtoggle .pg-gcount{ background:rgba(255,255,255,.08); }
+  .pg-gtoggle::after{ content:''; flex:0 0 auto; width:8px; height:8px; margin-left:2px;
+    border-right:1.7px solid var(--pg-text-2); border-bottom:1.7px solid var(--pg-text-2);
+    transform:rotate(45deg) translateY(-2px); transition:transform .24s cubic-bezier(.4,0,.2,1); }
+  .pg-gtoggle[aria-expanded="true"]::after{ transform:rotate(225deg) translate(-1px,-1px); }
+  .pg-gtoggle:focus-visible{ outline:none; box-shadow:inset 0 0 0 2px rgba(10,132,255,.68); }
   .pg-row[hidden]{ display:none !important; }
-  @media (max-width:900px){
-    .pg-gtoggle{ min-height:44px; cursor:pointer; }
-    .pg-gtoggle::after{ content:'+'; margin-left:auto; font-size:18px; font-weight:400; }
-    .pg-gtoggle[aria-expanded="true"]::after{ content:'−'; }
-  }
-  @media (min-width:901px){ .pg-gtoggle{ cursor:default; } }
-  .pg-row{ display:flex; flex-wrap:wrap; gap:6px; }
-  .pg-chip{
-    display:inline-flex; align-items:center; gap:6px; min-height:36px;
-    padding:6px 12px; box-sizing:border-box; border-radius:999px;
-    border:1px solid var(--pg-divider); background:rgba(255,255,255,.6);
-    color:var(--pg-text); font-size:13px; letter-spacing:-0.01em; cursor:pointer;
-    transition:background-color .24s cubic-bezier(.4,0,.2,1), border-color .24s cubic-bezier(.4,0,.2,1);
-  }
-  .pg-root[data-theme="dark"] .pg-chip{ background:rgba(28,28,30,.6); }
-  .pg-chip:hover{ background:rgba(0,0,0,.05); }
-  .pg-root[data-theme="dark"] .pg-chip:hover{ background:rgba(255,255,255,.08); }
-  .pg-chip .pg-zh{ color:var(--pg-text-2); font-size:11.5px; }   /* 日文名（中文名）保留 */
-  .pg-chip > span:first-child{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pg-chip .pg-nc{ margin-left:auto; flex:0 0 auto; }
-  @media (min-width:901px){
-    .pg-row{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
-    .pg-row > .pg-chip{ min-width:0; }
-  }
-  .pg-chip:focus-visible{ outline:none; box-shadow:0 0 0 2px #f5f5f7,0 0 0 4px #0a84ff; }
+  .pg-row{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px;
+    padding:0 10px 12px; }
+  .pg-song{ display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center;
+    gap:10px; min-width:0; min-height:58px; padding:6px 8px; box-sizing:border-box;
+    border:1px solid transparent; border-radius:12px; cursor:pointer;
+    transition:background-color .18s ease,border-color .18s ease; }
+  .pg-song:hover{ background:rgba(255,255,255,.66); border-color:var(--pg-divider); }
+  .pg-root[data-theme="dark"] .pg-song:hover{ background:rgba(255,255,255,.06); }
+  .pg-song:focus-visible{ outline:none; box-shadow:0 0 0 2px rgba(10,132,255,.62); }
+  .pg-song-cover{ width:44px; height:44px; border-radius:10px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center; flex:0 0 44px;
+    background:linear-gradient(145deg,rgba(10,132,255,.2),rgba(94,92,230,.14));
+    color:rgba(10,132,255,.72); font-size:19px; }
+  .pg-song-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .pg-song-copy{ min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .pg-song-title{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:13.5px; font-weight:550; letter-spacing:-.015em; }
+  .pg-song-title .pg-zh{ color:var(--pg-text-2); font-size:11.5px; font-weight:400; }
+  .pg-song-artist{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    color:var(--pg-text-2); font-size:11.5px; line-height:1.4; }
+  .pg-song-acts{ display:flex; align-items:center; gap:2px; }
+  .pg-song-play{ display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:50%; background:rgba(10,132,255,.1);
+    color:rgba(10,132,255,.9); font-size:11px; line-height:1;
+    transition:background-color .18s ease,color .18s ease,transform .18s ease; }
+  .pg-song:hover .pg-song-play,.pg-song:focus-visible .pg-song-play{
+    background:#0a84ff; color:#fff; transform:scale(1.04); }
   .pg-nc{ border:0; background:transparent; cursor:pointer; font-size:12px;
-    min-width:44px; min-height:44px; display:inline-flex;
+    min-width:32px; min-height:32px; display:inline-flex;
     align-items:center; justify-content:center;
-    padding:2px 4px; border-radius:10px; line-height:1; }
-  .pg-nc:hover{ background:rgba(0,0,0,.06); }
-  .pg-gdiv{ flex-basis:100%; height:1px; margin:12px 0 8px;
+    padding:2px 4px; border-radius:9px; line-height:1; opacity:.72; }
+  .pg-nc:hover{ background:rgba(0,0,0,.06); opacity:1; }
+  .pg-root[data-theme="dark"] .pg-nc:hover{ background:rgba(255,255,255,.08); }
+  .pg-gdiv{ grid-column:1 / -1; height:1px; margin:8px 4px;
     background:linear-gradient(90deg,transparent,rgba(0,0,0,.16),transparent); }
   .pg-root[data-theme="dark"] .pg-gdiv{
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent); }
-  @media (min-width:901px){ .pg-gdiv{ grid-column:1 / -1; } }
+  @media (max-width:1050px){
+    .pg-row{ grid-template-columns:minmax(0,1fr); }
+  }
 
   /* 作者详情 */
   .pg-artist-page{ min-width:0; }
@@ -597,8 +652,9 @@
 
   <div class="pg-wrap">
     <header class="pg-bar">
-      <div>
+      <div class="pg-brand">
         <h1>音乐</h1>
+        <p>个人曲库 · 持续更新</p>
       </div>
       <nav class="pg-nav" aria-label="站点导航">
         <a href="/">首页</a>
@@ -618,7 +674,6 @@
       <div class="pg-col" id="col-player">
         <div class="pg-sticky">
           <ap-search id="search"></ap-search>
-          <div style="height:20px"></div>
           <ap-player id="player" aria-label="播放器"></ap-player>
         </div>
       </div>
@@ -628,6 +683,17 @@
         <div class="pg-cathead">
           <h2 id="cat-ttl" class="pg-gtitle" style="margin:0">曲单</h2>
           <span class="n" id="cat-n"></span>
+        </div>
+        <div class="pg-browse">
+          <div class="pg-filter">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.2-3.2"></path></svg>
+            <input id="catalogSearch" type="search" placeholder="筛选本站曲目、中文名或作者"
+              autocomplete="off" aria-label="筛选本站曲目" />
+            <button class="pg-filter-clear" id="catalogSearchClear" type="button"
+              aria-label="清除曲目筛选" hidden>×</button>
+          </div>
         </div>
         <div class="pg-artists-wrap">
           <button class="pg-artists-toggle" id="artistsToggle" type="button" aria-expanded="false" aria-controls="artists">
@@ -1704,6 +1770,7 @@
   });
 
   var expandedSongGroups = Object.create(null);
+  var catalogQuery = '';
 
   function uniqueSongs(items) {
     var seen = new Map(), result = [];
@@ -1722,38 +1789,67 @@
     return result;
   }
 
+  function normalizeCatalogText(value) {
+    return String(value || '').normalize('NFKC').toLowerCase();
+  }
+
+  function catalogMatches(h, query) {
+    if (!query) return true;
+    var hay = normalizeCatalogText([
+      h.label, h.zh, h.artist, h.q, (artistsOf(h) || []).join(' ')
+    ].join(' '));
+    return query.split(/\s+/).every(function (token) { return hay.indexOf(token) >= 0; });
+  }
+
+  function catalogItems(items, query) {
+    return uniqueSongs((items || []).filter(function (h) {
+      if ('divider' in h) return !artistFilter && !query;
+      if (artistFilter && !artistsOf(h).includes(artistFilter)) return false;
+      return catalogMatches(h, query);
+    }));
+  }
+
   function renderCatalog(target) {
     var wrap = target || $('catalog');
-    var narrow = window.matchMedia('(max-width:900px)').matches;
+    var query = normalizeCatalogText(catalogQuery.trim());
     var shown = 0;
     (window.MFHRY_SONGS || []).forEach(function (g) {
-      shown += uniqueSongs((g.items || []).filter(function (h) {
-        return !artistFilter || ('divider' in h ? false : artistsOf(h).includes(artistFilter));
-      })).filter(function (h) { return !('divider' in h); }).length;
+      shown += catalogItems(g.items, query).filter(function (h) {
+        return !('divider' in h);
+      }).length;
     });
-    var numEl = $('cat-n');
-    if (numEl) numEl.textContent = artistFilter ? (artistFilter + ' · ' + shown + ' 首') : ('共 ' + shown + ' 首');
+    if (!target) {
+      var numEl = $('cat-n');
+      if (numEl) numEl.textContent = artistFilter
+        ? (artistFilter + ' · ' + shown + ' 首')
+        : (query ? ('筛出 ' + shown + ' 首') : ('共 ' + shown + ' 首'));
+    }
     wrap.classList.remove('pg-skel');
     wrap.removeAttribute('aria-busy');
     wrap.innerHTML = '';
     var groups = window.MFHRY_SONGS || [];
+    var visible = 0;
 
     groups.forEach(function (g, gi) {
-      var items = uniqueSongs((g.items || []).filter(function (h) {
-        return !artistFilter || ('divider' in h ? false : artistsOf(h).includes(artistFilter));
-      }));
-      if (artistFilter && !items.length) return;
+      var items = catalogItems(g.items, query);
+      if (!items.length) return;
+      visible++;
+
+      var section = document.createElement('section');
+      section.className = 'pg-group';
 
       var title = document.createElement('button');
       title.type = 'button';
-      title.className = 'pg-gtitle pg-gtoggle';
+      title.className = 'pg-gtoggle';
       title.setAttribute('aria-controls', 'songs-' + wrap.id + '-' + gi);
-      var open = !narrow || !!expandedSongGroups[g.title];
+      var open = !!expandedSongGroups[g.title] || !!artistFilter || !!query;
       title.setAttribute('aria-expanded', String(open));
       var titleText = document.createElement('span');
+      titleText.className = 'pg-gname';
       titleText.textContent = g.title;
       title.appendChild(titleText);
       var titleCount = document.createElement('i');
+      titleCount.className = 'pg-gcount';
       titleCount.textContent = items.filter(function (h) { return !('divider' in h); }).length;
       title.appendChild(titleCount);
 
@@ -1762,13 +1858,15 @@
       row.id = 'songs-' + wrap.id + '-' + gi;
       row.hidden = !open;
       title.addEventListener('click', function () {
-        if (!window.matchMedia('(max-width:900px)').matches) return;
+        if (artistFilter || query) return;
         expandedSongGroups[g.title] = !expandedSongGroups[g.title];
         var on = !!expandedSongGroups[g.title];
         title.setAttribute('aria-expanded', String(on));
         row.hidden = !on;
       });
-      wrap.appendChild(title);
+      section.appendChild(title);
+      section.appendChild(row);
+      wrap.appendChild(section);
       items.forEach(function (h) {
         if ('divider' in h) {                            /* 分隔线（保留） */
           var dv = document.createElement('div');
@@ -1776,13 +1874,30 @@
           row.appendChild(dv);
           return;
         }
-        var chip = document.createElement('div');
-        chip.className = 'pg-chip';
-        chip.setAttribute('role', 'button');
-        chip.setAttribute('tabindex', '0');
-        chip.setAttribute('aria-label', (h.zh || h.label) + (h.artist ? ' - ' + h.artist : ''));
+        var song = document.createElement('div');
+        song.className = 'pg-song';
+        song.setAttribute('role', 'button');
+        song.setAttribute('tabindex', '0');
+        song.setAttribute('aria-label', '播放 ' + (h.zh || h.label) + (h.artist ? ' - ' + h.artist : ''));
 
+        var cover = document.createElement('span');
+        cover.className = 'pg-song-cover';
+        if (h.cover) {
+          var img = document.createElement('img');
+          img.src = h.cover;
+          img.alt = '';
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          cover.appendChild(img);
+        } else {
+          cover.textContent = '♪';
+        }
+        song.appendChild(cover);
+
+        var copy = document.createElement('span');
+        copy.className = 'pg-song-copy';
         var name = document.createElement('span');
+        name.className = 'pg-song-title';
         name.textContent = h.label;
         if (h.zh && h.zh !== h.label) {
           var zh = document.createElement('span');
@@ -1790,8 +1905,15 @@
           zh.textContent = '（' + h.zh + '）';            /* 日文名（中文名）保留 */
           name.appendChild(zh);
         }
-        chip.appendChild(name);
+        copy.appendChild(name);
+        var artist = document.createElement('span');
+        artist.className = 'pg-song-artist';
+        artist.textContent = h.artist || '本站曲目';
+        copy.appendChild(artist);
+        song.appendChild(copy);
 
+        var acts = document.createElement('span');
+        acts.className = 'pg-song-acts';
         if (h.nc) {                                       /* 评论入口（保留） */
           var nc = document.createElement('button');
           nc.className = 'pg-nc';
@@ -1808,8 +1930,14 @@
             var cm = modEl('comments');
             if (cm && cm._load) cm._load(AP.Store.track());
           });
-          chip.appendChild(nc);
+          acts.appendChild(nc);
         }
+        var play = document.createElement('span');
+        play.className = 'pg-song-play';
+        play.setAttribute('aria-hidden', 'true');
+        play.textContent = '▶';
+        acts.appendChild(play);
+        song.appendChild(acts);
 
         var onPick = function () {
           var ht = trackFromChip(h);
@@ -1839,17 +1967,50 @@
             autoResolve(h);
           }
         };
-        chip.addEventListener('click', onPick);
-        chip.addEventListener('keydown', function (ev) {
+        song.addEventListener('click', onPick);
+        song.addEventListener('keydown', function (ev) {
+          if (ev.target !== song) return;
           if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onPick(); }
         });
-        row.appendChild(chip);
+        row.appendChild(song);
       });
-      wrap.appendChild(row);
     });
-    if (!groups.length) {
-      wrap.innerHTML = '<div class="pg-gtitle">曲单还没有内容</div>';
+    if (!visible) {
+      wrap.innerHTML = '<div class="pg-gtitle">没有找到匹配的曲目</div>';
     }
+  }
+
+  var catalogSearchInput = $('catalogSearch');
+  var catalogSearchClear = $('catalogSearchClear');
+  var catalogSearchTimer = 0;
+  function syncCatalogSearchClear() {
+    if (catalogSearchClear) catalogSearchClear.hidden = !catalogQuery;
+  }
+  function applyCatalogSearch() {
+    catalogQuery = catalogSearchInput ? catalogSearchInput.value : '';
+    syncCatalogSearchClear();
+    renderCatalog();
+  }
+  if (catalogSearchInput) {
+    catalogSearchInput.addEventListener('input', function () {
+      clearTimeout(catalogSearchTimer);
+      catalogSearchTimer = setTimeout(applyCatalogSearch, 90);
+    });
+    catalogSearchInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && catalogSearchInput.value) {
+        ev.preventDefault();
+        catalogSearchInput.value = '';
+        applyCatalogSearch();
+      }
+    });
+  }
+  if (catalogSearchClear) {
+    catalogSearchClear.addEventListener('click', function () {
+      if (catalogSearchInput) catalogSearchInput.value = '';
+      clearTimeout(catalogSearchTimer);
+      applyCatalogSearch();
+      if (catalogSearchInput) catalogSearchInput.focus();
+    });
   }
 
   /* 自动取音频：先试上次命中的谱面包（本机缓存命中就秒开），否则搜镜像按相关度取前几名逐个试。
