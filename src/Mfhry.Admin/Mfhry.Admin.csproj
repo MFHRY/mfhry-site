@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>..\..\assets\mfhry.ico</ApplicationIcon>
+    <ApplicationManifest>..\..\app.manifest</ApplicationManifest>
+    <AssemblyName>MFHRY-Admin</AssemblyName>
+    <RootNamespace>Mfhry.Admin</RootNamespace>
+    <Version>1.0.0</Version>
+    <Product>MFHRY Security Manager</Product>
+    <Company>MFHRY</Company>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mfhry.Core\Mfhry.Core.csproj" />
+  </ItemGroup>
+</Project>

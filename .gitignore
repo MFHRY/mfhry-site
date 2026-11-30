@@ -1,0 +1,9 @@
+node_modules/
+dist/
+artifacts/
+**/bin/
+**/obj/
+*.log
+.DS_Store
+.vs/
+*.user

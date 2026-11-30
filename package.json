@@ -1,0 +1,15 @@
+{
+  "name": "mfhry-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "icon": "node scripts/make-icon.mjs",
+    "build": "dotnet build mfhry-desktop.sln -c Release",
+    "test": "npm run test:admin && npm run test:desktop",
+    "test:admin": "dotnet run --project tests/Mfhry.Smoke/Mfhry.Smoke.csproj -c Release -- admin",
+    "test:desktop": "dotnet build tests/Mfhry.Smoke/Mfhry.Smoke.csproj -c Release -r win-x64 && dotnet tests/Mfhry.Smoke/bin/Release/net10.0-windows/win-x64/Mfhry.Smoke.dll desktop",
+    "publish": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/publish.ps1"
+  },
+  "engines": { "node": ">=20" }
+}

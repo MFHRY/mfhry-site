@@ -1,0 +1,22 @@
+MFHRY Desktop and Security Manager third-party notices
+
+CefSharp.WinForms.NETCore 156.0.300
+License: The 3-Clause BSD License. See CefSharp-LICENSE.txt.
+Project: https://github.com/cefsharp/CefSharp
+
+Chromium Embedded Framework 156.0.30
+License: BSD 3-Clause. See Chromium-Embedded-Framework-LICENSE.txt.
+Project: https://bitbucket.org/chromiumembedded/cef
+
+Chromium
+Distributed as part of CEF. Chromium uses third-party open-source components;
+see https://chromium.googlesource.com/chromium/src/+/main/LICENSE for its license
+and third-party notices.
+
+Microsoft .NET Runtime 10
+License: MIT. Runtime binaries are included in the self-contained packages.
+Project and license: https://github.com/dotnet/runtime
+
+System.Security.Cryptography.ProtectedData 10.0.0
+License: MIT. Used by the Security Manager for Windows DPAPI protection.
+Project and license: https://github.com/dotnet/runtime
