@@ -60,3 +60,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      - name: Bind jh.mfhry.store
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/jh-site/domains"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          if curl -fsS -H "$AUTH" "$API" | grep -q 'jh\.mfhry\.store'; then
+            echo "jh.mfhry.store 已绑定"
+          else
+            curl -fsS -X POST -H "$AUTH" -H 'content-type: application/json' \
+              --data '{"name":"jh.mfhry.store"}' "$API"
+          fi
+
