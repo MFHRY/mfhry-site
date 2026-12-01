@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * Stand with Jensen 整站静态镜像（多语言）。
+ * 自动更新已停用；仅在显式设置 JENSEN_MANUAL_UPDATE=1 时手动运行。
  *
  * 素材：scripts/jensen-langs/<lang>.html —— 无头浏览器按语言渲染后抓的 DOM（scripts/jensen-capture.mjs 生成）。
  * 处理：去掉全部脚本（React/Clerk/Replit/recaptcha）、CSS 指到本地稳定文件名、图片本地化、
@@ -10,6 +11,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, cpSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureJensenUpdateEnabled } from './jensen-utils.mjs';
+
+ensureJensenUpdateEnabled();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = 'https://standwithjensen.com';
@@ -73,6 +77,14 @@ function localize(html, cssHref) {
   out = out.replace(/<div[^>]+(?:replit|recaptcha)[^>]*>[\s\S]*?<\/div>/gi, '');
   out = out.replace(/<iframe[^>]+recaptcha[^>]*>[\s\S]*?<\/iframe>/gi, '');
 
+  // 静态镜像不保留上游的实时更新措辞。
+  out = out
+    .replace(/实时显示，每\s*30\s*秒刷新一次。/g, '以上为页面存档时的统计数据。')
+    .replace(/实时更新：(\d{2}:\d{2}:\d{2})/g, '存档时间：$1')
+    .replace(/实时签名/g, '签名存档')
+    .replace(/实时顺序会随着人们签名、撤回或重新排序而变动。/g, '此处顺序为页面存档时的状态。')
+    .replace(/个签名，实时更新/g, '个签名（存档数据）');
+
   // 样式：统一指向本地稳定文件名
   out = out.replace(/href="\/assets\/[^"]+\.css"/g, `href="${cssHref}"`);
   out = out.replace(/<link[^>]+href="[^"]*\/assets\/[^"]+\.css"[^>]*>/gi, `<link rel="stylesheet" href="${cssHref}">`);
@@ -95,21 +107,14 @@ const back = `<div style="position:fixed;top:10px;right:10px;z-index:9999;font:1
 
 const banner = `<div style="position:fixed;left:10px;bottom:10px;z-index:9999;font:12px/1.5 system-ui,sans-serif;max-width:min(92vw,520px)">
   <div style="background:rgba(0,0,0,.82);color:#eee;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2)">
-    只读镜像，每 15 分钟同步；签署与留言请前往
+    静态历史镜像，自动更新已停用；签署与留言请前往
     <a href="${SOURCE}" target="_blank" rel="noreferrer" style="color:#7ab8ff">原站</a>。
   </div></div>`;
 
 function extraScripts(lang) {
-  // 1) 统计数字每 15 分钟从本地快照刷新
-  // 2) 语言选择器：跳到对应的静态语言页
+  // 语言选择器：跳到对应的静态语言页
   return `<script>
 (function(){
-  var fmt=function(n){try{return Number(n).toLocaleString('en-US')}catch(e){return n}};
-  function paint(d){var c=d.campaign||{};var m={'text-total':c.total,'stat-current':c.currentEmployees,'stat-former':c.formerEmployees,'stat-shareholders':c.shareholders,'stat-supporters':c.supporters};
-    Object.keys(m).forEach(function(k){var el=document.querySelector('[data-testid="'+k+'"]');if(el&&m[k]!=null)el.textContent=fmt(m[k])})}
-  function load(){fetch('/data/jensen-mirror.json',{cache:'no-store'}).then(function(r){return r.json()}).then(paint).catch(function(){})}
-  load();setInterval(load,15*60*1000);
-
   var sel=document.querySelector('[data-testid="language-selector"]');
   if(sel){
     sel.value=${JSON.stringify(lang)};

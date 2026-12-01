@@ -5,6 +5,19 @@ const json = (data: any, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+async function keysMatch(left: string, right: string) {
+  const bytes = new TextEncoder();
+  const [a, b] = await Promise.all([
+    crypto.subtle.digest('SHA-256', bytes.encode(left)),
+    crypto.subtle.digest('SHA-256', bytes.encode(right)),
+  ]);
+  const x = new Uint8Array(a);
+  const y = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+
 export const onRequestPost = async (ctx: any) => {
   const { env, request } = ctx;
   let p: any;
@@ -15,6 +28,6 @@ export const onRequestPost = async (ctx: any) => {
   }
   const key = String(p?.key ?? '').trim();
   if (!env.ADMIN_KEY) return json({ error: '服务端还没设置口令' }, 500);
-  if (key !== env.ADMIN_KEY) return json({ error: '口令不对' }, 403);
+  if (!await keysMatch(key, env.ADMIN_KEY)) return json({ error: '口令不对' }, 403);
   return json({ ok: true });
 };

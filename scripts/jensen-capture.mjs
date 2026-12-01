@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
  * 用 CDP 驱动无头浏览器，按语言抓取 standwithjensen.com 渲染后的 DOM。
+ * 自动更新已停用；仅在显式设置 JENSEN_MANUAL_UPDATE=1 时手动运行。
  * 用法: node scripts/jensen-capture.mjs <输出目录> [语言...]
  * 默认抓到全部 15 种语言。
  */
@@ -8,6 +9,9 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { ensureJensenUpdateEnabled } from './jensen-utils.mjs';
+
+ensureJensenUpdateEnabled();
 
 const SOURCE = 'https://standwithjensen.com/';
 const LANGS = ['en', 'ko', 'zh-Hans', 'zh-Hant', 'fr', 'es', 'ru', 'de', 'hi', 'ta', 'bn', 'it', 'fi', 'ja', 'hy'];

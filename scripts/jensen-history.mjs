@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * Stand with Jensen 历史存档：每 15 分钟记一条统计，每天存一份整页快照。
- *  - public/data/jensen-history.json  统计时间线（保留 7 天）
- *  - public/standwithjensen/archive/<YYYY-MM-DD>.html  当天整页快照（保留 14 天）
- * 由 CI 在部署前运行，并把结果提交回仓库，页面即可「看以前 / 看现在」。
+ * Stand with Jensen 历史存档。
+ * 自动更新已停用；仅在显式设置 JENSEN_MANUAL_UPDATE=1 时手动运行。
+ *  - public/data/jensen-history.json  统计时间线
+ *  - public/standwithjensen/archive/<YYYY-MM-DD>.html  当天整页快照
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureJensenUpdateEnabled } from './jensen-utils.mjs';
+
+ensureJensenUpdateEnabled();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(root, 'public/data/jensen-mirror.json');

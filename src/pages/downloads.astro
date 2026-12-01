@@ -4,12 +4,14 @@ const downloads = [
   {
     name: 'MFHRY 桌面版',
     file: 'MFHRY-Desktop-1.0.0-win-x64.zip',
+    sha256: 'e34af6121a72b83dd90d890140668d4a5961007cd8dd95f15ccf3b341ef0a14a',
     description: 'Windows 10/11 专用客户端。集成全站音乐、精选小游戏与网页登录，支持窗口和全屏模式。',
     tag: '推荐 / Windows x64',
   },
   {
     name: 'MFHRY 安全管理器',
     file: 'MFHRY-Admin-1.0.0-win-x64.zip',
+    sha256: 'f94a6398ffa228e6a65ea3655fa2e737d58119c0bf96b92789c68ef44ea3ec9c',
     description: '独立的本机管理工具。校验现有管理员口令后，轮换 Cloudflare Pages 生产环境密钥并验证部署结果。',
     tag: '管理员 / 独立运行',
   },
@@ -31,8 +33,9 @@ const downloads = [
           <span class="eyebrow">{item.tag}</span>
           <h2>{item.name}</h2>
           <p>{item.description}</p>
-          <a class={`download-button ${index === 1 ? 'secondary' : ''}`} href={`https://github.com/mfhry/mfhry-desktop/releases/download/v1.0.0/${item.file}`}>下载 Windows 版 <span>↓</span></a>
+          <a class={`download-button ${index === 1 ? 'secondary' : ''}`} href={`/api/r2?key=files/${item.file}`} download={item.file}>下载 Windows 版 <span>↓</span></a>
           <small>{item.file}</small>
+          <small class="sha256">SHA-256 · {item.sha256}</small>
         </article>
       ))}
     </div>
@@ -45,10 +48,10 @@ const downloads = [
         <li>安全管理器只修改你明确填写的站点项目。执行轮换前会校验当前管理员口令，确认后才写入。</li>
       </ol>
     </div>
-    <p class="source-link">源代码、校验值和更新记录：<a href="https://github.com/mfhry/mfhry-desktop">GitHub · mfhry/mfhry-desktop</a></p>
+    <p class="source-link">源代码、校验值和更新记录：<a href="https://github.com/MFHRY/mfhry-site/tree/desktop">GitHub · MFHRY 桌面端源码</a></p>
   </section>
 
   <style>
-    .download-page{padding:65px 0 70px}.download-hero{max-width:750px;margin-bottom:55px}.eyebrow{font:600 11px ui-monospace,monospace;letter-spacing:.17em;color:var(--accent)}.download-hero h1{font-size:clamp(48px,8vw,100px);line-height:1.02;letter-spacing:-.065em;margin:20px 0 28px}.download-hero>p{max-width:590px;color:var(--muted);font-size:15px;line-height:1.9}.download-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}.download-badges span{border:1px solid var(--border);padding:6px 10px;border-radius:7px;font:10px ui-monospace,monospace;color:var(--muted)}.download-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.download-card{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:32px;box-shadow:var(--shadow-2)}.program-icon{width:58px;height:58px;display:grid;place-items:center;background:var(--fg);color:var(--bg);border-radius:15px;font:700 28px ui-monospace,monospace;margin-bottom:28px}.download-card h2{font-size:25px;margin:10px 0}.download-card p{color:var(--muted);font-size:13px;line-height:1.8;min-height:70px;margin:0 0 25px}.download-button,.download-button.secondary{display:flex;justify-content:space-between;width:100%;min-height:48px;padding:0 17px;border:1px solid var(--border);border-radius:11px;background:var(--accent);color:var(--bg);text-decoration:none;font-size:13px;font-weight:650}.download-button.secondary{background:transparent;color:var(--fg)}.download-button span{font-size:19px}.download-button:hover{filter:brightness(1.08)}.download-card small{margin-top:12px;color:var(--muted);font:9px ui-monospace,monospace;overflow-wrap:anywhere}.install-note{display:grid;grid-template-columns:180px 1fr;gap:25px;padding:35px 0;border-bottom:1px solid var(--border)}.install-note h2{margin:0;font-size:17px}.install-note ol{margin:0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.9}.install-note li+li{margin-top:8px}.source-link{font-size:11px;color:var(--muted);margin-top:18px}.source-link a{color:var(--accent)}@media(max-width:760px){.download-page{padding-top:38px}.download-hero h1{font-size:53px}.download-grid{grid-template-columns:1fr}.install-note{grid-template-columns:1fr}.download-card p{min-height:0}}
+    .download-page{padding:65px 0 70px}.download-hero{max-width:750px;margin-bottom:55px}.eyebrow{font:600 11px ui-monospace,monospace;letter-spacing:.17em;color:var(--accent)}.download-hero h1{font-size:clamp(48px,8vw,100px);line-height:1.02;letter-spacing:-.065em;margin:20px 0 28px}.download-hero>p{max-width:590px;color:var(--muted);font-size:15px;line-height:1.9}.download-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}.download-badges span{border:1px solid var(--border);padding:6px 10px;border-radius:7px;font:10px ui-monospace,monospace;color:var(--muted)}.download-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.download-card{display:flex;flex-direction:column;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:22px;padding:32px;box-shadow:var(--shadow-2)}.program-icon{width:58px;height:58px;display:grid;place-items:center;background:var(--fg);color:var(--bg);border-radius:15px;font:700 28px ui-monospace,monospace;margin-bottom:28px}.download-card h2{font-size:25px;margin:10px 0}.download-card p{color:var(--muted);font-size:13px;line-height:1.8;min-height:70px;margin:0 0 25px}.download-button,.download-button.secondary{display:flex;justify-content:space-between;width:100%;min-height:48px;padding:0 17px;border:1px solid var(--border);border-radius:11px;background:var(--accent);color:var(--bg);text-decoration:none;font-size:13px;font-weight:650}.download-button.secondary{background:transparent;color:var(--fg)}.download-button span{font-size:19px}.download-button:hover{filter:brightness(1.08)}.download-card small{margin-top:12px;color:var(--muted);font:9px ui-monospace,monospace;overflow-wrap:anywhere}.download-card .sha256{margin-top:6px;font-size:8px;line-height:1.6;color:var(--muted)}.install-note{display:grid;grid-template-columns:180px 1fr;gap:25px;padding:35px 0;border-bottom:1px solid var(--border)}.install-note h2{margin:0;font-size:17px}.install-note ol{margin:0;padding-left:18px;color:var(--muted);font-size:12px;line-height:1.9}.install-note li+li{margin-top:8px}.source-link{font-size:11px;color:var(--muted);margin-top:18px}.source-link a{color:var(--accent)}@media(max-width:760px){.download-page{padding-top:38px}.download-hero h1{font-size:53px}.download-grid{grid-template-columns:1fr}.install-note{grid-template-columns:1fr}.download-card p{min-height:0}}
   </style>
 </Base>

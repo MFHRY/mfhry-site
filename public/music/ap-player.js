@@ -228,7 +228,10 @@
       font-size:17px; letter-spacing:-0.02em;
       text-shadow:0 1px 20px rgba(0,0,0,.45);
     }
-    :host([fs]) .ap-artist{ font-size:12.5px; }
+    :host([fs]) .ap-artist{
+      font-size:12.5px; line-height:1.5; white-space:normal; overflow:visible;
+      text-overflow:clip; overflow-wrap:anywhere; max-width:100%;
+    }
     :host([fs]) .ap-seekwrap{ margin:0; }
     :host([fs]) .ap-times{ font-size:11px; color:#c7c7cc; }
     /* 全屏：上一首 / 播放暂停 / 下一首 独占一排并严格居中，其余按钮排下一行 */

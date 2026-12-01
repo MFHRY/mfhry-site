@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// 本机计划任务用：优先用本地完整镜像（tmp/），没有再下载站内镜像；只更新桌面 TXT，不重复抓取原站 454 个分页。
+// 自动更新已停用；仅在显式设置 JENSEN_MANUAL_UPDATE=1 时手动更新桌面 TXT。
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { writeDesktopTxt } from './jensen-utils.mjs';
+import { ensureJensenUpdateEnabled, writeDesktopTxt } from './jensen-utils.mjs';
+
+ensureJensenUpdateEnabled();
 
 const root = process.cwd();
 const local = join(root, 'tmp/jensen-mirror.full.json');

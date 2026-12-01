@@ -124,9 +124,9 @@ grant select on all tables in schema public to site_reader;
 
 ### 更新频率
 
-`.github/workflows/deploy.yml` 里是 `*/15 * * * *`，即**每 15 分钟**检查一次新版本。
+`.github/workflows/deploy.yml` 只由推送 `main` 或手动 `workflow_dispatch` 触发，不再定时运行；Jensen 镜像也已停止自动更新，保留为静态历史存档。
 
-想做到「发版后立刻更新」，在 mcai 仓库加一个 workflow 主动触发本站构建：
+发版后想立刻更新，在 mcai 仓库加一个 workflow 主动触发本站构建：
 
 ```yaml
 # .github/workflows/notify-site.yml （放在 mcai 仓库）
@@ -162,6 +162,6 @@ on:
 
 **Actions 部署 403** — `CF_API_TOKEN` 少了 `Cloudflare Pages: Edit` 权限，或者 `CF_ACCOUNT_ID` 填错。
 
-**星标数不更新** — 定时任务每 6 小时跑一次，想立刻刷新就手动 Run workflow。
+**星标数不更新** — 数据在构建时抓取，推送 `main` 或手动 Run workflow 后刷新。
 
 **域名打不开但 Pages 域名能开** — 等 DNS 生效，或在 Pages 里重新点一次 Custom domains。
