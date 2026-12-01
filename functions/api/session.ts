@@ -73,7 +73,8 @@ export const onRequestPost = async (ctx: any) => {
     if (!row || !await verifyPassword(password, row.pass_hash)) return json({ error: '账号或密码不对' }, 401);
     await env.DB.prepare('UPDATE site_users SET last_seen = ? WHERE id = ?').bind(now(), row.id).run();
     return json({ ok: true, user: publicUser(row) }, 200, { 'set-cookie': await createSession(env, request, row.id) });
-  } catch {
+  } catch (error) {
+    console.error('session', body && body.action, error);
     return json({ error: '操作失败，请稍后重试' }, 500);
   }
 };
