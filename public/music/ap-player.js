@@ -313,7 +313,7 @@
       this._audio = null;
     }
 
-    static get observedAttributes() { return ['current-index', 'volume', 'playlist-open']; }
+    static get observedAttributes() { return ['current-index', 'volume', 'playlist-open', 'fs']; }
 
     /* -------- 属性 / API（[141]–[147][150]） -------- */
     get tracks() { return this._tracks; }
@@ -817,6 +817,8 @@
         this.volume = newV;
       } else if (name === 'playlist-open') {
         this._toggleList(newV !== 'false' && newV !== null);
+      } else if (name === 'fs') {
+        this._syncMeta();
       }
     }
 
@@ -945,19 +947,20 @@
           { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }
         );
       }
-      if (t.cover) {
+      var artSrc = (this.hasAttribute('fs') && t.immersive) || t.cover;
+      if (artSrc) {
         /* 已有同源封面就不动（_syncMeta 可能在同一轮被多个订阅触发两次，
            否则会叠出两张一样的图） */
         var all = art.querySelectorAll('img');
         var dup = null;
         for (var q = 0; q < all.length; q++) {
-          if (all[q].getAttribute('src') === t.cover) { dup = all[q]; break; }
+          if (all[q].getAttribute('src') === artSrc) { dup = all[q]; break; }
         }
         if (!dup) {
           /* 新封面解码完成后再淡入，旧封面同时淡出：
              避免"先清空再加载"造成的一下白闪。 */
           var img = document.createElement('img');
-          img.src = t.cover;
+          img.src = artSrc;
           img.alt = (t.zh || t.label || '') + ' 封面';
           img.decoding = 'async';
           img.style.opacity = soft ? '0' : '1';
