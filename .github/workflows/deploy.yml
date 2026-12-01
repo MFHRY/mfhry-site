@@ -29,6 +29,28 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Bind jh.mfhry.store
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          mkdir -p public
+          OUT=public/cf-bind.json
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/jh-site/domains"
+          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          LIST=$(curl -sS -H "$AUTH" "$API")
+          printf '{"list_has_domain":%s' "$(echo "$LIST" | grep -q 'jh\.mfhry\.store' && echo true || echo false)" > "$OUT"
+          if echo "$LIST" | grep -q 'jh\.mfhry\.store'; then
+            printf ',"state":"already"}\n' >> "$OUT"
+          else
+            RESP=$(curl -sS -X POST -H "$AUTH" -H 'content-type: application/json' \
+              --data '{"name":"jh.mfhry.store"}' -w '\n%{http_code}' "$API")
+            CODE=$(echo "$RESP" | tail -n1)
+            BODY=$(echo "$RESP" | sed '$d' | tr -d '\n' | sed 's/\\/\\\\/g; s/"/\\"/g' | cut -c1-800)
+            printf ',"state":"posted","code":%s,"body":"%s"}\n' "$CODE" "$BODY" >> "$OUT"
+          fi
+
       - name: Fetch GitHub repos
         run: node scripts/pull-github.mjs
         continue-on-error: true
@@ -59,19 +81,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-      - name: Bind jh.mfhry.store
-        continue-on-error: true
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/jh-site/domains"
-          AUTH="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
-          if curl -fsS -H "$AUTH" "$API" | grep -q 'jh\.mfhry\.store'; then
-            echo "jh.mfhry.store 已绑定"
-          else
-            curl -fsS -X POST -H "$AUTH" -H 'content-type: application/json' \
-              --data '{"name":"jh.mfhry.store"}' "$API"
-          fi
 
