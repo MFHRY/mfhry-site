@@ -774,7 +774,7 @@
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
-<script src="/music/ap-player.js?v=15"></script>
+<script src="/music/ap-player.js?v=16"></script>
 <script src="/music/ap-lyrics.js?v=5"></script>
 <script src="/music/ap-comments.js?v=4"></script>
 <script src="/music/ap-mv.js?v=5"></script>
@@ -1277,7 +1277,9 @@
     var cur = AP.Store.track();
     var cover = (cur && cur.cover) || '';
     var immersive = (cur && (cur.immersive || cur.cover)) || '';
-    if (cover) rootEl.style.setProperty('--fs-cover', 'url("' + cover + '")');
+    /* 全屏统一用独立沉浸图（没有则退回列表封面） */
+    var bg = immersive || cover;
+    if (bg) rootEl.style.setProperty('--fs-cover', 'url("' + bg + '")');
     else rootEl.style.removeProperty('--fs-cover');
     if (immersive) rootEl.style.setProperty('--fs-immersive', 'url("' + immersive + '")');
     else rootEl.style.removeProperty('--fs-immersive');
@@ -1423,7 +1425,7 @@
     var key = cover + '|' + immersive;
     if (fsPeek.dataset.cover !== key) {
       fsPeek.dataset.cover = key;
-      fsPeek.style.setProperty('--fs-peek-cover', 'url("' + cover + '")');
+      fsPeek.style.setProperty('--fs-peek-cover', 'url("' + (immersive || cover) + '")');
       fsPeek.style.setProperty('--fs-peek-immersive', 'url("' + immersive + '")');
     }
     fsPeek.style.opacity = String(Math.min(0.85, d.progress * 0.8).toFixed(2));
