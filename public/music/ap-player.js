@@ -218,11 +218,11 @@
                  0 20px 50px rgba(0,0,0,.52), 0 0 0 1px rgba(255,255,255,.10) inset;
     }
     :host([fs]) .ap-art{
-      width:clamp(220px,26vw,360px); height:clamp(220px,26vw,360px); border-radius:24px;
-      box-shadow:0 24px 70px rgba(0,0,0,.56), 0 0 0 1px rgba(255,255,255,.12) inset;
+      width:clamp(112px,14vw,160px); height:clamp(112px,14vw,160px); border-radius:18px;
+      box-shadow:0 8px 20px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.10) inset;
     }
     @media (max-width:700px){
-      :host([fs]) .ap-art{ width:144px; height:144px; border-radius:20px; }
+      :host([fs]) .ap-art{ width:88px; height:88px; border-radius:16px; }
     }
     :host([fs]) .ap-title{
       font-size:17px; letter-spacing:-0.02em;

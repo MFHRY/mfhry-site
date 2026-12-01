@@ -422,18 +422,21 @@
       linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.72));
   }
   @media (max-width:700px){
+    /* 手机也用模糊压暗的封面铺底：原图直接铺满会和歌词"叠"在一起且过于抢眼 */
     .pg-root[data-fs]::before{
-      inset:0; transform:none; filter:none;
+      inset:-18%; transform:scale(1.08);
+      filter:blur(56px) saturate(140%) brightness(.42);
       background-image:var(--fs-immersive,var(--fs-cover,none)),
         radial-gradient(70% 60% at 22% 18%,rgba(var(--pg-tint),.34),transparent 72%),
         radial-gradient(70% 60% at 82% 86%,rgba(var(--pg-tint),.24),transparent 74%);
     }
     .pg-root[data-fs]::after{
-      background-color:rgba(0,0,0,.24);
-      background-image:linear-gradient(180deg,rgba(0,0,0,.24),rgba(0,0,0,.58));
+      background-color:rgba(0,0,0,.46);
+      background-image:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.66));
     }
     .pg-fs-peek{
-      inset:0; transform:none; filter:none;
+      inset:-18%; transform:scale(1.08);
+      filter:blur(56px) saturate(140%) brightness(.42);
       background-image:var(--fs-peek-immersive,var(--fs-peek-cover,none));
     }
   }
@@ -774,7 +777,7 @@
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
-<script src="/music/ap-player.js?v=16"></script>
+<script src="/music/ap-player.js?v=17"></script>
 <script src="/music/ap-lyrics.js?v=5"></script>
 <script src="/music/ap-comments.js?v=4"></script>
 <script src="/music/ap-mv.js?v=5"></script>
