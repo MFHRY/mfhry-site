@@ -41,9 +41,40 @@ const latest = posts.slice(0, 3);
       <div class="block-head"><h2>最近更新</h2></div>
       <ul class="posts">
         {latest.map((p) => (
-          <li><a href={p.url ?? '#'}>{p.title}</a><span>{p.date ?? ''}</span></li>
+          <li>
+            <a href={p.url ?? '#'}>
+              {p.image && <img src={p.image} alt={p.imageAlt ?? ''} width="72" height="52" loading="lazy" />}
+              <strong class="post-title">{p.title}</strong>
+            </a>
+            <span>{p.date ?? ''}</span>
+          </li>
         ))}
       </ul>
     </section>
   )}
 </Base>
+
+<style>
+  .posts li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .posts li img {
+    flex: none;
+    width: 72px;
+    height: 52px;
+    object-fit: cover;
+    object-position: center 28%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .post-title {
+    min-width: 0;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+</style>

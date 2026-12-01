@@ -14,13 +14,17 @@ function validKey(key: string) {
     !key.includes('..') && !key.includes('\\');
 }
 
-function baseHeaders(obj: any) {
-  return {
+function baseHeaders(obj: any, key: string) {
+  const headers = {
     'content-type': obj?.httpMetadata?.contentType || 'video/mp4',
     'accept-ranges': 'bytes',
     'cache-control': 'public, max-age=31536000, immutable',
     'x-content-type-options': 'nosniff',
   } as Record<string, string>;
+  if (key.toLowerCase().endsWith('.zip')) {
+    headers['content-disposition'] = `attachment; filename="${key.split('/').pop()}"`;
+  }
+  return headers;
 }
 
 export const onRequestGet = async (ctx: any) => {
@@ -39,7 +43,7 @@ export const onRequestGet = async (ctx: any) => {
   }
   if (!obj) return new Response('not found', { status: 404 });
 
-  const headers = baseHeaders(obj);
+  const headers = baseHeaders(obj, key);
   const r = obj.range;
   if (r && typeof r.offset === 'number' && typeof r.length === 'number') {
     const start = r.offset;
@@ -60,7 +64,7 @@ export const onRequestHead = async (ctx: any) => {
   if (!validKey(key)) return new Response('not found', { status: 404 });
   const obj = await bucket.head(key);
   if (!obj) return new Response('not found', { status: 404 });
-  const headers = baseHeaders(obj);
+  const headers = baseHeaders(obj, key);
   headers['content-length'] = String(obj.size);
   return new Response(null, { status: 200, headers });
 };

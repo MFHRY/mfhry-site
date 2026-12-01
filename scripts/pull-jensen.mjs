@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * Stand with Jensen 全量公开签名镜像。
- * 工作流每 15 分钟执行一次；成功才原子替换旧快照，失败保留下一次可用镜像。
+ * 自动更新已停用；仅在显式设置 JENSEN_MANUAL_UPDATE=1 时手动运行。
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeDesktopTxt } from './jensen-utils.mjs';
+import { ensureJensenUpdateEnabled, writeDesktopTxt } from './jensen-utils.mjs';
+
+ensureJensenUpdateEnabled();
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'public/data/jensen-mirror.json');

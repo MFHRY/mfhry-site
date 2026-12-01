@@ -1,10 +1,7 @@
-# Stand with Jensen 镜像 → 桌面 TXT（每 15 分钟）
-$node = 'C:\Users\39557\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe'
-$script = 'E:\新建文件夹 (5)\mfhry-site\scripts\export-jensen-desktop.mjs'
+# Stand with Jensen 自动更新已停用；保留脚本仅用于记录禁用状态。
 $log = 'E:\新建文件夹 (5)\tmp\jensen-desktop.log'
 try {
-  $out = & $node $script 2>&1 | Out-String
-  Add-Content -Path $log -Value ("{0} {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $out.Trim())
+  Add-Content -Path $log -Value ("{0} Jensen desktop auto-update disabled." -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
 } catch {
-  Add-Content -Path $log -Value ("{0} ERROR {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $_.Exception.Message)
+  # 日志目录不可用时静默退出，避免计划任务报错。
 }

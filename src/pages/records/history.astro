@@ -18,18 +18,18 @@ try {
 <Base title="历史 · 记录">
   <h1>历史</h1>
   <p class="muted">
-    每 15 分钟记一次数据，每天存一份整页快照 · <a href="/records/">← 返回记录</a>
+    历史统计与每日整页快照，自动更新已停用 · <a href="/records/">← 返回记录</a>
   </p>
 
   <div class="grid single">
     <a class="card" href="/standwithjensen/">
       <div class="card-head">
-        <h3>现在 · Stand with Jensen 镜像</h3>
+        <h3>最后存档 · Stand with Jensen 镜像</h3>
         <span class="stars" id="nowat">—</span>
       </div>
-      <p class="desc">点开就是当前缓存的整站页面（15 种语言可切换）。</p>
+      <p class="desc">点开就是最后保存的整站页面（15 种语言可切换）。</p>
       <div class="meta">
-        <span class="lang"><i style="background:#76b900"></i>当前</span>
+        <span class="lang"><i style="background:#76b900"></i>静态存档</span>
         <span id="nowtotal">总签名 —</span>
         <span id="nowpub">公开签名者 —</span>
       </div>
@@ -49,7 +49,7 @@ try {
 
   <h2>每日整页快照</h2>
   {days.length === 0 ? (
-    <p class="muted">还没有快照，等第一次定时任务跑完就会出现。</p>
+    <p class="muted">还没有快照。</p>
   ) : (
     <ul class="days">
       {days.map((d) => (
@@ -114,7 +114,7 @@ try {
         document.getElementById('nowat').textContent = fmtTime(latest.at) + ' 北京时间';
         document.getElementById('nowtotal').textContent = '总签名 ' + fmt(latest.total);
         document.getElementById('nowpub').textContent = '公开签名者 ' + fmt(latest.capturedPublic);
-        note.textContent = `共 ${d.points.length} 个点，下面是最近 ${pts.length} 次（每 15 分钟一次）`;
+        note.textContent = `共 ${d.points.length} 个存档点，下面是最近 ${pts.length} 次记录`;
         tbody.innerHTML = pts
           .map((p, i) => {
             const prev = pts[i + 1];

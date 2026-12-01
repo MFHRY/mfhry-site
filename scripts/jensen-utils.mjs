@@ -2,6 +2,14 @@ import { mkdirSync, writeFileSync, renameSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+// 自动镜像更新已停用；只有显式设置环境变量时才允许手动执行更新脚本。
+export function ensureJensenUpdateEnabled() {
+  if (process.env.JENSEN_MANUAL_UPDATE !== '1') {
+    console.log('[jensen] 自动镜像更新已停用；历史归档保持不变。如需手动更新，请设置 JENSEN_MANUAL_UPDATE=1。');
+    process.exit(0);
+  }
+}
+
 const cell = (value) => String(value ?? '')
   .replace(/\\/g, '\\\\')
   .replace(/\t/g, '\\t')
