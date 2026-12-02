@@ -1,6 +1,6 @@
 const SESSION_COOKIE = 'mfhry_session';
 const SESSION_DAYS = 30;
-const PBKDF2_ITERATIONS = 120_000;
+const PBKDF2_ITERATIONS = 100_000;   /* Workers crypto.subtle 上限就是 100k，再高抛 NotSupportedError */
 const encoder = new TextEncoder();
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
 
