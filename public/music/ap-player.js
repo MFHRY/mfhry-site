@@ -46,6 +46,27 @@
     .ap-artist-link:hover{ color:var(--ap-text); border-bottom-color:currentColor; }
     .ap-artist-link:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:2px; }
     .ap-artist-sep{ opacity:.5; padding:0 2px; }
+    /* 电影主题曲徽标：金色小标签，点击交给页面弹影片资料 */
+    .ap-movbtn{
+      align-self:flex-start; margin-top:3px; padding:1px 9px;
+      border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
+      color:#fff; background:linear-gradient(120deg,#e0455f,#a636c9); cursor:pointer;
+      max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .ap-movbtn[hidden]{ display:none; }
+    .ap-movbtn:hover{ filter:brightness(1.12); }
+    .ap-movbtn:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:2px; }
+    :host([fs]) .ap-movbtn{ align-self:center; }
+    /* 播放列表行里的迷你电影角标 */
+    .ap-rowhead{ display:flex; align-items:center; gap:4px; min-width:0; }
+    .ap-rowhead .ap-rowtitle{ flex:0 1 auto; min-width:0; }
+    .ap-rowmov{
+      flex:none; padding:0 6px; border:0; border-radius:999px;
+      font:inherit; font-size:10px; line-height:1.6; color:#fff;
+      background:linear-gradient(120deg,#e0455f,#a636c9); cursor:pointer;
+    }
+    .ap-rowmov:hover{ filter:brightness(1.12); }
+    .ap-rowmov:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:1px; }
     /* ---- 进度条 [65][66][67][68] ---- */
     .ap-seekwrap{ display:flex; flex-direction:column; gap:var(--ap-space-2); }
     .ap-seek{
@@ -384,7 +405,8 @@
         '<div class="ap-head">' +
         '<div class="ap-art" id="art"></div>' +
         '<div class="ap-meta"><div class="ap-title ap-ellipsis" id="title">未选择曲目</div>' +
-        '<div class="ap-artist ap-ellipsis" id="artist">从下方曲单挑一首</div></div>' +
+        '<div class="ap-artist ap-ellipsis" id="artist">从下方曲单挑一首</div>' +
+        '<button class="ap-movbtn ap-focusable" id="movbtn" type="button" hidden>🎬 <span id="movname"></span></button></div>' +
         '</div>' +
         '<div class="ap-seekwrap">' +
         '<div class="ap-seek ap-focusable" id="seek" role="slider" tabindex="0" ' +
@@ -710,6 +732,14 @@
       mvBtn.addEventListener('click', onMv);
       this._onCleanup(function () { mvBtn.removeEventListener('click', onMv); });
       this._syncMvBtn();
+
+      /* 电影主题曲徽标：点击交给页面弹出影片资料 */
+      var movieBtn = this._q('movbtn');
+      var onMovie = function () {
+        self._emit('ap-movie-open', { track: AP.Store.track() });
+      };
+      movieBtn.addEventListener('click', onMovie);
+      this._onCleanup(function () { movieBtn.removeEventListener('click', onMovie); });
       listbtn.addEventListener('click', onListToggle);
       this._onCleanup(function () { listbtn.removeEventListener('click', onListToggle); });
 
@@ -924,10 +954,12 @@
       if (!this._q) return;
       var t = AP.Store.track();
       var title = this._q('title'), artist = this._q('artist'), art = this._q('art');
+      var movBtn = this._q('movbtn');
       if (!t) {
         title.textContent = '未选择曲目';
         artist.textContent = this._tracks.length ? '从下方曲单挑一首' : '曲单为空';
         artist.removeAttribute('data-artists');
+        if (movBtn) movBtn.hidden = true;
         art.innerHTML = '';
         return;
       }
@@ -935,6 +967,16 @@
       var nextTitle = t.zh || t.label || '未知曲目';
       title.textContent = nextTitle;
       this._artistLinks(artist, t.artist || t.label || '');
+      /* 电影主题曲徽标：识别到影片就显示片名第二行小标签 */
+      var movie = window.MFHRY_movieOf ? window.MFHRY_movieOf(t) : null;
+      if (movBtn) {
+        movBtn.hidden = !movie;
+        if (movie) {
+          var movName = this._q('movname');
+          if (movName) movName.textContent = '电影 · ' + movie.zh;
+          movBtn.setAttribute('aria-label', '查看电影《' + movie.zh + '》的资料');
+        }
+      }
       /* 切歌时标题/封面轻微渐入，避免生硬跳变（尊重减弱动效） */
       var soft = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (soft && nextTitle && prevTitle !== nextTitle && title.animate) {
@@ -1020,12 +1062,29 @@
         row.innerHTML =
           '<span class="ap-eq"><i></i><i></i><i></i></span>' +
           '<span class="ap-rowtxt">' +
-          '<span class="ap-rowtitle">' + esc(t.zh || t.label || '') + '</span>' +
+          '<span class="ap-rowhead"><span class="ap-rowtitle">' + esc(t.zh || t.label || '') + '</span></span>' +
           '<span class="ap-rowartist">' + esc(t.artist || t.label || '') + '</span></span>' +
           '<span class="ap-rowtime ap-num">' + (t.durText || '') + '</span>' +
           '<button class="ap-rowdel ap-focusable" type="button" data-del="' + i + '" ' +
           'aria-label="从播放列表移除 ' + esc(t.zh || t.label || '') + '">' + AP.ICON.close + '</button>';
         self._artistLinks(row.querySelector('.ap-rowartist'), t.artist || t.label || '');
+        /* 电影主题曲：标题旁加 🎬 角标，点击弹影片资料（不切歌） */
+        var rowMovie = window.MFHRY_movieOf ? window.MFHRY_movieOf(t) : null;
+        if (rowMovie) {
+          var chip = document.createElement('button');
+          chip.className = 'ap-rowmov ap-focusable';
+          chip.type = 'button';
+          chip.textContent = '🎬';
+          chip.setAttribute('aria-label', '查看电影《' + rowMovie.zh + '》的资料');
+          var onChip = function (ev) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            self._emit('ap-movie-open', { track: t });
+          };
+          chip.addEventListener('click', onChip);
+          self._onCleanup(function () { chip.removeEventListener('click', onChip); });
+          row.querySelector('.ap-rowhead').appendChild(chip);
+        }
         /* 点击行切歌并自动播放（[121]）；不跳回顶部（[122] 由 scrollTop 保持实现） */
         var onClick = function () { self._select(i, true); };
         var onKey = function (ev) {

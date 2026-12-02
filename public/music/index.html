@@ -653,6 +653,53 @@
   border-radius:50%; cursor:pointer; line-height:1; font-size:13px; }
 #ncbox iframe{ width:100%; height:66px; border:0; border-radius:8px; background:#0d0d0f; display:block; }
 @media (max-width:520px){ #ncbox{ left:8px; right:8px; width:auto; bottom:84px; } }
+
+/* 电影主题曲：曲单徽标 + 影片资料弹窗 */
+.pg-movie-badge{ flex:none; margin-left:6px; padding:0 8px; border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
+  color:#fff; background:linear-gradient(120deg,#e0455f,#a636c9); cursor:pointer; vertical-align:1px; }
+.pg-movie-badge:hover{ filter:brightness(1.12); }
+.pg-movie-badge:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:2px; }
+body.pg-movie-open{ overflow:hidden; }
+.pg-movie-modal{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
+  padding:20px; background:rgba(6,6,9,.55); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+.pg-movie-modal[hidden]{ display:none; }
+.pg-movie-panel{ position:relative; width:min(680px,100%); max-height:min(86vh,760px); overflow:auto;
+  border-radius:18px; padding:28px 28px 24px; background:#fff; color:var(--pg-text);
+  border:1px solid var(--pg-divider); box-shadow:0 30px 80px rgba(0,0,0,.45);
+  scrollbar-width:thin; overscroll-behavior:contain; }
+.pg-root[data-theme="dark"] .pg-movie-panel{ background:#17171c; }
+.pg-movie-hero{ padding-right:40px; }
+.pg-movie-eyebrow{ margin:0 0 10px; font-size:12px; letter-spacing:.08em; color:#e0455f; }
+.pg-movie-panel h2{ margin:0; font-size:23px; line-height:1.35; }
+.pg-movie-orig{ margin:6px 0 0; font-size:13px; color:var(--pg-text-2); }
+.pg-movie-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.pg-movie-chip{ padding:2px 10px; border-radius:999px; font-size:12px; color:var(--pg-text); background:var(--pg-divider); }
+.pg-movie-sec{ margin-top:18px; }
+.pg-movie-sec h3{ margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--pg-text-2); }
+.pg-movie-sec-note{ font-weight:400; letter-spacing:0; }
+.pg-movie-prose p{ margin:0 0 10px; font-size:14px; line-height:1.8; color:var(--pg-text); }
+.pg-movie-prose p:last-child{ margin-bottom:0; }
+.pg-movie-tracks{ display:flex; flex-direction:column; gap:2px; }
+.pg-movie-track{ display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px;
+  border:0; border-radius:10px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.pg-movie-track:hover{ background:var(--pg-divider); }
+.pg-movie-track:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:1px; }
+.pg-movie-track-cover{ flex:none; width:38px; height:38px; border-radius:8px; overflow:hidden;
+  background:var(--pg-divider); display:flex; align-items:center; justify-content:center; font-size:15px; color:var(--pg-text-2); }
+.pg-movie-track-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pg-movie-track-copy{ min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:1px; }
+.pg-movie-track-title{ font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pg-movie-track-sub{ font-size:12px; color:var(--pg-text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pg-movie-track-play{ flex:none; color:var(--pg-text-2); font-size:12px; }
+.pg-movie-list{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.75; color:var(--pg-text); }
+.pg-movie-list li{ margin:0 0 6px; }
+.pg-movie-list li:last-child{ margin-bottom:0; }
+.pg-movie-facts{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:13px; }
+.pg-movie-facts dt{ color:var(--pg-text-2); }
+.pg-movie-facts dd{ margin:0; }
+.pg-movie-close{ position:absolute; top:12px; right:12px; width:30px; height:30px; border:0; border-radius:50%;
+  background:var(--pg-divider); color:var(--pg-text); font-size:16px; line-height:1; cursor:pointer; }
+.pg-movie-close:hover{ filter:brightness(1.15); }
 </style>
 </head>
 <body>
@@ -771,13 +818,43 @@
   <button class="pg-fs-exit" id="fsExit" type="button" aria-label="退出全屏"></button>
   <!-- 全屏看 MV 时，回到歌词的小按钮 -->
   <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="回到歌词">歌词</button>
+
+  <!-- 电影主题曲：wiki 式影片资料（含剧情、可点播主题曲、幕后、资料表） -->
+  <div class="pg-movie-modal" id="movieModal" role="dialog" aria-modal="true" aria-labelledby="movieZh" hidden>
+    <article class="pg-movie-panel" role="document">
+      <button class="pg-movie-close" id="movieClose" type="button" aria-label="关闭">×</button>
+      <header class="pg-movie-hero">
+        <p class="pg-movie-eyebrow">🎬 电影主题曲</p>
+        <h2 id="movieZh"></h2>
+        <p class="pg-movie-orig" id="movieOrig"></p>
+        <div class="pg-movie-chips" id="movieChips"></div>
+      </header>
+      <section class="pg-movie-sec">
+        <h3>剧情简介</h3>
+        <div class="pg-movie-prose" id="movieSynopsis"></div>
+      </section>
+      <section class="pg-movie-sec">
+        <h3>主题曲 · 本站收录 <span class="pg-movie-sec-note" id="movieTrackCount"></span></h3>
+        <div class="pg-movie-tracks" id="movieTracks"></div>
+      </section>
+      <section class="pg-movie-sec">
+        <h3>看点与幕后</h3>
+        <ul class="pg-movie-list" id="movieTrivia"></ul>
+      </section>
+      <section class="pg-movie-sec">
+        <h3>影片资料</h3>
+        <dl class="pg-movie-facts" id="movieFacts"></dl>
+      </section>
+    </article>
+  </div>
 </div>
 
-<script src="/songs.js?v=29"></script>
+<script src="/songs.js?v=30"></script>
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
-<script src="/music/ap-player.js?v=17"></script>
+<script src="/music/movie-themes.js?v=5"></script>
+<script src="/music/ap-player.js?v=18"></script>
 <script src="/music/ap-lyrics.js?v=5"></script>
 <script src="/music/ap-comments.js?v=4"></script>
 <script src="/music/ap-mv.js?v=5"></script>
@@ -844,6 +921,137 @@
     if (!live) return;
     live.textContent = '';
     setTimeout(function () { live.textContent = text; }, 30);   /* [205] aria-live */
+  }
+
+  /* --------------------------------------------- 电影主题曲：影片资料弹窗 */
+  var movieModal = $('movieModal');
+  function moviePlayChip(h) {
+    var t = trackFromChip(h);
+    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.nc) { openNc(h); return; }
+    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    autoResolve(h);
+  }
+  function openMovie(track, movie) {
+    if (!movieModal) return;
+    var m = movie || (window.MFHRY_movieOf ? window.MFHRY_movieOf(track) : null);
+    if (!m) return;
+    var key = (window.MFHRY_movieKeyOf && window.MFHRY_movieKeyOf(track || {})) || m.key || '';
+
+    $('movieZh').textContent = m.zh;
+    $('movieOrig').textContent = m.title;
+    var chips = $('movieChips');
+    chips.innerHTML = '';
+    [m.year ? m.year + ' 年' : '', m.region, m.genre].forEach(function (v) {
+      if (!v) return;
+      var c = document.createElement('span');
+      c.className = 'pg-movie-chip';
+      c.textContent = v;
+      chips.appendChild(c);
+    });
+
+    var syn = $('movieSynopsis');
+    syn.innerHTML = '';
+    (m.synopsis || [m.note || '']).forEach(function (p) {
+      if (!p) return;
+      var el = document.createElement('p');
+      el.textContent = p;
+      syn.appendChild(el);
+    });
+
+    var list = $('movieTracks');
+    list.innerHTML = '';
+    var songs = key && window.MFHRY_movieTracks ? window.MFHRY_movieTracks(key) : [];
+    $('movieTrackCount').textContent = songs.length ? '共 ' + songs.length + ' 首，点击即播' : '';
+    if (!songs.length) {
+      var none = document.createElement('p');
+      none.className = 'pg-movie-track-sub';
+      none.textContent = '本站暂未收录该片的主题曲。';
+      list.appendChild(none);
+    }
+    songs.forEach(function (h) {
+      var b = document.createElement('button');
+      b.className = 'pg-movie-track';
+      b.type = 'button';
+      b.setAttribute('aria-label', '播放 ' + (h.zh || h.label));
+      var cover = document.createElement('span');
+      cover.className = 'pg-movie-track-cover';
+      if (h.cover) {
+        var img = document.createElement('img');
+        img.src = h.cover;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        cover.appendChild(img);
+      } else {
+        cover.textContent = '♪';
+      }
+      var copyEl = document.createElement('span');
+      copyEl.className = 'pg-movie-track-copy';
+      var t1 = document.createElement('span');
+      t1.className = 'pg-movie-track-title';
+      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '（' + h.zh + '）' : '');
+      var t2 = document.createElement('span');
+      t2.className = 'pg-movie-track-sub';
+      t2.textContent = h.artist || '本站曲目';
+      copyEl.appendChild(t1);
+      copyEl.appendChild(t2);
+      var play = document.createElement('span');
+      play.className = 'pg-movie-track-play';
+      play.textContent = '▶';
+      play.setAttribute('aria-hidden', 'true');
+      b.appendChild(cover);
+      b.appendChild(copyEl);
+      b.appendChild(play);
+      b.addEventListener('click', function () { moviePlayChip(h); });
+      list.appendChild(b);
+    });
+
+    var ul = $('movieTrivia');
+    ul.innerHTML = '';
+    (m.trivia || []).forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      ul.appendChild(li);
+    });
+
+    var dl = $('movieFacts');
+    dl.innerHTML = '';
+    [['导演', m.director], ['编剧', m.writer], ['上映', m.release], ['地区', m.region], ['类型', m.genre],
+     ['片长', m.runtime], ['制作', m.studio], ['音乐', m.music], ['主要阵容', m.cast],
+     ['票房', m.boxoffice], ['获奖', m.awards]].forEach(function (pair) {
+      if (!pair[1]) return;
+      var dt = document.createElement('dt');
+      dt.textContent = pair[0];
+      var dd = document.createElement('dd');
+      dd.textContent = pair[1];
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    });
+
+    movieModal.hidden = false;
+    document.body.classList.add('pg-movie-open');
+    var panel = movieModal.querySelector('.pg-movie-panel');
+    if (panel) panel.scrollTop = 0;
+    var closeBtn = $('movieClose');
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeMovie() {
+    if (!movieModal || movieModal.hidden) return;
+    movieModal.hidden = true;
+    document.body.classList.remove('pg-movie-open');
+  }
+  if (movieModal) {
+    movieModal.addEventListener('click', function (ev) { if (ev.target === movieModal) closeMovie(); });
+    var movieCloseBtn = $('movieClose');
+    if (movieCloseBtn) movieCloseBtn.addEventListener('click', closeMovie);
+  }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeMovie(); });
+  if (player) {                                  /* 播放器内点 🎬 徽标 → 页面弹窗 */
+    player.addEventListener('ap-movie-open', function (ev) {
+      openMovie(ev.detail && ev.detail.track);
+    });
   }
 
   /* ------------------------------------------------------- 主题（页面级） */
@@ -1918,6 +2126,19 @@
           name.appendChild(zh);
         }
         copy.appendChild(name);
+        var movie = window.MFHRY_movieOf ? window.MFHRY_movieOf(h) : null;
+        if (movie) {                                       /* 电影主题曲：🎬 徽标 → 影片资料 */
+          var mb = document.createElement('button');
+          mb.className = 'pg-movie-badge';
+          mb.type = 'button';
+          mb.textContent = '🎬 电影';
+          mb.setAttribute('aria-label', '查看电影《' + movie.zh + '》的资料');
+          mb.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            openMovie(h, movie);
+          });
+          name.appendChild(mb);
+        }
         var artist = document.createElement('span');
         artist.className = 'pg-song-artist';
         artist.textContent = h.artist || '本站曲目';
