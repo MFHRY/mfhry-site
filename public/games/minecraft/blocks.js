@@ -461,6 +461,56 @@
   add('Iron Door', '铁门', 'metal', '#c8c8c8', { shape: 'pane', opaque: false, group: 'building' });
   add('Iron Trapdoor', '铁活板门', 'metal', '#c8c8c8', { shape: 'slab', group: 'building' });
 
+  /* 生存元数据：硬度、适用工具、掉落物与音效类别。
+     不改动目录数量，只让原有方块具备一致的挖掘反馈。 */
+  LIST.forEach(function (b) {
+    var k = b.key;
+    b.hardness = 1;
+    b.tool = 'none';
+    b.requiredTier = 0;
+    b.dropKey = k;
+    b.dropCount = 1;
+    b.xp = 0;
+    b.unbreakable = false;
+
+    if (/(?:leaves|grass|fern|flower|petals|sapling|mushroom|vine|kelp|seagrass|coral|bush)/.test(k)) {
+      b.hardness = 0.2; b.sound = 'grass';
+    } else if (/(?:dirt|sand|gravel|clay|snow|mud|podzol|mycelium|soul_sand|soul_soil)/.test(k)) {
+      b.hardness = 0.55; b.tool = 'shovel'; b.sound = k.indexOf('gravel') >= 0 ? 'gravel' : (k.indexOf('sand') >= 0 ? 'sand' : 'grass');
+    } else if (/(?:log|wood|planks|stem|bamboo_block|bamboo_mosaic|chest|bookshelf|workbench|crafting_table|furnace|barrel|loom|cartography|fletching|smithing|lectern|composter|beehive|bee_nest|sign|banner|door|trapdoor|fence|campfire|note_block|jukebox|piston|hopper|observer|dispenser|dropper|target|armor|anvil)/.test(k)) {
+      b.hardness = 1.5; b.tool = 'axe'; b.sound = 'wood';
+    } else if (/(?:glass|pane|grate|bars|chain)/.test(k)) {
+      b.hardness = 0.35; b.sound = 'stone';
+    } else if (/(?:wool|carpet|bed|candle|shulker|hay|honeycomb|sponge|slime|honey|cobweb)/.test(k)) {
+      b.hardness = 0.5; b.sound = 'grass';
+    } else if (/(?:ice|packed_ice|blue_ice)/.test(k)) {
+      b.hardness = 0.6; b.sound = 'stone';
+    } else {
+      b.hardness = 1.8; b.tool = 'pickaxe'; b.requiredTier = 1; b.sound = 'stone';
+    }
+
+    if (/(?:deepslate|obsidian|crying_obsidian|ancient_debris|netherite|diamond_ore|gold_ore|redstone_ore|emerald_ore)/.test(k)) b.requiredTier = 2;
+    if (/(?:obsidian|ancient_debris|netherite|reinforced_deepslate)/.test(k)) b.requiredTier = 3;
+    if (/(?:bedrock|barrier|structure_void|^light$)/.test(k)) b.unbreakable = true;
+    if (k === 'stone') { b.dropKey = 'cobblestone'; b.hardness = 1.5; }
+    if (k === 'grass_block' || k === 'mycelium' || k === 'podzol') b.dropKey = 'dirt';
+    if (k === 'coal_ore' || k === 'deepslate_coal_ore') { b.dropKey = 'coal'; b.xp = 1; }
+    if (k === 'iron_ore' || k === 'deepslate_iron_ore') { b.dropKey = 'raw_iron'; b.xp = 1; }
+    if (k === 'copper_ore' || k === 'deepslate_copper_ore') { b.dropKey = 'raw_copper'; b.xp = 1; }
+    if (k === 'gold_ore' || k === 'deepslate_gold_ore') { b.dropKey = 'raw_gold'; b.xp = 1; }
+    if (k === 'nether_gold_ore') { b.dropKey = 'gold_ingot'; b.xp = 1; }
+    if (k === 'nether_quartz_ore') { b.dropKey = 'quartz'; b.xp = 1; }
+    if (k === 'redstone_ore' || k === 'deepslate_redstone_ore') { b.dropKey = 'redstone'; b.dropCount = 4; b.xp = 1; }
+    if (k === 'lapis_lazuli_ore' || k === 'deepslate_lapis_lazuli_ore') { b.dropKey = 'lapis_lazuli'; b.dropCount = 4; b.xp = 1; }
+    if (k === 'diamond_ore' || k === 'deepslate_diamond_ore') { b.dropKey = 'diamond'; b.xp = 3; }
+    if (k === 'emerald_ore' || k === 'deepslate_emerald_ore') { b.dropKey = 'emerald'; b.xp = 3; }
+    if (k === 'cobweb') { b.dropKey = 'string'; b.hardness = 0.3; }
+    if (k === 'bone_block') { b.dropKey = 'bone'; b.dropCount = 3; }
+    if (k === 'wheat') { b.dropKey = 'wheat'; b.hardness = 0.2; }
+    if (k === 'gravel') { b.hardness = 0.65; b.tool = 'shovel'; b.sound = 'gravel'; }
+    if (k === 'torch' || k === 'soul_torch' || k === 'redstone_torch') { b.hardness = 0.05; b.sound = 'wood'; }
+  });
+
   root.MC_BLOCKS = LIST;
   root.MC_BLOCK_BY_KEY = BY_KEY;
   root.MC_C16 = C16;

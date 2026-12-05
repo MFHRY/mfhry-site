@@ -95,6 +95,55 @@
   var byKey = {};
   MOBS.forEach(function (m) { byKey[m.key] = m; });
 
+  var MOB_DROPS = {
+    pig: [{ key: 'raw_porkchop', count: 1 }],
+    cow: [{ key: 'raw_beef', count: 1 }, { key: 'leather', count: 1 }],
+    sheep: [{ key: 'wool_white', count: 1 }, { key: 'mutton', count: 1 }],
+    chicken: [{ key: 'raw_chicken', count: 1 }, { key: 'feather', count: 1 }],
+    rabbit: [{ key: 'leather', count: 1 }],
+    fox: [{ key: 'leather', count: 1 }],
+    wolf: [{ key: 'leather', count: 1 }],
+    cat: [{ key: 'string', count: 1 }],
+    ocelot: [{ key: 'string', count: 1 }],
+    horse: [{ key: 'leather', count: 1 }],
+    donkey: [{ key: 'leather', count: 1 }],
+    mule: [{ key: 'leather', count: 1 }],
+    llama: [{ key: 'leather', count: 1 }],
+    trader_llama: [{ key: 'leather', count: 1 }],
+    zombie: [{ key: 'rotten_flesh', count: 1 }],
+    husk: [{ key: 'rotten_flesh', count: 1 }],
+    drowned: [{ key: 'rotten_flesh', count: 1 }],
+    skeleton: [{ key: 'bone', count: 2 }, { key: 'string', count: 1 }],
+    stray: [{ key: 'bone', count: 2 }, { key: 'string', count: 1 }],
+    bogged: [{ key: 'bone', count: 2 }, { key: 'string', count: 1 }],
+    creeper: [{ key: 'flint', count: 1 }],
+    spider: [{ key: 'string', count: 2 }],
+    cave_spider: [{ key: 'string', count: 2 }],
+    enderman: [{ key: 'emerald', count: 1 }],
+    slime: [{ key: 'string', count: 1 }],
+    magma_cube: [{ key: 'flint', count: 1 }],
+    blaze: [{ key: 'coal', count: 2 }],
+    ghast: [{ key: 'flint', count: 1 }],
+    wither: [{ key: 'bone', count: 3 }],
+    ender_dragon: [{ key: 'diamond', count: 3 }]
+  };
+
+  function mobDrop(key) {
+    return (MOB_DROPS[key] || []).map(function (entry) {
+      return { key: entry.key, count: entry.count };
+    });
+  }
+
+  /* 敌对生物接触伤害（原版量级，按半颗心折算到 index.html 的生命值） */
+  var MOB_DAMAGE = {
+    zombie: 3, husk: 3, drowned: 3, skeleton: 2, stray: 2, bogged: 2,
+    creeper: 8, spider: 2, cave_spider: 2, enderman: 5, slime: 2, magma_cube: 3,
+    witch: 4, pillager: 3, vindicator: 5, evoker: 4, illusioner: 3, ravager: 7,
+    hoglin: 4, zoglin: 5, piglin_brute: 5, blaze: 4, ghast: 4, warden: 12,
+    shulker: 3, silverfish: 1, endermite: 1, vex: 3, phantom: 2,
+    guardian: 2, elder_guardian: 4, wither: 6, ender_dragon: 10, breeze: 2, creaking: 4
+  };
+
   /* ------------------------------------------------------- 皮肤画布 */
   function skinCanvas(mob, face) {
     var cv = document.createElement('canvas');
@@ -294,7 +343,25 @@
           m.tx = Math.cos(a); m.tz = Math.sin(a);
         } else { m.tx = 0; m.tz = 0; }
       }
-      var speed = d.type === 'hostile' ? 1.3 : 1.0;
+      /* 敌对生物发现玩家后追击并近身攻击；水生敌对生物留在水里 */
+      var chase = false;
+      if (d.type === 'hostile' && playerPos && !d.water) {
+        var pdx = playerPos.x - g.position.x, pdz = playerPos.z - g.position.z;
+        var pd = Math.hypot(pdx, pdz);
+        if (pd < 18) {
+          chase = true;
+          if (pd > 1.55) { m.tx = pdx / (pd || 1); m.tz = pdz / (pd || 1); }
+          else {
+            m.tx = 0; m.tz = 0;
+            var nowMs = performance.now();
+            if (!m.nextHit || nowMs > m.nextHit) {
+              m.nextHit = nowMs + 900 + Math.random() * 400;
+              if (this.onPlayerHit) this.onPlayerHit(MOB_DAMAGE[d.key] || 2, m);
+            }
+          }
+        }
+      }
+      var speed = chase ? 2.1 : (d.type === 'hostile' ? 1.3 : 1.0);
       var dx = (m.tx || 0) * speed * dt, dz = (m.tz || 0) * speed * dt;
       var nx = g.position.x + dx, nz = g.position.z + dz;
       var feetY = Math.floor(g.position.y + 0.05);
@@ -368,5 +435,8 @@
     this.list = [];
   };
 
-  root.MC_MOBS = { MOBS: MOBS, byKey: byKey, MobMgr: MobMgr, buildMob: buildMob, skinCanvas: skinCanvas };
+  root.MC_MOBS = {
+    MOBS: MOBS, byKey: byKey, MOB_DROPS: MOB_DROPS, MOB_DAMAGE: MOB_DAMAGE,
+    mobDrop: mobDrop, MobMgr: MobMgr, buildMob: buildMob, skinCanvas: skinCanvas
+  };
 })(window);
