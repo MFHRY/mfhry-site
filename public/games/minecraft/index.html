@@ -123,6 +123,7 @@
   /* ---------------- 触屏操作 ---------------- */
   #touches{position:fixed;inset:0;z-index:12;display:none;pointer-events:none}
   @media(pointer:coarse){#touches.on{display:block}}
+  body.touch #touches.on{display:block}
   #tstick{position:absolute;left:22px;bottom:96px;width:118px;height:118px;border:2px solid #ffffff30;
     border-radius:50%;background:#0004;pointer-events:auto;touch-action:none}
   #tstick i{position:absolute;left:37px;top:37px;width:44px;height:44px;border-radius:50%;background:#ffffff33;
@@ -668,7 +669,7 @@ addEventListener('wheel', (e) => {
   renderHotbar();
 }, { passive: true });
 
-el.addEventListener('click', () => { if (!pointerLocked && !overlayOpen && !dead && !$('#pause').classList.contains('show')) el.requestPointerLock(); });
+el.addEventListener('click', (e) => { if (e.sourceCapabilities?.firesTouchEvents || performance.now() - lastTouchAt < 900) return; if (!pointerLocked && !overlayOpen && !dead && !$('#pause').classList.contains('show')) el.requestPointerLock(); });
 document.addEventListener('pointerlockchange', () => {
   const was = pointerLocked;
   pointerLocked = document.pointerLockElement === el;
@@ -1570,8 +1571,8 @@ function startWorld(withSave, chosenMode) {
   hotbarSel = Math.min(hotbarSel, 8);
   refreshHUD();
   $('#modePill').textContent = mode === 'survival' ? '生存' : '创造';
-  if (matchMedia('(pointer:coarse)').matches) $('#touches').classList.add('on');
-  el.requestPointerLock();
+  if (IS_TOUCH) $('#touches').classList.add('on');
+  if (!IS_TOUCH) el.requestPointerLock();
   toast(mode === 'survival'
     ? '左键挖掘/攻击 · 右键放置/进食 · E 物品栏与合成'
     : '创造模式：左键秒挖 · 右键放置 · E 方块目录');
@@ -1589,6 +1590,11 @@ $('#btnNew').addEventListener('click', () => {
 });
 
 /* ---------------- 暂停 / 死亡 / 触屏 ---------------- */
+const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window) ||
+  matchMedia('(pointer:coarse)').matches || matchMedia('(any-pointer:coarse)').matches;
+let lastTouchAt = 0;
+if (IS_TOUCH) document.body.classList.add('touch');
+else window.addEventListener('touchstart', () => document.body.classList.add('touch'), { once: true, passive: true });
 function openPause() {
   if (!running || dead || $('#pause').classList.contains('show')) return;
   resetMining();
@@ -1645,6 +1651,7 @@ $('#tjump').addEventListener('pointerdown', (e) => { e.preventDefault(); keys['S
 let lookPtr = null, lookX = 0, lookY = 0;
 el.addEventListener('pointerdown', (e) => {
   if (e.pointerType !== 'touch') return;
+  lastTouchAt = performance.now();
   lookPtr = e.pointerId; lookX = e.clientX; lookY = e.clientY;
   try { el.setPointerCapture(e.pointerId); } catch (err) { }
 });
