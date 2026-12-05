@@ -1,1142 +1,463 @@
 <!DOCTYPE html>
-<!-- build-marker: cs16 self-hosted fps v3 -->
+<!-- build-marker: cs16 GoldSrc de_dust2 3D FPS v4 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>CS 1.6 · 网页版小游戏</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Counter-Strike 1.6 · de_dust2</title>
 <style>
-  :root{ --bg:#0b0e11; --panel:#12161c; --text:#e8eef2; --muted:#8b959f; --accent:#8fd6b4; --sand:#c9a76a; }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;overflow:hidden;}
-  body{background:var(--bg);color:var(--text);font:14px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    display:flex;align-items:center;justify-content:center;user-select:none;}
-  #wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
-  #view{display:block;background:#000;image-rendering:pixelated;cursor:crosshair;
-    width:100%;height:100%;max-width:100vw;max-height:100vh;}
-  #boot{position:absolute;inset:0;background:rgba(8,11,14,.92);display:flex;align-items:center;justify-content:center;
-    backdrop-filter:blur(4px);z-index:20;}
-  .panel{max-width:520px;padding:26px 24px;border-radius:14px;background:var(--panel);
-    box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.06);}
-  h1{font-size:20px;letter-spacing:.5px;margin-bottom:6px;color:#fff;}
-  .sub{font-size:12.5px;color:var(--muted);margin-bottom:16px;}
-  .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px;color:#c3ccd4;margin-bottom:16px;}
-  .keys b{color:#fff;font-variant-numeric:tabular-nums;}
-  .btn{display:inline-block;padding:10px 20px;border-radius:10px;border:0;cursor:pointer;font-size:14px;font-weight:600;
-    background:#2f6f5e;color:#fff;}
-  .btn:hover{background:#36806c;}
-  .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1px #2a3038;color:#cfd4da;font-weight:500;}
-  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
-  .drop{margin-top:14px;padding:12px;border:1px dashed #2f3a44;border-radius:10px;font-size:12px;color:#8b959f;text-align:center;}
-  .drop.hot{border-color:var(--accent);color:var(--accent);}
-  .file{font-size:12px;color:#6f7b86;margin-top:6px;}
-  .texstat{font-size:11.5px;color:#8fd6b4;margin:8px 0 6px;line-height:1.6;word-break:break-all;}
-  #hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:12px;color:#9aa5ae;
-    background:rgba(10,14,18,.6);padding:6px 12px;border-radius:999px;pointer-events:none;z-index:5;opacity:.9;}
-  #hint.hide{opacity:0;transition:opacity .4s;}
+:root{--gold:#d6a84b;--ct:#6cb5e8;--t:#d9b45f;--ink:#080b0d;--panel:rgba(13,17,20,.94)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#080b0d;color:#eee;font:14px/1.5 Tahoma,Arial,"Microsoft YaHei",sans-serif;user-select:none}
+button{font:inherit;cursor:pointer}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;background:#111;touch-action:none}
+#menu{position:fixed;inset:0;z-index:30;display:flex;align-items:center;padding:8vw;background:linear-gradient(90deg,rgba(4,7,9,.95),rgba(4,7,9,.72) 42%,rgba(4,7,9,.08));transition:opacity .25s}
+#menu.hidden{opacity:0;pointer-events:none}
+.brand{max-width:560px;text-shadow:0 2px 18px #000}
+.eyebrow{color:#c7a05a;font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;margin-bottom:14px}
+h1{font:900 clamp(44px,7vw,88px)/.9 Impact,"Arial Narrow",sans-serif;letter-spacing:-.025em;color:#f4f0e7}
+h1 span{display:block;color:var(--gold);font-size:.56em;letter-spacing:.16em;margin-top:10px}
+.tag{color:#c3c6c7;margin:22px 0 26px;max-width:470px;font-size:14px}
+.menu-actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:1px solid #66512f;background:linear-gradient(#d8ad59,#a87b31);color:#15120d;font-weight:800;letter-spacing:.05em;padding:13px 25px;min-width:150px;box-shadow:0 5px 22px #0007}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:#1119;color:#ddd;border-color:#ffffff35;font-weight:500}
+.credits{color:#858b8d;font-size:11px;margin-top:26px;max-width:460px}
+#loading{position:fixed;left:8vw;bottom:8vh;z-index:31;color:#d5bd8c;font-size:12px;letter-spacing:.08em}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none;text-shadow:0 1px 2px #000}
+#hud.active{display:block}
+#radar{position:absolute;left:22px;top:22px;width:158px;height:158px;background:rgba(4,10,13,.74);border:1px solid #cbd5d338;border-radius:4px}
+#money{position:absolute;left:24px;top:186px;color:#d7e6bf;font:700 16px Tahoma;background:#07100bbd;padding:3px 8px;border-left:2px solid #a9c77d}
+#round{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;background:rgba(7,10,12,.86);border:1px solid #ffffff24;min-width:260px}
+.score{min-width:82px;text-align:center;padding:6px 14px;font:800 23px/1.1 Tahoma}
+.score small{display:block;font:10px/1.5 Tahoma;letter-spacing:.15em}
+.score.t{color:#e7bd62;background:#b17c2524}.score.ct{color:#7dbce6;background:#287ab224}
+#clock{color:#f0f0e8;font:700 19px Tahoma;padding:8px 16px;border-left:1px solid #fff2;border-right:1px solid #fff2;min-width:84px;text-align:center}
+#feed{position:absolute;right:20px;top:22px;max-width:330px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.feed-item{background:#080d10cf;border-right:2px solid #c7a45c;padding:5px 9px;font-size:12px;animation:feedIn .2s}
+.feed-item.ct{border-color:#70b9e9}.feed-item.t{border-color:#d9b45f}
+@keyframes feedIn{from{transform:translateX(15px);opacity:0}}
+#crosshair{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+#crosshair:before,#crosshair:after{content:"";position:absolute;background:#a8ff82;box-shadow:0 0 2px #000}
+#crosshair:before{width:2px;height:7px;left:10px;top:0;box-shadow:0 15px #a8ff82,0 0 2px #000}
+#crosshair:after{height:2px;width:7px;top:10px;left:0;box-shadow:15px 0 #a8ff82,0 0 2px #000}
+#crosshair.hit:before,#crosshair.hit:after{background:#fff}
+#hitmarker{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
+#hitmarker:before,#hitmarker:after{content:"";position:absolute;background:#fff}
+#hitmarker:before{width:2px;height:26px;left:12px}#hitmarker:after{height:2px;width:26px;top:12px}
+#hitmarker.show{opacity:1}
+#vitals{position:absolute;left:22px;bottom:24px;display:flex;gap:24px;align-items:flex-end}
+.vital{display:flex;gap:8px;align-items:center;color:#f3f2e9}.vital b{font:700 31px/1 Tahoma;min-width:43px;text-align:right}.vital span{font-size:10px;color:#abb5b9;letter-spacing:.12em}
+.icon{width:25px;height:25px;opacity:.9}
+#weapons{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:4px}
+.slot{min-width:58px;text-align:center;color:#8c9699;padding:5px 7px;border-bottom:2px solid transparent;font:11px Tahoma}
+.slot b{display:block;font-size:16px;color:#bfc5c6}.slot.active{color:#e8c677;border-color:#e8c677;background:#d4ac5120}
+#ammo{position:absolute;right:24px;bottom:24px;text-align:right;color:#eee}
+#ammo .name{font-size:12px;color:#d2b46e;letter-spacing:.12em;margin-bottom:3px}
+#ammo .count{font:700 35px/1 Tahoma}#ammo .count small{font-size:17px;color:#a3aaab}
+#notice{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:800 27px Tahoma;color:#f1d48d;text-align:center;opacity:0;transition:opacity .15s;white-space:nowrap}
+#notice.show{opacity:1}
+#scope{position:absolute;inset:0;display:none;background:radial-gradient(circle at center,transparent 0 31vh,#000 31.2vh)}
+#scope.active{display:block}
+#scope:before,#scope:after{content:"";position:absolute;background:#0009}#scope:before{left:50%;top:0;width:2px;height:100%}#scope:after{top:50%;left:0;height:2px;width:100%}
+#damage{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse,transparent 42%,rgba(150,0,0,.76));transition:opacity .12s}
+#pause{position:fixed;inset:0;z-index:25;background:#05080bd9;display:none;align-items:center;justify-content:center;text-align:center}
+#pause.show{display:flex}#pause h2{font:900 42px Impact;margin-bottom:20px;color:#dfba70}#pause p{color:#aeb5b8;margin-bottom:22px}
+#buy{position:fixed;inset:0;z-index:24;background:#05080bcc;display:none;align-items:center;justify-content:center}
+#buy.show{display:flex}.buy-panel{width:min(660px,92vw);background:#12181cef;border:1px solid #ffffff25;padding:24px;box-shadow:0 20px 80px #000}
+.buy-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.buy-head h2{font:900 26px Impact;color:#e2bd70;letter-spacing:.06em}.buy-head span{color:#b8d494;font-weight:700}
+.buy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.buy-item{text-align:left;padding:14px;background:#20282d;border:1px solid #ffffff16;color:#eee}.buy-item:hover{border-color:#d6ad5d;background:#2a3236}.buy-item b{display:block;color:#e3c47f}.buy-item span{color:#9fa8ac;font-size:12px}.buy-item:disabled{opacity:.4;cursor:not-allowed}
+.buy-foot{color:#828d91;font-size:11px;margin-top:15px;text-align:right}
+#touch{display:none;position:fixed;inset:0;z-index:15;pointer-events:none}
+#stick{position:absolute;left:28px;bottom:35px;width:120px;height:120px;border:1px solid #ffffff30;border-radius:50%;background:#0003;pointer-events:auto}
+#stick i{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#ffffff30;border:1px solid #ffffff45}
+.touch-btn{position:absolute;right:25px;width:68px;height:68px;border-radius:50%;border:1px solid #ffffff35;background:#0005;color:#fff;pointer-events:auto;font-weight:700;touch-action:none}
+#fire{bottom:42px;width:86px;height:86px;border-color:#d4b26b77}#jump{bottom:142px;right:105px}#reload{bottom:145px;right:25px;width:58px;height:58px}#buyTouch{bottom:32px;right:185px;width:58px;height:58px}
+@media(pointer:coarse){#touch.active{display:block}#crosshair{opacity:.65}}
+@media(max-width:700px){#menu{padding:7vw;background:linear-gradient(90deg,#040709ed,#04070988)}h1{font-size:54px}.tag{font-size:12px;margin:16px 0 20px}.btn{padding:11px 18px;min-width:130px}#radar{width:112px;height:112px;left:12px;top:12px}#money{left:14px;top:130px;font-size:13px}#round{top:12px;min-width:205px}.score{min-width:62px;padding:5px 8px;font-size:19px}#clock{padding:7px 9px;font-size:16px;min-width:65px}#feed{right:10px;top:82px;max-width:200px}.feed-item{font-size:10px;padding:3px 6px}#vitals{left:14px;bottom:18px;gap:13px}.vital b{font-size:25px;min-width:33px}.vital span{display:none}.icon{width:21px;height:21px}#weapons{bottom:14px}.slot{display:none}.slot.active{display:block;min-width:65px}#ammo{right:15px;bottom:16px}#ammo .count{font-size:28px}#ammo .name{font-size:10px}#notice{font-size:20px}.buy-grid{grid-template-columns:1fr}.buy-panel{padding:18px;max-height:85vh;overflow:auto}}
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="view"></canvas>
-  <div id="hint" class="hide"></div>
-  <div id="boot">
-    <div class="panel">
-      <h1>CS 1.6 · 网页版</h1>
-      <div class="sub">de_dust 风格的浏览器内 FPS：射线投射渲染、机器人对抗、武器后坐力。</div>
-      <div class="keys">
-        <b>W A S D</b><span>移动　·　<b>鼠标</b>转身</span>
-        <b>左键</b><span>开火　·　<b>右键</b>点射（单发）</span>
-        <b>1 2 3</b><span>切换 手枪 / 步枪 / 狙</span>
-        <b>R</b><span>换弹　·　<b>Shift</b>静步</span>
-        <b>Esc</b><span>释放鼠标</span>
-      </div>
-      <div class="row">
-        <button class="btn" id="start">开始游戏</button>
-        <button class="btn ghost" id="full">全屏</button>
-      </div>
-      <div class="drop" id="drop">
-        已内置 <b>de_dust2 原版贴图</b>（沙墙 / 木箱 / 铁门 / 岩石 / 水泥，取自 CS 1.6 本体，不裁剪不缩略）。
-        想要更多材质可把 <b>cs_dust.wad</b> 或 <b>de_dust2.bsp</b> + <b>palette.lmp</b> 拖进来（或点这里选文件），本地解析、存在浏览器里。
-        <div class="file" id="dropinfo">未加载额外贴图包：使用内置的 5 张原版贴图</div>
-      </div>
-      <div class="texstat" id="texstat"></div>
-      <button class="btn ghost" id="cleartex" hidden>清除已存的原版贴图</button>
-    </div>
+<canvas id="view"></canvas>
+<div id="menu">
+  <div class="brand">
+    <div class="eyebrow">Classic tactical FPS · 2003</div>
+    <h1>COUNTER-STRIKE<span>1.6</span></h1>
+    <p class="tag">真实 de_dust2 地图几何、原版贴图、武器与人物模型。3 对 3 机器人对抗，购买装备，抢占回合。</p>
+    <div class="menu-actions"><button class="btn" id="start" disabled>载入中…</button><button class="btn ghost" id="full">全屏</button></div>
+    <p class="credits">WASD 移动 · 鼠标瞄准 · 左键开火 · R 换弹 · 1–4 切枪 · B 购买 · Space 跳跃 · Shift 静步<br>地图与模型来自你提供的 CS 1.6 文件，仅在浏览器本地加载。</p>
   </div>
 </div>
-<script>window.__mfNoRestart = true;</script>
-<script src="/games/kit.js"></script>
-<script>
-'use strict';
-/* =========================================================================
-   CS 1.6 风格网页 FPS —— 射线投射（raycasting）渲染
-   贴图来源：优先 WAD3（用户自己提供的 cstrike.wad / halflife.wad + palette.lmp），
-            没有时用内置程序化贴图（原始像素自绘，不依赖任何外部资源）
-   ========================================================================= */
+<div id="loading">正在解析原版地图、贴图与模型…</div>
+<div id="hud">
+  <canvas id="radar" width="316" height="316"></canvas><div id="money">$ 800</div>
+  <div id="round"><div class="score t"><small>TERRORIST</small><span id="scoreT">0</span></div><div id="clock">2:00</div><div class="score ct"><small>COUNTER-TERRORIST</small><span id="scoreCT">0</span></div></div>
+  <div id="feed"></div><div id="crosshair"></div><div id="hitmarker"></div><div id="damage"></div><div id="scope"></div><div id="notice"></div>
+  <div id="vitals">
+    <div class="vital"><svg class="icon" viewBox="0 0 24 24" fill="#e9574f"><path d="M12 21S3 15.4 3 8.9C3 5.6 5.5 3 8.5 3c1.5 0 2.8.7 3.5 1.8C12.7 3.7 14 3 15.5 3 18.5 3 21 5.6 21 8.9 21 15.4 12 21 12 21Z"/></svg><b id="health">100</b><span>HEALTH</span></div>
+    <div class="vital"><svg class="icon" viewBox="0 0 24 24" fill="#79b7df"><path d="M12 2 20 6v6c0 5-8 10-8 10S4 17 4 12V6l8-4Z"/></svg><b id="armor">0</b><span>ARMOR</span></div>
+  </div>
+  <div id="weapons"><div class="slot active" data-slot="1"><b>1</b>KNIFE</div><div class="slot" data-slot="2"><b>2</b>GLOCK</div><div class="slot" data-slot="3"><b>3</b>AK47</div><div class="slot" data-slot="4"><b>4</b>AWP</div></div>
+  <div id="ammo"><div class="name" id="weaponName">GLOCK 18</div><div class="count"><span id="mag">20</span> <small>/ <span id="reserve">120</span></small></div></div>
+</div>
+<div id="buy"><div class="buy-panel"><div class="buy-head"><h2>BUY EQUIPMENT</h2><span id="buyMoney">$ 800</span></div><div class="buy-grid">
+  <button class="buy-item" data-buy="ak47"><b>AK-47 · $2700</b><span>34 伤害 · 30 发 · 全自动</span></button>
+  <button class="buy-item" data-buy="awp"><b>AWP · $4750</b><span>110 伤害 · 10 发 · 右键开镜</span></button>
+  <button class="buy-item" data-buy="glock18"><b>Glock 18 · $0</b><span>24 伤害 · 20 发 · 半自动</span></button>
+  <button class="buy-item" data-buy="armor"><b>KEVLAR ARMOR · $1000</b><span>护甲 100，减免约一半伤害</span></button>
+</div><div class="buy-foot">B / ESC 关闭 · 新回合获得 $3400</div></div></div>
+<div id="pause"><div><h2>PAUSED</h2><p>点击继续返回 de_dust2</p><button class="btn" id="resume">继续游戏</button></div></div>
+<div id="touch"><div id="stick"><i></i></div><button class="touch-btn" id="fire">FIRE</button><button class="touch-btn" id="jump">JUMP</button><button class="touch-btn" id="reload">R</button><button class="touch-btn" id="buyTouch">BUY</button></div>
+<script type="module">
+import * as THREE from './assets/three.module.min.js';
 
-// ---------------------------------------------------------------- 常量
-const W = 480, H = 270;                 // 内部渲染分辨率（放大到屏幕，保持像素感）
-const FOV = Math.PI / 3;                // 60°
-const TEX = 64;                         // 贴图边长
-const MAP_W = 28, MAP_H = 24;
-
-// 墙体类型 → 贴图索引（1..5），0 = 空地
-// 1 沙墙 2 木箱 3 铁门 4 红砖 5 水泥
-const MAP = (() => {
-  const w = MAP_W, h = MAP_H;
-  const m = new Uint8Array(w * h).fill(1);
-  const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < w && y < h) m[y * w + x] = v; };
-  // 外围清空，做成一个封闭场地
-  for (let x = 1; x < w - 1; x++) for (let y = 1; y < h - 1; y++) set(x, y, 0);
-  // 内部结构：一个双层长通道 + 若干掩体（dust2 中门的味道）
-  for (let y = 4; y <= 19; y++) { set(10, y, 4); set(17, y, 4); }
-  for (let x = 10; x <= 17; x++) { set(x, 4, 3); }
-  set(13, 4, 0); set(14, 4, 0);            // 中门
-  // 木箱掩体
-  const box = (x, y) => { set(x, y, 2); };
-  box(5, 7); box(6, 7); box(5, 8); box(6, 8);
-  box(21, 14); box(22, 14); box(21, 15);
-  box(13, 11); box(14, 11);
-  box(4, 16); box(5, 16);
-  box(23, 6); box(24, 6);
-  // 边角小房间
-  for (let x = 2; x <= 7; x++) { set(x, 3, 5); }
-  for (let y = 3; y <= 6; y++) { set(8, y, 5); }
-  set(4, 3, 0);
-  return m;
-})();
-
-// ---------------------------------------------------------------- 贴图
-const textures = [];        // 每项 { canvas, ctx, data, w, h }
-let usingWad = false;
-
-function mkTexCanvas() {
-  const c = document.createElement('canvas');
-  c.width = TEX; c.height = TEX;
-  return { canvas: c, ctx: c.getContext('2d') };
-}
-
-// ------- 程序化贴图（无外部资源；模仿 dust 的沙墙/木箱/铁皮色调） -------
-function rndSeed(s) { return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; }
-
-function genSandWall(seed, base) {
-  const { canvas, ctx } = mkTexCanvas();
-  const r = rndSeed(seed);
-  const img = ctx.createImageData(TEX, TEX);
-  const d = img.data;
-  for (let y = 0; y < TEX; y++) {
-    for (let x = 0; x < TEX; x++) {
-      const i = (y * TEX + x) * 4;
-      // 砖块排列：4 行 × 2 列，错缝
-      const row = (y / 16) | 0;
-      const off = row % 2 ? 16 : 0;
-      const bx = ((x + off) % 32), by = y % 16;
-      const mortar = (bx < 2) || (by < 2);
-      let n = (r() - 0.5) * 22;
-      const shade = 1 - (y / TEX) * 0.18;         // 顶部微亮
-      let v = mortar ? base * 0.62 : base * shade;
-      v += n;
-      // 水泥缝的沙粒
-      if (!mortar && r() > 0.93) v += 16;
-      d[i] = v * 1.02; d[i + 1] = v * 0.88; d[i + 2] = v * 0.66; d[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  // 砖缝加深
-  ctx.strokeStyle = 'rgba(40,30,18,.55)';
-  ctx.lineWidth = 1;
-  for (let y = 0; y < TEX; y += 16) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(TEX, y + .5); ctx.stroke(); }
-  for (let y = 0; y < TEX; y += 16) {
-    const off = ((y / 16) | 0) % 2 ? 16 : 0;
-    for (let x = 0; x < TEX; x += 32) { ctx.beginPath(); ctx.moveTo((x + off) + .5, y); ctx.lineTo((x + off) + .5, y + 16); ctx.stroke(); }
-  }
-  return canvas;
-}
-
-function genCrate(seed) {
-  const { canvas, ctx } = mkTexCanvas();
-  const r = rndSeed(seed);
-  // 木箱：外框 + 斜撑 + 木纹
-  ctx.fillStyle = '#8a6a3f'; ctx.fillRect(0, 0, TEX, TEX);
-  const img = ctx.getImageData(0, 0, TEX, TEX), d = img.data;
-  for (let y = 0; y < TEX; y++) for (let x = 0; x < TEX; x++) {
-    const i = (y * TEX + x) * 4;
-    const grain = Math.sin((x * 0.6 + Math.sin(y * 0.35) * 2.4)) * 10 + (r() - .5) * 14;
-    d[i] += grain; d[i + 1] += grain * .8; d[i + 2] += grain * .5;
-  }
-  ctx.putImageData(img, 0, 0);
-  ctx.strokeStyle = 'rgba(58,40,20,.9)'; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, TEX - 3, TEX - 3);
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(4, 4); ctx.lineTo(TEX - 4, TEX - 4); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(TEX - 4, 4); ctx.lineTo(4, TEX - 4); ctx.stroke();
-  ctx.strokeStyle = 'rgba(30,20,10,.6)'; ctx.lineWidth = 1; ctx.strokeRect(5.5, 5.5, TEX - 11, TEX - 11);
-  return canvas;
-}
-
-function genMetalDoor(seed) {
-  const { canvas, ctx } = mkTexCanvas();
-  const r = rndSeed(seed);
-  const g = ctx.createLinearGradient(0, 0, TEX, 0);
-  g.addColorStop(0, '#3f4a52'); g.addColorStop(.5, '#59656d'); g.addColorStop(1, '#3a444b');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, TEX, TEX);
-  const img = ctx.getImageData(0, 0, TEX, TEX), d = img.data;
-  for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * 12; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-  ctx.putImageData(img, 0, 0);
-  // 铆钉与横筋
-  ctx.fillStyle = 'rgba(20,26,30,.75)';
-  for (let x = 8; x < TEX; x += 16) for (let y = 8; y < TEX; y += 16) { ctx.beginPath(); ctx.arc(x, y, 1.6, 0, 7); ctx.fill(); }
-  ctx.fillStyle = 'rgba(220,235,240,.10)'; ctx.fillRect(0, 14, TEX, 2); ctx.fillRect(0, 46, TEX, 2);
-  ctx.strokeStyle = 'rgba(15,20,24,.85)'; ctx.lineWidth = 2; ctx.strokeRect(1.5, 1.5, TEX - 3, TEX - 3);
-  return canvas;
-}
-
-function genBrickRed(seed) {
-  const { canvas, ctx } = mkTexCanvas();
-  const r = rndSeed(seed);
-  ctx.fillStyle = '#5c2f26'; ctx.fillRect(0, 0, TEX, TEX);
-  for (let y = 0; y < TEX; y += 8) {
-    const off = ((y / 8) | 0) % 2 ? 8 : 0;
-    for (let x = -16; x < TEX; x += 16) {
-      const v = 70 + r() * 40;
-      ctx.fillStyle = `rgb(${v + 32},${v * .55},${v * .42})`;
-      ctx.fillRect(x + off + 1, y + 1, 14, 6);
-    }
-  }
-  const img = ctx.getImageData(0, 0, TEX, TEX), d = img.data;
-  for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * 16; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-  ctx.putImageData(img, 0, 0);
-  return canvas;
-}
-
-function genConcrete(seed) {
-  const { canvas, ctx } = mkTexCanvas();
-  const r = rndSeed(seed);
-  const img = ctx.createImageData(TEX, TEX), d = img.data;
-  for (let y = 0; y < TEX; y++) for (let x = 0; x < TEX; x++) {
-    const i = (y * TEX + x) * 4;
-    const v = 96 + (r() - .5) * 26 + Math.sin(x * .12) * 4 + Math.sin(y * .1) * 3;
-    d[i] = v; d[i + 1] = v; d[i + 2] = v * .97; d[i + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  ctx.strokeStyle = 'rgba(40,44,48,.5)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(0, 32.5); ctx.lineTo(TEX, 32.5); ctx.stroke();
-  return canvas;
-}
-
-function buildProceduralTextures() {
-  textures.length = 0;
-  textures[1] = { canvas: genSandWall(7, 176) };
-  textures[2] = { canvas: genCrate(11) };
-  textures[3] = { canvas: genMetalDoor(3) };
-  textures[4] = { canvas: genBrickRed(5) };
-  textures[5] = { canvas: genConcrete(19) };
-  // 预取 1px 宽的列切片不方便，改为直接按列 drawImage 源矩形（见 render）
-}
-buildProceduralTextures();
-
-// ---------------------------------------------------------------- WAD3 解析
-// 结构：头 'WAD3' + int32 numlumps + int32 infotableofs
-// lump 目录项 32 字节：int32 filepos, int32 disksize, int32 size, byte type, byte compression, 2 pad, char name[16]
-// type 0x43 = miptex（贴图）：char name[16], uint32 width, height, uint32 offsets[4], 然后各 mip 的 8bit 索引像素
-function parseWad(buf, palette) {
-  if (buf instanceof ArrayBuffer) buf = new Uint8Array(buf);
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  const fourcc = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
-  if (fourcc !== 'WAD3' && fourcc !== 'WAD2') throw new Error('不是 WAD 文件');
-  const numlumps = dv.getInt32(4, true);
-  const infotableofs = dv.getInt32(8, true);
-  const out = new Map();
-  for (let i = 0; i < numlumps; i++) {
-    const off = infotableofs + i * 32;
-    const filepos = dv.getInt32(off, true);
-    const size = dv.getInt32(off + 8, true);
-    const type = dv.getUint8(off + 12);
-    let name = '';
-    for (let k = 0; k < 16; k++) { const ch = dv.getUint8(off + 16 + k); if (!ch) break; name += String.fromCharCode(ch); }
-    if (type !== 0x43) continue;                    // 只要贴图
-    try {
-      const lv = new DataView(buf.buffer, buf.byteOffset + filepos, size);
-      const w = lv.getUint32(16, true), h = lv.getUint32(20, true);
-      const mipOff = lv.getUint32(24, true);
-      if (w <= 0 || h <= 0 || w > 512 || h > 512) continue;
-      const px = new Uint8Array(buf.buffer, buf.byteOffset + filepos + mipOff, w * h);
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const cx = c.getContext('2d');
-      const img = cx.createImageData(w, h), d = img.data;
-      for (let p = 0; p < w * h; p++) {
-        const idx = px[p];
-        const pi = idx * 3;
-        d[p * 4] = palette[pi]; d[p * 4 + 1] = palette[pi + 1]; d[p * 4 + 2] = palette[pi + 2];
-        d[p * 4 + 3] = idx === 255 ? 0 : 255;       // miptex 约定 255 = 透明
-      }
-      cx.putImageData(img, 0, 0);
-      out.set(name.toLowerCase(), c);
-    } catch (e) { /* 跳过坏 lump */ }
-  }
-  return out;
-}
-
-// -------- 内置原版贴图：从 de_dust2 里取出的五种墙面（palette.lmp 展开成真彩）--------
-const BAKED_TEX = {
-  1: 'tex/wall.png',    // csSandWall2  128x240  沙墙
-  2: 'tex/crate.png',   // SandCrtLrgSd 128x128  木箱
-  3: 'tex/door.png',    // SandWllDoor  192x160  铁门
-  4: 'tex/rock.png',    // -0SandRock   128x256  岩石
-  5: 'tex/crete.png',   // SandCCrete   256x192  水泥
-  6: 'tex/floor.png',   // SandRoad     256x256  地面
-};
-
-function loadBakedTextures() {
-  const slots = Object.keys(BAKED_TEX);
-  let done = 0;
-  try {
-    if (typeof Image === 'undefined') return Promise.resolve(0);
-  } catch (e) { return Promise.resolve(0); }
-  return Promise.all(slots.map((slot) => new Promise((res) => {
-    const img = new Image();
-    img.onload = () => {
-      if (!usingWad) { textures[slot] = { canvas: img, name: '内置原版' }; done++; }
-      res(true);
-    };
-    img.onerror = () => res(false);
-    img.src = BAKED_TEX[slot];
-  }))).then((oks) => {
-    const hit = oks.filter(Boolean).length;
-    if (hit && !usingWad) {
-      texSource = 'de_dust2 原版贴图（内置）';
-      const el = document.getElementById('texstat');
-      if (el) el.textContent = '正在使用 de_dust2 原版贴图：沙墙 / 木箱 / 铁门 / 岩石 / 水泥（想换更多材质可拖入 cs_dust.wad 或 de_dust2.bsp）';
-    }
-    return hit;
-  });
-}
-
-// -------- BSP30 内嵌贴图解析（de_dust2 的沙墙/岩石/门都内嵌在 .bsp 里）--------
-// TEXTURE lump = int32 数量 + int32 偏移[数量]；每个 blob = name[16] + uint32 w,h + uint32 各 mip 偏移
-function parseBspTextures(buf, palette) {
-  if (buf instanceof ArrayBuffer) buf = new Uint8Array(buf);
-  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
-  const version = dv.getInt32(0, true);
-  if (version !== 30) throw new Error('不是 BSP30（版本 ' + version + '）');
-  const texOfs = dv.getInt32(4 + 2 * 8, true);
-  const texLen = dv.getInt32(8 + 2 * 8, true);
-  const n = dv.getInt32(texOfs, true);
-  if (n <= 0 || n > 4096) throw new Error('贴图表异常');
-  const out = new Map();
-  for (let i = 0; i < n; i++) {
-    const rel = dv.getInt32(texOfs + 4 + i * 4, true);
-    if (rel <= 0) continue;                       // <=0 表示外部引用（在 WAD 里）
-    const p = texOfs + rel;
-    if (p + 40 > texOfs + texLen) continue;
-    let name = '';
-    for (let k = 0; k < 16; k++) { const ch = dv.getUint8(p + k); if (!ch) break; name += String.fromCharCode(ch); }
-    const w = dv.getUint32(p + 16, true), h = dv.getUint32(p + 20, true);
-    const mip0 = dv.getUint32(p + 24, true);
-    if (!w || !h || w > 1024 || h > 1024) continue;
-    const pxStart = p + mip0;
-    if (pxStart + w * h > buf.byteLength) continue;   // 没有像素数据（外部引用）
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const cx = c.getContext('2d');
-    const img = cx.createImageData(w, h), d = img.data;
-    for (let q = 0; q < w * h; q++) {
-      const idx = buf[pxStart + q];
-      const pi = idx * 3;
-      d[q * 4] = palette[pi]; d[q * 4 + 1] = palette[pi + 1]; d[q * 4 + 2] = palette[pi + 2];
-      d[q * 4 + 3] = idx === 255 ? 0 : 255;
-    }
-    cx.putImageData(img, 0, 0);
-    out.set(name.toLowerCase(), c);
-  }
-  return out;
-}
-
-// -------- 材质槽位：按 de_dust2 的真实贴图名挑 --------
-// 1 沙墙 2 箱子 3 门/铁皮 4 岩石 5 水泥/石阶
-const MATERIAL_RULES = [
-  { slot: 1, name: '沙墙', want: [/^cssandwall/i, /sandwallb/i, /sandwall/i, /^cs?wall/i] },
-  { slot: 2, name: '木箱', want: [/sandcrtlrg/i, /mltrycrtesd/i, /sandcrtsm/i, /crate/i, /crt/i] },
-  { slot: 3, name: '铁门', want: [/sandwlldoor/i, /wllwndw/i, /door/i] },
-  { slot: 4, name: '岩石', want: [/sandrock/i, /rock/i] },
-  { slot: 5, name: '水泥', want: [/sandccrete/i, /sandtrim/i, /crete/i, /cncr/i] },
-];
-
-function pickMaterials(map) {
-  const keys = [...map.keys()];
-  const chosen = [];
-  const used = new Set();
-  for (const rule of MATERIAL_RULES) {
-    let hitName = null;
-    for (const re of rule.want) {
-      // 动画帧前缀（+0 -0 +a -1 …）跳过，取第一帧
-      const cand = keys.filter((k) => re.test(k.replace(/^[+\-][0-9a-z]/i, '')) && !used.has(k));
-      if (cand.length) {
-        // 优先没有动画前缀的、名字更短的（更接近基础贴图）
-        cand.sort((a, b) => {
-          const pa = /^[+\-][0-9a-z]/i.test(a) ? 1 : 0;
-          const pb = /^[+\-][0-9a-z]/i.test(b) ? 1 : 0;
-          return pa - pb || a.length - b.length || a.localeCompare(b);
-        });
-        hitName = cand[0];
-        break;
-      }
-    }
-    if (hitName) {
-      used.add(hitName);
-      textures[rule.slot] = { canvas: map.get(hitName), name: hitName };
-      chosen.push({ slot: rule.slot, label: rule.name, name: hitName });
-    }
-  }
-  return chosen;
-}
-
-// 记录当前贴图来源，供界面显示
-let texSource = '';
-
-function applyTextureMaps(maps) {
-  const merged = new Map();
-  for (const m of maps) for (const [k, v] of m) if (!merged.has(k)) merged.set(k, v);
-  const chosen = pickMaterials(merged);
-  // 没对上的槽位：从剩余贴图里挑最大的补上，避免出现棋盘格
-  const rest = [...merged.entries()].filter(([k]) => !chosen.some((c) => c.name === k))
-    .sort((a, b) => b[1].width * b[1].height - a[1].width * a[1].height);
-  let ri = 0;
-  for (let slot = 1; slot <= 5; slot++) {
-    if (chosen.some((c) => c.slot === slot)) continue;
-    if (ri < rest.length) {
-      textures[slot] = { canvas: rest[ri][1], name: rest[ri][0] };
-      chosen.push({ slot, label: '补位', name: rest[ri][0] });
-      ri++;
-    }
-  }
-  usingWad = chosen.length > 0;
-  // 地面：优先 SandRoad，其次任意 road/sand/floor 贴图
-  const floorKey = [...merged.keys()].find((k) => /^sandroad$/i.test(k))
-    || [...merged.keys()].find((k) => /road|ground|floor|sand$/i.test(k));
-  if (floorKey) {
-    textures[6] = { canvas: merged.get(floorKey), name: floorKey };
-    chosen.push({ slot: 6, label: '地面', name: floorKey });
-  }
-  // 贴图换了，采样缓存要重建
-  texPixCache.clear();
-  floorImg = null;
-  return { chosen, total: merged.size };
-}
-
-// ---------------------------------------------------------------- 游戏状态
-const state = {
-  x: 4.5, y: 20.5, a: -Math.PI / 2,        // 玩家位置/朝向
-  hp: 100, armor: 100,
-  weapon: 1, ammo: [0, 20, 30, 5], mag: [0, 20, 30, 5], reserve: [0, 60, 90, 15],
-  kills: 0, waves: 0, dead: false, won: false,
-  lastShot: 0, reloading: 0, recoil: 0, kick: 0, hitMark: 0,
-  bots: [], time: 0, msg: '', msgT: 0,
-};
-const WEAPONS = {
-  1: { name: 'Glock', dmg: 24, rate: 0.16, spread: 0.02, auto: true, reload: 1.4, pellets: 1 },
-  2: { name: 'AK-47', dmg: 36, rate: 0.1, spread: 0.035, auto: true, reload: 2.3, pellets: 1 },
-  3: { name: 'AWP', dmg: 115, rate: 0.7, spread: 0.004, auto: false, reload: 3.2, pellets: 1 },
-};
-
-// 碰撞
-function solid(x, y) {
-  const gx = x | 0, gy = y | 0;
-  if (gx < 0 || gy < 0 || gx >= MAP_W || gy >= MAP_H) return true;
-  return MAP[gy * MAP_W + gx] !== 0;
-}
-function blocked(x, y, r) {
-  return solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r);
-}
-
-// ---------------------------------------------------------------- 机器人
-function spawnWave() {
-  state.waves++;
-  const n = Math.min(6, 2 + state.waves);
-  state.bots = [];
-  const spots = [[22, 4], [24, 20], [13, 6], [3, 18], [19, 21], [7, 12]];
-  for (let i = 0; i < n; i++) {
-    const [sx, sy] = spots[i % spots.length];
-    state.bots.push({
-      x: sx + (Math.random() - .5), y: sy + (Math.random() - .5),
-      hp: 100, alive: true, cd: 1 + Math.random(), speed: 1.1 + Math.random() * .5,
-      hitFlash: 0, anim: Math.random() * 6,
-    });
-  }
-  say(`第 ${state.waves} 波 · ${n} 个敌人`);
-}
-
-function say(t) { state.msg = t; state.msgT = 2.2; }
-
-// ---------------------------------------------------------------- 输入
+const $ = s => document.querySelector(s);
+const canvas = $('#view');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9db8c7);
+scene.fog = new THREE.Fog(0xb4b9b2, 70, 155);
+const camera = new THREE.PerspectiveCamera(76, innerWidth/innerHeight, .045, 240);
+camera.rotation.order = 'YXZ';
+scene.add(new THREE.HemisphereLight(0xdce8ee, 0x6e6048, 1.75));
+const sun = new THREE.DirectionalLight(0xffedd1, 2.05); sun.position.set(-35,70,-25); scene.add(sun);
+const viewScene = new THREE.Scene();
+const viewCamera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, .01, 12);
+viewScene.add(new THREE.HemisphereLight(0xffffff,0x37312b,2.1));
+const viewLight = new THREE.DirectionalLight(0xffefd3,2.8); viewLight.position.set(-2,4,3); viewScene.add(viewLight);
+const worldGroup = new THREE.Group(); scene.add(worldGroup);
+const textureLoader = new THREE.TextureLoader();
+const raycaster = new THREE.Raycaster();
+const clock = new THREE.Clock();
+let MAP, mapMeshes=[], floorData, wallGrid, navGrid;
+let running=false, ready=false, scoped=false, roundActive=false, roundEndAt=0;
+let scoreT=0, scoreCT=0, round=1, noticeTimer=0, hitTimer=0, damageTimer=0;
+let money=800, armor=0, selected='glock18', mouseDown=false, walking=false, bobTime=0, recoil=0;
+let audioCtx;
 const keys = Object.create(null);
-let pointerLocked = false;
-
-addEventListener('keydown', (e) => {
-  keys[e.code] = true;
-  if (['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
-    const w = +e.code.slice(-1);
-    if (state.reserve[w] > 0 || state.mag[w] > 0) { state.weapon = w; state.reloading = 0; }
-  }
-  if (e.code === 'KeyR') startReload();
-  if (e.code === 'Escape') pointerLocked = false;
-});
-addEventListener('keyup', (e) => { keys[e.code] = false; });
-
-const view = document.getElementById('view');
-view.width = W; view.height = H;
-const ctx = view.getContext('2d');
-ctx.imageSmoothingEnabled = false;
-
-view.addEventListener('click', () => {
-  if (!pointerLocked) { view.requestPointerLock?.(); return; }
-  fire();
-});
-view.addEventListener('contextmenu', (e) => { e.preventDefault(); fire(true); });
-view.addEventListener('mousemove', (e) => {
-  if (!pointerLocked) return;
-  state.a += (e.movementX || 0) * 0.0028;
-});
-document.addEventListener('pointerlockchange', () => { pointerLocked = document.pointerLockElement === view; });
-
-function startReload() {
-  const w = state.weapon, def = WEAPONS[w];
-  if (state.reloading > 0 || state.mag[w] >= def.mag) return;
-  if (state.reserve[w] <= 0) { say('没有备弹'); return; }
-  state.reloading = def.reload;
-}
-WEAPONS[1].mag = 20; WEAPONS[2].mag = 30; WEAPONS[3].mag = 5;
-
-// ---------------------------------------------------------------- 开火
-function fire(single) {
-  const now = performance.now() / 1000;
-  const w = state.weapon, def = WEAPONS[w];
-  if (state.dead || state.reloading > 0) return;
-  if (now - state.lastShot < def.rate) return;
-  if (state.mag[w] <= 0) { startReload(); return; }
-  state.lastShot = now;
-  state.mag[w]--;
-  state.kick = 1; state.recoil = Math.min(1, state.recoil + 0.35);
-  if (window.__mfKit?.sfx) window.__mfKit.sfx.shoot?.(w);
-
-  // 射线：沿视线扫，命中最近敌人
-  const spread = def.spread * (1 + state.recoil * 0.8);
-  const ang = state.a + (Math.random() - .5) * spread;
-  const dx = Math.cos(ang), dy = Math.sin(ang);
-  let best = null, bestT = 1e9;
-  for (const b of state.bots) {
-    if (!b.alive) continue;
-    const vx = b.x - state.x, vy = b.y - state.y;
-    const t = vx * dx + vy * dy;                    // 投影距离
-    if (t <= 0 || t > 26) continue;
-    const perp = Math.abs(vx * dy - vy * dx);       // 垂直偏移
-    if (perp > 0.42) continue;                      // 命中半径
-    if (t < bestT) {
-      // 墙遮挡检查
-      let blockedByWall = false;
-      for (let s = 0.3; s < t; s += 0.25) {
-        if (solid(state.x + dx * s, state.y + dy * s)) { blockedByWall = true; break; }
-      }
-      if (!blockedByWall) { best = b; bestT = t; }
-    }
-  }
-  if (best) {
-    best.hp -= def.dmg * (1 + Math.random() * .2);
-    best.hitFlash = 0.18;
-    state.hitMark = 0.18;
-    if (window.__mfKit?.sfx) window.__mfKit.sfx.hit?.();
-    if (best.hp <= 0) {
-      best.alive = false;
-      state.kills++;
-      if (window.__mfKit?.sfx) window.__mfKit.sfx.score?.();
-      if (state.bots.every(x => !x.alive)) { state.won = true; }
-    }
-    // 轻微回推
-    state.x -= dx * 0.02; state.y -= dy * 0.02;
-  }
-}
-
-// ---------------------------------------------------------------- 渲染
-const zBuf = new Float32Array(W);
-const FLOOR_H = H * 0.5;
-
-function castColumn(camX, ang) {
-  const dx = Math.cos(ang), dy = Math.sin(ang);
-  let mx = state.x | 0, my = state.y | 0;
-  const ddx = Math.abs(1 / dx || 1e9), ddy = Math.abs(1 / dy || 1e9);
-  let sx, sy, sdx, sdy;
-  if (dx < 0) { sx = -1; sdx = (state.x - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - state.x) * ddx; }
-  if (dy < 0) { sy = -1; sdy = (state.y - my) * ddy; } else { sy = 1; sdy = (my + 1 - state.y) * ddy; }
-  let side = 0;
-  for (let i = 0; i < 64; i++) {
-    if (sdx < sdy) { sdx += ddx; mx += sx; side = 0; } else { sdy += ddy; my += sy; side = 1; }
-    if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return null;
-    const t = MAP[my * MAP_W + mx];
-    if (t) {
-      const dist = side === 0 ? (sdx - ddx) : (sdy - ddy);
-      let wallX = side === 0 ? state.y + dist * dy : state.x + dist * dx;
-      wallX -= Math.floor(wallX);
-      return { t, dist, wallX, side };
-    }
-  }
-  return null;
-}
-
-// -------- 地面贴图（floor casting；用 SandRoad 原图，不缩放不裁剪）--------
-const texPixCache = new Map();
-let floorImg = null;
-
-function texPixels(slot) {
-  if (texPixCache.has(slot)) return texPixCache.get(slot);
-  const t = textures[slot];
-  if (!t) return null;
-  const src = t.canvas;
-  const w = src.width || src.naturalWidth || 0;
-  const h = src.height || src.naturalHeight || 0;
-  if (!w || !h) return null;
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const cx = c.getContext('2d');
-  let rec = null;
-  try {
-    cx.drawImage(src, 0, 0);
-    rec = { w, h, px: cx.getImageData(0, 0, w, h).data };
-  } catch (e) { rec = null; }
-  texPixCache.set(slot, rec);
-  return rec;
-}
-
-function drawFloor(horizon) {
-  const tex = texPixels(6) || texPixels(5);
-  if (!tex) return false;
-  if (!floorImg) {
-    const c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    floorImg = c.getContext('2d').createImageData(W, H);
-  }
-  const out = floorImg.data;
-  const dirX = Math.cos(state.a), dirY = Math.sin(state.a);
-  const half = Math.tan(FOV / 2);
-  const planeX = -dirY * half, planeY = dirX * half;
-  const px = tex.px, tw = tex.w, th = tex.h;
-  const y0 = Math.max(0, horizon + 1);
-  for (let y = y0; y < H; y++) {
-    const rowDist = (H * 0.5) / (y - horizon);
-    // 地平线以下：行距 = 0.5*H / (y-horizon)
-    const stepX = rowDist * 2 * planeX / W;
-    const stepY = rowDist * 2 * planeY / W;
-    let fx = state.x + rowDist * (dirX - planeX);
-    let fy = state.y + rowDist * (dirY - planeY);
-    // 远处压暗（雾）
-    const fog = Math.max(0.28, 1 - rowDist * 0.045);
-    let o = (y * W) * 4;
-    for (let x = 0; x < W; x++) {
-      let tx = (fx * tw) | 0;
-      let ty = (fy * th) | 0;
-      tx = ((tx % tw) + tw) % tw;
-      ty = ((ty % th) + th) % th;
-      const s = (ty * tw + tx) * 4;
-      out[o] = px[s] * fog;
-      out[o + 1] = px[s + 1] * fog;
-      out[o + 2] = px[s + 2] * fog;
-      out[o + 3] = 255;
-      o += 4;
-      fx += stepX; fy += stepY;
-    }
-  }
-  ctx.putImageData(floorImg, 0, 0, 0, y0, W, H - y0);
-  return true;
-}
-
-function render() {
-  // 天空（dust2 的沙尘蓝天）+ 地面原版贴图
-  const sky = ctx.createLinearGradient(0, 0, 0, H * 0.55);
-  sky.addColorStop(0, '#8fa3bb'); sky.addColorStop(0.7, '#bfb79a'); sky.addColorStop(1, '#cfc2a2');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.55);
-  const horizon = Math.round(H / 2 + state.kick * 4);
-  const floorDrawn = drawFloor(horizon);
-  if (!floorDrawn) {
-    const grd = ctx.createLinearGradient(0, H * 0.55, 0, H);
-    grd.addColorStop(0, '#8a7551'); grd.addColorStop(1, '#4a3c28');
-    ctx.fillStyle = grd; ctx.fillRect(0, H * 0.55, W, H * 0.45);
-  }
-
-  const FOV_V = FOV;
-  for (let col = 0; col < W; col++) {
-    const camX = (2 * col / W) - 1;
-    const ang = state.a + Math.atan(camX * Math.tan(FOV_V / 2));
-    const hit = castColumn(camX, ang);
-    if (!hit) { zBuf[col] = 1e9; continue; }
-    // 透视修正
-    const perp = hit.dist * Math.cos(ang - state.a);
-    zBuf[col] = perp;
-    const lineH = Math.min(H * 3, (H / perp));
-    const y0 = H / 2 - lineH / 2 + (state.kick * 4);
-    const tex = textures[hit.t] || textures[1];
-    if (!tex) continue;
-    const tw = tex.canvas.width;
-    let tx = Math.floor(hit.wallX * tw) % tw;
-    if (hit.side === 1) tx = tw - 1 - tx;
-    // 明暗：侧面墙壁调暗，远处变暗（简易雾）
-    const shade = Math.min(1, 1 / (1 + perp * 0.16)) * (hit.side === 1 ? 0.78 : 1);
-    ctx.globalAlpha = 1;
-    ctx.drawImage(tex.canvas, tx, 0, 1, tex.canvas.height, col, y0, 1, lineH);
-    if (shade < 0.999) {
-      ctx.fillStyle = `rgba(0,0,0,${(1 - shade) * 0.82})`;
-      ctx.fillRect(col, y0, 1, lineH);
-    }
-  }
-  renderBots();
-  renderViewmodel();
-  renderHUD();
-}
-
-function renderBots() {
-  const list = state.bots.filter(b => b.alive)
-    .map(b => ({ b, d: Math.hypot(b.x - state.x, b.y - state.y) }))
-    .sort((p, q) => q.d - p.d);
-  for (const { b, d } of list) {
-    const vx = b.x - state.x, vy = b.y - state.y;
-    const rel = Math.atan2(vy, vx) - state.a;
-    let ang = rel;
-    while (ang > Math.PI) ang -= Math.PI * 2;
-    while (ang < -Math.PI) ang += Math.PI * 2;
-    if (Math.abs(ang) > FOV / 2 + 0.35) continue;
-    const screenX = (0.5 + Math.tan(ang) / (2 * Math.tan(FOV / 2))) * W;
-    const size = (H / Math.max(0.6, d)) * 0.62;
-    const bottom = H / 2 + size * 0.42 + state.kick * 4;
-    const top = bottom - size * 1.15;
-    // 逐列深度测试
-    const x0 = Math.floor(screenX - size * 0.30), x1 = Math.ceil(screenX + size * 0.30);
-    const colW = Math.max(1, Math.round((x1 - x0) / 1));
-    for (let px = x0; px <= x1; px++) {
-      if (px < 0 || px >= W) continue;
-      if (zBuf[px] < d - 0.2) continue;
-      drawBotSlice(px, top, bottom, size, b, x0, x1);
-    }
-  }
-}
-
-function drawBotSlice(px, top, bottom, size, b, x0, x1) {
-  const t = (px - x0) / Math.max(1, (x1 - x0));
-  const bodyW = size * 0.5;
-  // 命中反馈：整体泛红
-  const flash = b.hitFlash > 0;
-  const cx = x0 + (x1 - x0) * 0.5;
-  const dxAbs = Math.abs(px - cx) / (bodyW / 2);
-  if (dxAbs > 1) return;
-  const hh = bottom - top;
-  const legTop = top + hh * 0.62;
-  const headR = size * 0.10;
-  const headY = top + headR * 1.2;
-  // 头
-  if (Math.abs(px - cx) < headR * 1.6) {
-    ctx.fillStyle = flash ? '#e08a7a' : '#d9b99a';
-    ctx.fillRect(px, headY - headR, 1, headR * 2);
-    // 头带/帽子
-    ctx.fillStyle = flash ? '#c86a58' : '#3f4a52';
-    ctx.fillRect(px, headY - headR, 1, headR * 0.8);
-  }
-  ctx.fillStyle = flash ? '#a8584a' : '#4f5d52';
-  ctx.fillRect(px, top + hh * 0.26, 1, legTop - (top + hh * 0.26));
-  // 腿
-  ctx.fillStyle = flash ? '#8a4a3e' : '#38413c';
-  ctx.fillRect(px, legTop, 1, bottom - legTop);
-}
-
-function renderViewmodel() {
-  const kick = state.kick * 10 + state.recoil * 6;
-  const cx = W * 0.72, cy = H - 8 + kick;
-  ctx.save();
-  ctx.translate(cx, cy);
-  const w = state.weapon;
-  if (w === 1) {                       // Glock 轮廓
-    ctx.fillStyle = '#2b2f33'; ctx.fillRect(-26, -38, 30, 30);
-    ctx.fillStyle = '#22262a'; ctx.fillRect(-14, -10, 18, 26);
-    ctx.fillStyle = '#3a4148'; ctx.fillRect(-26, -40, 30, 5);
-  } else if (w === 2) {                // AK 轮廓
-    ctx.fillStyle = '#4a2f1c'; ctx.fillRect(-52, -12, 26, 16);      // 木托
-    ctx.fillStyle = '#25292d'; ctx.fillRect(-30, -22, 62, 18);      // 机匣
-    ctx.fillStyle = '#2e3439'; ctx.fillRect(14, -19, 44, 7);        // 枪管
-    ctx.fillStyle = '#3a2a1a'; ctx.fillRect(-6, -6, 14, 26);        // 弹匣
-    ctx.fillStyle = '#1b1f22'; ctx.fillRect(24, -26, 8, 12);        // 准星
-  } else {                             // AWP
-    ctx.fillStyle = '#20262b'; ctx.fillRect(-46, -16, 96, 14);
-    ctx.fillStyle = '#2b3640'; ctx.fillRect(-34, -24, 44, 10);      // 镜
-    ctx.fillStyle = '#5a3f24'; ctx.fillRect(-58, -10, 18, 22);
-    ctx.fillStyle = '#171c20'; ctx.fillRect(40, -22, 10, 8);
-  }
-  ctx.restore();
-  // 枪口闪光
-  if (state.kick > 0.55) {
-    const mx = cx + (w === 2 ? 58 : w === 3 ? 50 : 2), my = cy - (w === 2 ? 16 : w === 3 ? 18 : 34) + kick;
-    const g = ctx.createRadialGradient(mx, my, 0, mx, my, 26);
-    g.addColorStop(0, 'rgba(255,236,170,.95)'); g.addColorStop(.4, 'rgba(255,170,60,.5)'); g.addColorStop(1, 'rgba(255,140,40,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, 26, 0, 7); ctx.fill();
-  }
-}
-
-function renderHUD() {
-  // 准星
-  const cx = W / 2, cy = H / 2 + state.kick * 3;
-  const gap = 3 + state.recoil * 6;
-  ctx.fillStyle = state.hitMark > 0 ? '#ff6b5e' : 'rgba(140,255,190,.92)';
-  ctx.fillRect(cx - gap - 6, cy, 6, 1);
-  ctx.fillRect(cx + gap, cy, 6, 1);
-  ctx.fillRect(cx, cy - gap - 6, 1, 6);
-  ctx.fillRect(cx, cy + gap, 1, 6);
-
-  // 左下：生命/护甲
-  ctx.font = 'bold 15px ui-monospace, Consolas, monospace';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(8, H - 52, 104, 44);
-  ctx.fillStyle = state.hp > 40 ? '#9fe3b4' : '#f08a7a';
-  ctx.fillText('♥ ' + Math.max(0, Math.floor(state.hp)), 14, H - 32);
-  ctx.fillStyle = '#8fb8d6';
-  ctx.fillText('⛨ ' + Math.max(0, Math.floor(state.armor)), 14, H - 14);
-
-  // 右下：弹药
-  const w = state.weapon, def = WEAPONS[w];
-  ctx.textAlign = 'right';
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(W - 118, H - 52, 110, 44);
-  ctx.fillStyle = state.mag[w] ? '#ffe9a8' : '#f08a7a';
-  ctx.font = 'bold 18px ui-monospace, Consolas, monospace';
-  ctx.fillText(String(state.mag[w]), W - 60, H - 26);
-  ctx.font = 'bold 12px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = '#9aa5ae';
-  ctx.fillText('/ ' + state.reserve[w], W - 52, H - 26);
-  ctx.font = '11px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = '#c3ccd4';
-  ctx.fillText(def.name, W - 14, H - 10);
-  if (state.reloading > 0) {
-    ctx.fillStyle = 'rgba(255,220,140,.9)';
-    ctx.textAlign = 'center';
-    ctx.fillText('换弹中…', W / 2, H - 26);
-  }
-
-  // 左上：击杀数/波数
-  ctx.textAlign = 'left';
-  ctx.font = 'bold 12px ui-monospace, Consolas, monospace';
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(8, 8, 128, 22);
-  ctx.fillStyle = '#e8eef2';
-  ctx.fillText(`击杀 ${state.kills}　波次 ${state.waves}`, 14, 23);
-
-  // 雷达
-  const RS = 54, rx = W - RS - 10, ry = 10;
-  ctx.fillStyle = 'rgba(6,10,13,.62)'; ctx.fillRect(rx, ry, RS, RS);
-  ctx.strokeStyle = 'rgba(140,200,170,.35)'; ctx.lineWidth = 1; ctx.strokeRect(rx + .5, ry + .5, RS - 1, RS - 1);
-  const sc = RS / MAP_W;
-  for (let y = 0; y < MAP_H; y++) for (let x = 0; x < MAP_W; x++) {
-    if (MAP[y * MAP_W + x]) { ctx.fillStyle = 'rgba(150,180,200,.20)'; ctx.fillRect(rx + x * sc, ry + y * sc, sc, sc); }
-  }
-  for (const b of state.bots) {
-    if (!b.alive) continue;
-    ctx.fillStyle = '#f06a5a';
-    ctx.fillRect(rx + b.x * sc - 1, ry + b.y * sc - 1, 2, 2);
-  }
-  ctx.fillStyle = '#9fe3b4';
-  ctx.fillRect(rx + state.x * sc - 1, ry + state.y * sc - 1, 2, 2);
-  ctx.strokeStyle = 'rgba(159,227,180,.8)';
-  ctx.beginPath();
-  ctx.moveTo(rx + state.x * sc, ry + state.y * sc);
-  ctx.lineTo(rx + (state.x + Math.cos(state.a) * 3) * sc, ry + (state.y + Math.sin(state.a) * 3) * sc);
-  ctx.stroke();
-
-  // 消息
-  if (state.msgT > 0) {
-    ctx.globalAlpha = Math.min(1, state.msgT);
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 13px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillStyle = 'rgba(0,0,0,.45)';
-    const tw = ctx.measureText(state.msg).width + 18;
-    ctx.fillRect(W / 2 - tw / 2, 34, tw, 20);
-    ctx.fillStyle = '#ffe9b0';
-    ctx.fillText(state.msg, W / 2, 48);
-    ctx.globalAlpha = 1;
-  }
-
-  // 死亡 / 通关
-  if (state.dead || state.won) {
-    ctx.fillStyle = 'rgba(6,9,12,.72)'; ctx.fillRect(0, 0, W, H);
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 22px system-ui, "PingFang SC", sans-serif';
-    ctx.fillStyle = state.dead ? '#f08a7a' : '#9fe3b4';
-    ctx.fillText(state.dead ? '你被击倒了' : `第 ${state.waves} 波清空`, W / 2, H / 2 - 14);
-    ctx.font = '13px system-ui, "PingFang SC", sans-serif';
-    ctx.fillStyle = '#c3ccd4';
-    ctx.fillText(`击杀 ${state.kills}　按 R 重新开始`, W / 2, H / 2 + 14);
-  }
-}
-
-// ---------------------------------------------------------------- 主循环
-let last = performance.now();
-function loop(now) {
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (!state.dead && !state.won) update(dt);
-  render();
-  requestAnimationFrame(loop);
-}
-
-function update(dt) {
-  state.time += dt;
-  if (state.msgT > 0) state.msgT -= dt;
-  if (state.hitMark > 0) state.hitMark -= dt;
-  if (state.recoil > 0) state.recoil = Math.max(0, state.recoil - dt * 3.2);
-  if (state.kick > 0) state.kick = Math.max(0, state.kick - dt * 6);
-
-  // 换弹
-  if (state.reloading > 0) {
-    state.reloading -= dt;
-    if (state.reloading <= 0) {
-      const w = state.weapon, def = WEAPONS[w];
-      const need = def.mag - state.mag[w];
-      const take = Math.min(need, state.reserve[w]);
-      state.mag[w] += take; state.reserve[w] -= take;
-      state.reloading = 0;
-    }
-  }
-
-  // 移动
-  let mx = 0, my = 0;
-  if (keys['KeyW']) my += 1;
-  if (keys['KeyS']) my -= 1;
-  if (keys['KeyA']) mx -= 1;
-  if (keys['KeyD']) mx += 1;
-  const speed = (keys['ShiftLeft'] || keys['ShiftRight'] ? 1.9 : 3.4) * dt;
-  if (mx || my) {
-    const len = Math.hypot(mx, my) || 1;
-    const dx = (Math.cos(state.a) * my - Math.sin(state.a) * mx) / len * speed;
-    const dy = (Math.sin(state.a) * my + Math.cos(state.a) * mx) / len * speed;
-    if (!blocked(state.x + dx, state.y, 0.24)) state.x += dx;
-    if (!blocked(state.x, state.y + dy, 0.24)) state.y += dy;
-  }
-
-  // 机器人 AI
-  for (const b of state.bots) {
-    if (!b.alive) continue;
-    if (b.hitFlash > 0) b.hitFlash -= dt;
-    b.anim += dt * 6;
-    const dx = state.x - b.x, dy = state.y - b.y;
-    const d = Math.hypot(dx, dy) || 1;
-    // 保持 4~8 米交战距离
-    let dir = 0;
-    if (d > 8) dir = 1; else if (d < 3.5) dir = -1;
-    if (dir) {
-      const nx = b.x + (dx / d) * b.speed * dir * dt;
-      const ny = b.y + (dy / d) * b.speed * dir * dt;
-      if (!blocked(nx, ny, 0.26)) { b.x = nx; b.y = ny; }
-    }
-    // 横向游走
-    const strafe = Math.sin(b.anim * 0.5) * b.speed * 0.6 * dt;
-    const px = b.x + (-dy / d) * strafe, py = b.y + (dx / d) * strafe;
-    if (!blocked(px, py, 0.26)) { b.x = px; b.y = py; }
-
-    // 开火判定（视线遮挡 + 概率命中）
-    b.cd -= dt;
-    if (b.cd <= 0 && d < 16) {
-      b.cd = 0.75 + Math.random() * 0.9;
-      let visible = true;
-      for (let s = 0.3; s < d; s += 0.3) if (solid(b.x + dx / d * s, b.y + dy / d * s)) { visible = false; break; }
-      if (visible) {
-        const acc = Math.max(0.18, 0.75 - d * 0.035);
-        if (Math.random() < acc) {
-          const dmg = 8 + Math.random() * 12;
-          state.hp -= dmg;
-          if (state.armor > 0) { state.armor = Math.max(0, state.armor - dmg * 0.5); state.hp += dmg * 0.5; }
-          state.recoil = Math.min(1, state.recoil + 0.9);
-          state.kick = Math.max(state.kick, 0.8);
-          try { window.mfKit && window.mfKit.sfx('hit'); } catch (e) {}
-          if (state.hp <= 0) {
-            state.hp = 0;
-            state.dead = true;
-            try { window.mfhryScore && window.mfhryScore('cs16', state.kills); } catch (e) {}
-            try { window.mfKit && window.mfKit.gameOver(); } catch (e) {}
-          }
-        }
-      }
-    }
-  }
-}
-
-// 胜利后进入下一波
-function checkWin() {
-  if (state.won) {
-    state.won = false;
-    spawnWave();
-  }
-}
-
-// ---------------------------------------------------------------- 启动 & 交互
-const boot = document.getElementById('boot');
-document.getElementById('start').onclick = () => {
-  boot.style.display = 'none';
-  spawnWave();
-  state.lastShot = 0;
-  view.requestPointerLock?.();
+const touchMove = {x:0,y:0};
+const bots=[], tracers=[], decals=[];
+const player={team:'T',pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,pitch:0,health:100,alive:true,kills:0,deaths:0,respawnAt:0,onGround:true,lastShot:0,reloading:0};
+const WEAPONS={
+  knife:{name:'KNIFE',slot:1,damage:55,rate:430,range:2.1,mag:1,reserve:0,reload:0,auto:false,model:'v_knife'},
+  glock18:{name:'GLOCK 18',slot:2,damage:24,rate:175,range:110,mag:20,reserve:120,reload:1500,auto:false,model:'v_glock18'},
+  ak47:{name:'AK-47',slot:3,damage:34,rate:100,range:150,mag:30,reserve:90,reload:2200,auto:true,model:'v_ak47'},
+  awp:{name:'AWP',slot:4,damage:110,rate:1250,range:250,mag:10,reserve:30,reload:2800,auto:false,model:'v_awp'}
 };
-document.getElementById('full').onclick = () => {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
-};
+const owned={knife:{mag:1,reserve:0},glock18:{mag:20,reserve:120}};
+const tempV = new THREE.Vector3(), tempV2 = new THREE.Vector3();
+const radar = $('#radar'), rctx = radar.getContext('2d');
 
-addEventListener('keydown', (e) => {
-  if (e.code === 'KeyR' && (state.dead || state.won)) {
-    state.dead = false; state.hp = 100; state.armor = 100; state.kills = 0; state.waves = 0;
-    state.mag = [0, 20, 30, 5]; state.reserve = [0, 60, 90, 15];
-    spawnWave();
+function notify(text, ms=2200){$('#notice').textContent=text;$('#notice').classList.add('show');noticeTimer=ms/1000;}
+function feed(killer, victim, team){const e=document.createElement('div');e.className='feed-item '+team;e.textContent=killer+'  ▸  '+victim;$('#feed').prepend(e);setTimeout(()=>e.remove(),5200);while($('#feed').children.length>5)$('#feed').lastElementChild.remove();}
+function sound(type){
+  if(!audioCtx)return;
+  const now=audioCtx.currentTime, gain=audioCtx.createGain();gain.connect(audioCtx.destination);
+  if(type==='shot'||type==='enemy'){
+    const len=audioCtx.sampleRate*.12, buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const src=audioCtx.createBufferSource();src.buffer=buf;const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=type==='enemy'?1300:2300;
+    src.connect(filter);filter.connect(gain);gain.gain.setValueAtTime(type==='enemy'?.09:.2,now);gain.gain.exponentialRampToValueAtTime(.001,now+.13);src.start(now);
+    const osc=audioCtx.createOscillator();osc.type='triangle';osc.frequency.setValueAtTime(type==='enemy'?100:145,now);osc.frequency.exponentialRampToValueAtTime(45,now+.08);osc.connect(gain);osc.start(now);osc.stop(now+.1);
+  }else{
+    const osc=audioCtx.createOscillator();osc.type='square';osc.frequency.value=type==='reload'?190:620;gain.gain.setValueAtTime(.035,now);gain.gain.exponentialRampToValueAtTime(.001,now+.06);osc.connect(gain);osc.start(now);osc.stop(now+.06);
   }
+}
+async function loadJSON(name){const r=await fetch('assets/'+name+'.json');if(!r.ok)throw new Error(name+' 加载失败');return r.json();}
+function configureTexture(t, nearest=false){t.colorSpace=THREE.SRGBColorSpace;t.magFilter=nearest?THREE.NearestFilter:THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t;}
+function buildMap(){
+  for(const grp of MAP.groups){
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(grp.positions,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(grp.uvs,2));
+    g.setIndex(grp.indices);g.computeVertexNormals();
+    const t=configureTexture(textureLoader.load('assets/'+grp.file),true);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+    const mat=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,alphaTest:.35});
+    const mesh=new THREE.Mesh(g,mat);mapMeshes.push(mesh);worldGroup.add(mesh);
+  }
+  floorData=MAP.floors.map(f=>({p:f.p,n:f.n}));
+  wallGrid=new Map();
+  for(const w of MAP.walls){
+    const minX=Math.min(Math.floor(Math.min(w[0],w[2])/2),Math.floor(Math.max(w[0],w[2])/2));
+    const maxX=Math.max(Math.floor(Math.min(w[0],w[2])/2),Math.floor(Math.max(w[0],w[2])/2));
+    const minZ=Math.min(Math.floor(Math.min(w[1],w[3])/2),Math.floor(Math.max(w[1],w[3])/2));
+    const maxZ=Math.max(Math.floor(Math.min(w[1],w[3])/2),Math.floor(Math.max(w[1],w[3])/2));
+    for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++){const k=x+','+z;if(!wallGrid.has(k))wallGrid.set(k,[]);wallGrid.get(k).push(w);}
+  }
+}
+function pointInPoly(x,z,p){let inside=false;for(let i=0,j=p.length-3;i<p.length;j=i,i+=3){const xi=p[i],zi=p[i+2],xj=p[j],zj=p[j+2];if(((zi>z)!==(zj>z))&&(x<(xj-xi)*(z-zi)/(zj-zi)+xi))inside=!inside;}return inside;}
+function groundAtExact(x,z,maxY=50){
+  let best=-Infinity;
+  for(const f of floorData){const p=f.p;let minY=Infinity;for(let i=1;i<p.length;i+=3)minY=Math.min(minY,p[i]);if(minY>maxY||!pointInPoly(x,z,p))continue;
+    let h=-Infinity;
+    for(let i=1;i<p.length/3-1;i++){
+      const ax=p[0],ay=p[1],az=p[2],bx=p[i*3],by=p[i*3+1],bz=p[i*3+2],cx=p[i*3+3],cy=p[i*3+4],cz=p[i*3+5];
+      const ux=bx-ax,uy=by-ay,uz=bz-az,vx=cx-ax,vy=cy-ay,vz=cz-az;
+      const nx=uy*vz-uz*vy,nz=ux*vy-uy*vx,ny=uz*vx-ux*vz;if(Math.abs(ny)<1e-6)continue;
+      h=ay-(nx*(x-ax)+nz*(z-az))/ny;break;
+    }
+    if(Number.isFinite(h)&&h<=maxY+.02&&h>best)best=h;
+  }
+  return best;
+}
+function groundAt(x,z,maxY=50){
+  let best=groundAtExact(x,z,maxY);
+  if(Number.isFinite(best))return best;
+  for(const r of [.5,.9,1.4])for(let a=0;a<8;a++){const t=a*Math.PI/4;const h=groundAtExact(x+Math.cos(t)*r,z+Math.sin(t)*r,maxY);if(Number.isFinite(h)&&h>best)best=h;}
+  return best;
+}
+function segmentDistanceSq(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz;const t=l?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/l)):0;const x=ax+t*dx-px,z=az+t*dz-pz;return x*x+z*z;}
+function blocked(x,z,y,r=.32,h=1.78,step=.45){
+  const cx=Math.floor(x/2),cz=Math.floor(z/2);
+  for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++){
+    const list=wallGrid.get(ix+','+iz);if(!list)continue;
+    for(const w of list){if(y+h<w[4]||y+step>=w[5])continue;if(segmentDistanceSq(x,z,w[0],w[1],w[2],w[3])<(r+.035)**2)return true;}
+  }
+  return false;
+}
+function moveHorizontal(pos,dx,dz,r=.32,h=1.78,step=.45){const py=typeof pos.y==='number'?pos.y:0;const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.12));for(let i=0;i<steps;i++){if(!blocked(pos.x+dx/steps,pos.z,py,r,h,step))pos.x+=dx/steps;if(!blocked(pos.x,pos.z+dz/steps,py,r,h,step))pos.z+=dz/steps;}}
+function makeNav(){
+  const n=MAP.nav,heights=new Float32Array(n.heights.map(v=>v===null?NaN:v)),open=new Uint8Array(n.w*n.h),edge=new Uint8Array(n.w*n.h);
+  for(let i=0;i<n.w*n.h;i++)if(Number.isFinite(heights[i]))open[i]=1;
+  for(let z=0;z<n.h;z++)for(let x=0;x<n.w;x++){
+    const i=z*n.w+x;if(!open[i])continue;
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;
+      if(nx<0||nz<0||nx>=n.w||nz>=n.h)continue;const ni=nz*n.w+nx;
+      if(!open[ni])continue;if(dx&&dz&&(!open[z*n.w+nx]||!open[nz*n.w+x]))continue;
+      const h1=heights[i],h2=heights[ni];if(Math.abs(h2-h1)>1.15)continue;
+      const y=Math.max(h1,h2)+.05,yLow=Math.min(h1,h2)+.05;
+      const ax=n.minX+x*n.step,az=n.minZ+z*n.step,bx=n.minX+nx*n.step,bz=n.minZ+nz*n.step;
+      let ok=true;for(const t of [.2,.4,.6,.8]){const px=ax+(bx-ax)*t,pz=az+(bz-az)*t;if(blocked(px,pz,y,.08,1.7)||blocked(px,pz,yLow,.08,1.7)){ok=false;break;}}
+      if(ok)edge[i]|=1<<((dz+1)*3+dx+1);
+    }
+  }
+  navGrid={step:n.step,minX:n.minX,minZ:n.minZ,w:n.w,h:n.h,heights,open,edge};
+  const sx=Math.round((MAP.spawn.x-n.minX)/n.step),sz=Math.round((MAP.spawn.z-n.minZ)/n.step);
+  let si=-1;
+  if(open[sz*n.w+sx])si=sz*n.w+sx;
+  else{let bd=1e9;for(let dz=-4;dz<=4;dz++)for(let dx=-4;dx<=4;dx++){const nx=sx+dx,nz=sz+dz;if(nx<0||nz<0||nx>=n.w||nz>=n.h)continue;const ni=nz*n.w+nx;if(!open[ni])continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;si=ni;}}}
+  if(si>=0){const keep=new Uint8Array(n.w*n.h),q=[si];keep[si]=1;let qi=0;
+    while(qi<q.length){const c=q[qi++],x=c%n.w,z=(c/n.w)|0,mk=edge[c];
+      for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz||!(mk&(1<<((dz+1)*3+dx+1))))continue;const ni=(z+dz)*n.w+(x+dx);if(keep[ni])continue;keep[ni]=1;q.push(ni);}}
+    for(let i=0;i<n.w*n.h;i++)if(!keep[i]){open[i]=0;edge[i]=0;}
+  }
+}
+function nearestNav(p){let best=-1,bd=Infinity;const g=navGrid,gx=Math.round((p.x-g.minX)/g.step),gz=Math.round((p.z-g.minZ)/g.step);for(let z=Math.max(0,gz-4);z<=Math.min(g.h-1,gz+4);z++)for(let x=Math.max(0,gx-4);x<=Math.min(g.w-1,gx+4);x++){const i=z*g.w+x;if(!g.open[i])continue;const wx=g.minX+x*g.step,wz=g.minZ+z*g.step,d=(wx-p.x)**2+(wz-p.z)**2;if(d<bd){bd=d;best=i;}}return best;}
+function findPath(a,b){
+  const g=navGrid,s=nearestNav(a),e=nearestNav(b);if(s<0||e<0)return [];
+  const total=g.w*g.h,gs=new Float32Array(total);gs.fill(Infinity);const came=new Int32Array(total);came.fill(-1);const closed=new Uint8Array(total);const heap=[];
+  const push=(i,f)=>{let n=heap.length;heap.push([i,f]);while(n){const p=(n-1)>>1;if(heap[p][1]<=f)break;heap[n]=heap[p];n=p;}heap[n]=[i,f];};
+  const pop=()=>{const root=heap[0],last=heap.pop();if(heap.length){let n=0;while(true){let c=n*2+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1][1]<heap[c][1])c++;if(heap[c][1]>=last[1])break;heap[n]=heap[c];n=c;}heap[n]=last;}return root[0];};
+  const ex=e%g.w,ez=Math.floor(e/g.w);gs[s]=0;push(s,0);
+  while(heap.length){const cur=pop();if(closed[cur])continue;if(cur===e)break;closed[cur]=1;const x=cur%g.w,z=Math.floor(cur/g.w);
+    for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=g.w||nz>=g.h)continue;if(dx&&dz&&(!g.open[z*g.w+nx]||!g.open[nz*g.w+x]))continue;const ni=nz*g.w+nx;if(!g.open[ni]||closed[ni])continue;if(!(g.edge[cur]&(1<<((dz+1)*3+dx+1))))continue;const ng=gs[cur]+(dx&&dz?1.414:1);if(ng>=gs[ni])continue;gs[ni]=ng;came[ni]=cur;push(ni,ng+Math.hypot(nx-ex,nz-ez));}
+  }
+  if(came[e]<0&&s!==e)return [];const path=[];for(let i=e;i!==-1;i=came[i]){path.push(new THREE.Vector3(g.minX+(i%g.w)*g.step,g.heights[i],g.minZ+Math.floor(i/g.w)*g.step));if(i===s)break;}path.reverse();path.shift();return path;
+}
+async function makeModel(name,view=false){
+  const [data,tex]=await Promise.all([loadJSON(name),textureLoader.loadAsync('assets/'+name+'.png')]);
+  configureTexture(tex,true);const root=new THREE.Group();
+  const mat=new THREE.MeshLambertMaterial({map:tex,alphaTest:.35,side:THREE.DoubleSide,depthTest:true,depthWrite:true});
+  for(const m of data.meshes){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(m.positions,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(m.uvs,2));g.setIndex(m.indices);g.computeVertexNormals();const mesh=new THREE.Mesh(g,mat);mesh.renderOrder=view?1000:0;root.add(mesh);}
+  return root;
+}
+let weaponModels={},weaponRoot,viewBase=new THREE.Vector3(.24,-.23,-.48);
+async function loadViewModels(){for(const k of ['v_knife','v_glock18','v_ak47','v_awp'])weaponModels[k]=await makeModel(k,true);equipVisual();}
+function equipVisual(){
+  if(weaponRoot)viewScene.remove(weaponRoot);
+  weaponRoot=weaponModels[WEAPONS[selected].model];if(!weaponRoot)return;
+  weaponRoot.position.copy(viewBase);weaponRoot.rotation.set(0,Math.PI,0);weaponRoot.scale.setScalar(selected==='knife'?.72:.86);viewScene.add(weaponRoot);
+}
+function switchWeapon(k){if(!WEAPONS[k]||!owned[k]||selected===k)return;selected=k;player.reloading=0;scoped=false;$('#scope').classList.remove('active');equipVisual();updateHUD();sound('click');}
+function reload(){
+  const w=WEAPONS[selected],a=owned[selected];if(!a||!w.reload||player.reloading||a.mag>=w.mag||a.reserve<=0)return;
+  player.reloading=performance.now()+w.reload;sound('reload');
+}
+function finishReload(){const w=WEAPONS[selected],a=owned[selected],n=Math.min(w.mag-a.mag,a.reserve);a.mag+=n;a.reserve-=n;player.reloading=0;updateHUD();}
+function buy(k){
+  const cost={ak47:2700,awp:4750,glock18:0,armor:1000}[k];if(money<cost)return notify('资金不足');
+  if(k==='armor'){armor=100;money-=cost;notify('已购买 Kevlar 护甲');}
+  else{money-=cost;owned[k]={mag:WEAPONS[k].mag,reserve:WEAPONS[k].reserve};switchWeapon(k);notify('已购买 '+WEAPONS[k].name);}
+  sound('click');updateHUD();updateBuy();
+}
+function tracer(from,to,color=0xffd27a){
+  const g=new THREE.BufferGeometry().setFromPoints([from,to]);const line=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity:.75}));scene.add(line);tracers.push({line,until:performance.now()+75});
+}
+const holeTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#111';x.beginPath();x.arc(16,16,7,0,7);x.fill();x.fillStyle='#555';x.beginPath();x.arc(14,14,3,0,7);x.fill();return new THREE.CanvasTexture(c);})();
+function bulletHole(point,normal){const m=new THREE.Mesh(new THREE.PlaneGeometry(.07,.07),new THREE.MeshBasicMaterial({map:holeTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.position.copy(point).addScaledVector(normal,.006);m.lookAt(point.clone().add(normal));scene.add(m);decals.push(m);if(decals.length>36){scene.remove(decals.shift());}}
+function botMeshes(){return bots.filter(b=>b.alive).map(b=>b.root);}
+function lineOfSight(a,b){const d=b.clone().sub(a),dist=d.length();if(dist<.01)return true;raycaster.set(a,d.normalize());raycaster.far=dist-.08;const hit=raycaster.intersectObjects(mapMeshes,false);raycaster.far=Infinity;return !hit.length;}
+function shoot(){
+  if(!running||!player.alive||!roundActive||performance.now()-player.lastShot<WEAPONS[selected].rate)return;
+  const w=WEAPONS[selected],a=owned[selected];if(player.reloading)return;if(a.mag<=0&&selected!=='knife'){reload();return;}player.lastShot=performance.now();if(selected!=='knife')a.mag--;recoil=selected==='awp'?.095:selected==='ak47'?.032:.018;sound('shot');
+  const dir=new THREE.Vector3();camera.getWorldDirection(dir);if(!scoped)dir.x+=(Math.random()-.5)*(walking?.018:.009),dir.y+=(Math.random()-.5)*(walking?.018:.009),dir.z+=(Math.random()-.5)*(walking?.018:.009);dir.normalize();
+  raycaster.set(camera.position,dir);raycaster.far=w.range;const hits=raycaster.intersectObjects([...mapMeshes,...botMeshes()],true);let end=camera.position.clone().addScaledVector(dir,w.range),hitBot=null;
+  for(const h of hits){let o=h.object,b=null;while(o){if(o.userData.bot){b=o.userData.bot;break;}o=o.parent;}if(b&&b.team==='T')continue;end=h.point.clone();if(b)hitBot=b;else bulletHole(h.point,h.face.normal.clone().transformDirection(h.object.matrixWorld));break;}
+  tracer(camera.position.clone(),end);if(hitBot&&lineOfSight(camera.position,hitBot.root.position.clone().add(new THREE.Vector3(0,1,0)))){damageBot(hitBot,w.damage*(selected==='awp'&&scoped?1:1),'YOU');hitTimer=.16;$('#hitmarker').classList.add('show');}
+  if(selected==='knife'&&a.mag<=0)a.mag=1;updateHUD();
+}
+function damageBot(bot,dmg,killer){
+  if(!bot.alive)return;bot.health-=dmg;bot.lastHit=performance.now();
+  if(bot.health<=0){bot.alive=false;bot.root.visible=false;bot.respawnAt=performance.now()+4200;bot.deaths++;if(killer==='YOU'){player.kills++;money=Math.min(16000,money+(bot.team==='CT'?300: -300));notify('敌人已消灭  +$300',1100);}feed(killer,bot.name,killer==='YOU'?'T':bot.team==='CT'?'CT':'T');sound('click');}
+}
+function damagePlayer(dmg,from){
+  if(!player.alive||performance.now()<player.respawnAt-2700)return;
+  const absorbed=Math.min(armor,dmg*.55);armor=Math.max(0,armor-absorbed);player.health=Math.max(0,player.health-(dmg-absorbed));damageTimer=.45;$('#damage').style.opacity='.8';recoil=Math.max(recoil,.025);player.pitch+=.012;
+  if(player.health<=0){player.alive=false;player.deaths++;player.respawnAt=performance.now()+3500;feed(from.name,'YOU',from.team);$('#crosshair').style.opacity='0';notify('你已阵亡 · 3 秒后重生',2800);}
+  updateHUD();
+}
+function spawnPlayer(){player.pos.set(MAP.spawn.x,MAP.spawn.y-.05,MAP.spawn.z);player.pos.y=groundAt(player.pos.x,player.pos.z,50);player.vel.set(0,0,0);player.health=100;player.alive=true;player.yaw=0;player.pitch=0;player.onGround=true;scoped=false;$('#scope').classList.remove('active');$('#crosshair').style.opacity='1';updateHUD();}
+function spawnBot(bot){
+  const spawns=MAP.entities.filter(e=>e.classname===(bot.team==='CT'?'info_player_deathmatch':'info_player_start'));const e=spawns[(bot.id*5+round)%spawns.length];
+  const o=e.origin.split(/\s+/).map(Number);let sx=o[0]*MAP.scale,sz=o[1]*MAP.scale,sy=groundAt(sx,sz,50);if(!Number.isFinite(sy)){sx=MAP.spawn.x;sz=MAP.spawn.z;sy=groundAt(sx,sz,50);}bot.root.position.set(sx,sy,sz);bot.root.visible=true;bot.alive=true;bot.health=100;bot.ammo=30;bot.nextShot=performance.now()+1000+Math.random()*1500;bot.path=[];bot.pathAt=0;bot.stuck=0;bot.side=1;bot.progT=0;bot.noProg=0;
+}
+async function makeBots(){
+  const models={T:await makeModel('terror'),CT:await makeModel('urban')};
+  for(let i=0;i<6;i++){
+    const team=i<3?'T':'CT',root=models[team].clone(true),name=['Phoenix','Elite','Gign','Urban','Seal','SWAT'][i];
+    const hitbox=new THREE.Mesh(new THREE.BoxGeometry(.58,1.8,.42),new THREE.MeshBasicMaterial({visible:false}));hitbox.position.y=.9;root.add(hitbox);
+    const bot={id:i,name,team,root,health:100,alive:true,ammo:30,nextShot:0,respawnAt:0,path:[],pathAt:0,target:null,lastHit:0,stuck:0};root.userData.bot=bot;root.traverse(o=>o.userData.bot=bot);worldGroup.add(root);bots.push(bot);spawnBot(bot);
+  }
+}
+function chooseTarget(bot){
+  const foes=bots.filter(b=>b.alive&&b.team!==bot.team);if(player.alive&&player.team!==bot.team)foes.push({...player,root:{position:player.pos},name:'YOU',isPlayer:true});
+  let best=null,bd=Infinity;for(const f of foes){const p=f.isPlayer?player.pos:f.root.position,d=p.distanceToSquared(bot.root.position);if(d<bd){bd=d;best=f;}}return best;
+}
+function updateBots(dt,now){
+  for(const bot of bots){
+    if(!bot.alive){if(now>bot.respawnAt&&roundActive)spawnBot(bot);continue;}
+    const p=bot.root.position,target=chooseTarget(bot);if(!target)continue;const tp=target.isPlayer?player.pos:target.root.position;const eye=p.clone().add(new THREE.Vector3(0,1.45,0)),teye=tp.clone().add(new THREE.Vector3(0,target.isPlayer?1.55:1.35,0));const dist=eye.distanceTo(teye);
+    bot.root.rotation.y=Math.atan2(tp.x-p.x,tp.z-p.z)+Math.PI;
+    if(dist<38&&lineOfSight(eye,teye)){
+      if(now>bot.nextShot){bot.nextShot=now+650+Math.random()*650;bot.ammo--;if(bot.ammo<=0){bot.ammo=30;bot.nextShot=now+2100;}tracer(eye,teye,0xffcc88);sound('enemy');if(target.isPlayer)damagePlayer(7+Math.random()*5,bot);else damageBot(target,10+Math.random()*8,bot.name);}
+      if(dist>9){const d=tp.clone().sub(p).setY(0).normalize();moveHorizontal(p,d.x*dt*1.9,d.z*dt*1.9,.25,1.7);const gy=groundAt(p.x,p.z,p.y+.9);if(Number.isFinite(gy))p.y+=(gy-p.y)*Math.min(1,dt*10);}
+    }else{
+      if(now>bot.pathAt){bot.path=findPath(p,tp);bot.blockedAt=bot.path.length?0:(bot.blockedAt||0)+1;bot.pathAt=now+1200+Math.random()*700;}
+      while(bot.path.length&&Math.hypot(bot.path[0].x-p.x,bot.path[0].z-p.z)<(bot.stuck>0?1.1:.55))bot.path.shift();
+      if(bot.path.length){
+        const wp=bot.path[0],dir=wp.clone().sub(p).setY(0).normalize(),distW=Math.hypot(wp.x-p.x,wp.z-p.z);
+        bot.side=bot.side||1;
+        const tryDir=ang=>{const ca=Math.cos(ang),sa=Math.sin(ang),x0=p.x,z0=p.z;moveHorizontal(p,(dir.x*ca-dir.z*sa)*dt*3.25,(dir.x*sa+dir.z*ca)*dt*3.25,.25,1.7);if(distW-Math.hypot(wp.x-p.x,wp.z-p.z)>.004)return true;p.x=x0;p.z=z0;return false;};
+        let ok=tryDir(0)||[1,2,3,4,5,6].some(k=>tryDir(bot.side*k*.52));
+        if(!ok){bot.side*=-1;ok=[1,2,3,4,5,6].some(k=>tryDir(bot.side*k*.52));}
+        if(!ok){bot.stuck++;if(bot.stuck>10){bot.stuck=0;bot.pathAt=0;if(bot.path.length>1)bot.path.shift();bot.side*=-1;}}else bot.stuck=0;
+        if(!bot.progT){bot.progT=now;bot.winX=p.x;bot.winZ=p.z;}
+        if(now-bot.progT>1100){const net=Math.hypot(p.x-bot.winX,p.z-bot.winZ);bot.progT=now;bot.winX=p.x;bot.winZ=p.z;
+          if(net<.3){bot.noProg=(bot.noProg||0)+1;bot.pathAt=0;if(bot.path.length>1)bot.path.shift();bot.side*=-1;
+            if(bot.noProg>=3){bot.noProg=0;const nw=bot.path[0]||wp,gy=groundAt(nw.x,nw.z,nw.y+1.2);if(Number.isFinite(gy))p.set(nw.x,gy,nw.z);bot.pathAt=0;if(bot.path.length>1)bot.path.shift();}
+          }else bot.noProg=0;}
+        const gy=groundAt(p.x,p.z,p.y+.9);if(Number.isFinite(gy))p.y+=(gy-p.y)*Math.min(1,dt*10);
+      }else if((bot.blockedAt||0)>=2){const sp=MAP.entities.find(e=>e.classname===(bot.team==='CT'?'info_player_deathmatch':'info_player_start'));const o=sp.origin.split(/\s+/).map(Number),sx=o[0]*MAP.scale,sz=o[1]*MAP.scale;p.set(sx,groundAt(sx,sz,50),sz);bot.blockedAt=0;bot.pathAt=0;}
+    }
+  }
+}
+function updatePlayer(dt,now){
+  if(!player.alive){if(now>player.respawnAt)spawnPlayer();return;}
+  if(player.reloading&&now>=player.reloading)finishReload();
+  const forward=(keys.KeyW?1:0)-(keys.KeyS?1:0)-touchMove.y,strafe=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touchMove.x;
+  const len=Math.hypot(forward,strafe)||1,speed=(keys.ShiftLeft?1.8:4.7)*(selected==='awp'&&scoped?.38:1);
+  const dx=(-Math.sin(player.yaw)*forward+Math.cos(player.yaw)*strafe)/len*speed*dt,dz=(-Math.cos(player.yaw)*forward-Math.sin(player.yaw)*strafe)/len*speed*dt;
+  moveHorizontal(player.pos,dx,dz);walking=!!(forward||strafe);if(walking)bobTime+=dt*speed;
+  if(keys.Space&&player.onGround){player.vel.y=4.7;player.onGround=false;keys.Space=false;}
+  player.vel.y-=13.5*dt;player.pos.y+=player.vel.y*dt;const gy=groundAt(player.pos.x,player.pos.z,player.pos.y+.48);
+  if(Number.isFinite(gy)&&player.pos.y<=gy+.02&&player.vel.y<=0){player.pos.y=gy;player.vel.y=0;player.onGround=true;}else player.onGround=false;
+  if(player.pos.y<-12){player.health=0;damagePlayer(999,{name:'VOID',team:'CT'});}
+  recoil*=Math.pow(.001,dt);camera.position.set(player.pos.x,player.pos.y+1.62+(walking?Math.sin(bobTime*2)*.018:0),player.pos.z);camera.rotation.set(player.pitch+recoil,player.yaw,0);
+  if(weaponRoot){weaponRoot.position.copy(viewBase);weaponRoot.position.y+=walking?Math.sin(bobTime*2)*.012:Math.sin(now*.0015)*.003;weaponRoot.position.z+=recoil*.9;weaponRoot.rotation.z=walking?Math.sin(bobTime)*.018:0;weaponRoot.rotation.x=recoil*1.8;}
+  if(mouseDown&&WEAPONS[selected].auto)shoot();
+}
+function updateHUD(){
+  const w=WEAPONS[selected],a=owned[selected];$('#health').textContent=Math.ceil(player.health);$('#armor').textContent=Math.ceil(armor);$('#money').textContent='$ '+money;$('#buyMoney').textContent='$ '+money;
+  $('#weaponName').textContent=w.name;$('#mag').textContent=selected==='knife'?'—':a.mag;$('#reserve').textContent=selected==='knife'?'':a.reserve;$('#scoreT').textContent=scoreT;$('#scoreCT').textContent=scoreCT;
+  document.querySelectorAll('.slot').forEach(e=>e.classList.toggle('active',+e.dataset.slot===w.slot));
+}
+function updateBuy(){document.querySelectorAll('.buy-item').forEach(e=>e.disabled=money<({ak47:2700,awp:4750,glock18:0,armor:1000}[e.dataset.buy]));}
+function drawRadar(){
+  const w=radar.width,c=w/2,scale=2.15;rctx.clearRect(0,0,w,w);rctx.save();rctx.beginPath();rctx.arc(c,c,c-5,0,7);rctx.clip();rctx.fillStyle='#0a1519';rctx.fillRect(0,0,w,w);
+  rctx.strokeStyle='#ffffff13';rctx.lineWidth=1;for(let i=0;i<w;i+=28){rctx.beginPath();rctx.moveTo(i,0);rctx.lineTo(i,w);rctx.stroke();rctx.beginPath();rctx.moveTo(0,i);rctx.lineTo(w,i);rctx.stroke();}
+  const co=Math.cos(player.yaw),si=Math.sin(player.yaw);const proj=(x,z)=>{const dx=x-player.pos.x,dz=z-player.pos.z;return [c+(dx*co-dz*si)*scale,c+(dx*si+dz*co)*scale];};
+  rctx.strokeStyle='#b8c1bd65';rctx.lineWidth=1.4;for(const list of wallGrid.values())for(const a of list){const p=proj(a[0],a[1]),q=proj(a[2],a[3]);rctx.beginPath();rctx.moveTo(...p);rctx.lineTo(...q);rctx.stroke();}
+  for(const b of bots){if(!b.alive)continue;if(b.team!=='T'&&(!lineOfSight(player.pos.clone().add(new THREE.Vector3(0,1.5,0)),b.root.position.clone().add(new THREE.Vector3(0,1,0)))||b.root.position.distanceTo(player.pos)>28))continue;const p=proj(b.root.position.x,b.root.position.z);rctx.fillStyle=b.team==='T'?'#e7bc5e':'#70bcea';rctx.beginPath();rctx.arc(...p,4.5,0,7);rctx.fill();}
+  rctx.fillStyle='#fff';rctx.beginPath();rctx.moveTo(c,c-8);rctx.lineTo(c-5,c+6);rctx.lineTo(c+5,c+6);rctx.closePath();rctx.fill();rctx.restore();
+}
+function beginRound(){
+  roundActive=true;roundStart=performance.now();money=Math.max(money,3400);if(armor<=0)armor=0;player.health=100;spawnPlayer();bots.forEach(spawnBot);for(const k in owned){owned[k].mag=WEAPONS[k].mag;owned[k].reserve=WEAPONS[k].reserve;}
+  $('#clock').style.color='#f0f0e8';notify('回合 '+round+' · 消灭所有反恐精英',2600);updateHUD();updateBuy();
+}
+function finishRound(winner){if(!roundActive)return;roundActive=false;roundEndAt=performance.now()+5000;if(winner==='T')scoreT++;else scoreCT++;notify(winner==='T'?'反恐精英已被消灭 · T 获胜':'反恐精英获胜 · CT',4200);$('#clock').style.color='#e7bd62';updateHUD();}
+function updateRound(now){
+  if(!running)return;
+  if(roundActive){const left=Math.max(0,120-(now-roundStart)/1000);$('#clock').textContent=Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');if(left<=0)finishRound('CT');else if(bots.every(b=>!b.alive||b.team==='T'))finishRound('T');else if(!player.alive&&bots.every(b=>!b.alive||b.team==='CT'))finishRound('CT');}
+  else if(now>roundEndAt){round++;beginRound();}
+}
+let roundStart=0;
+function setBuy(open){$('#buy').classList.toggle('show',open);if(open){document.exitPointerLock?.();updateBuy();}else if(running&&!$('#pause').classList.contains('show'))canvas.requestPointerLock?.();}
+function pause(show){$('#pause').classList.toggle('show',show);if(show)document.exitPointerLock?.();else canvas.requestPointerLock?.();}
+function startGame(){
+  if(!ready)return;running=true;roundStart=performance.now();round=1;scoreT=scoreCT=0;player.kills=player.deaths=0;money=800;armor=0;owned.glock18={mag:20,reserve:120};delete owned.ak47;delete owned.awp;selected='glock18';equipVisual();
+  $('#menu').classList.add('hidden');$('#hud').classList.add('active');$('#touch').classList.add('active');$('#loading').style.display='none';beginRound();
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();canvas.requestPointerLock?.();
+}
+window.__csDebug={player,groundAt,spawnPlayer,MAP:()=>MAP,bots,keys,touchMove,blocked,moveHorizontal,updatePlayer,updateBots,updateRound,nav:()=>navGrid,findPath,lineOfSight,shoot,damagePlayer,damageBot,rayY:(x,z)=>{const rc=new THREE.Raycaster(new THREE.Vector3(x,80,z),new THREE.Vector3(0,-1,0));const hs=rc.intersectObjects(mapMeshes,false);return hs.slice(0,4).map(h=>({y:+h.point.y.toFixed(2),tex:h.object.material.map?.image?.src?.split('/').pop()||''}));},state:()=>({running,ready,roundActive,roundStart,now:performance.now(),debugFrames,debugLastNow,debugDt})};
+$('#start').onclick=startGame;$('#resume').onclick=()=>pause(false);
+$('#full').onclick=()=>document.documentElement.requestFullscreen?.();
+document.querySelectorAll('.slot').forEach(e=>e.onclick=()=>switchWeapon(['','knife','glock18','ak47','awp'][+e.dataset.slot]));
+document.querySelectorAll('.buy-item').forEach(e=>e.onclick=()=>buy(e.dataset.buy));
+document.addEventListener('keydown',e=>{
+  if(['Space','Tab','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();keys[e.code]=true;
+  if(!running)return;
+  if(e.code==='KeyR')reload();if(e.code==='KeyB')setBuy(!$('#buy').classList.contains('show'));
+  if(e.code==='Digit1')switchWeapon('knife');if(e.code==='Digit2')switchWeapon('glock18');if(e.code==='Digit3')switchWeapon('ak47');if(e.code==='Digit4')switchWeapon('awp');
+  if(e.code==='Escape'){if($('#buy').classList.contains('show'))setBuy(false);else if(!document.pointerLockElement)pause(true);}
 });
-
-// 循环补齐：每帧检查通关
-const _render = render;
-render = function () {
-  if (state.won) checkWin();
-  _render();
-};
-
-// ------------------------------------------------ 原版贴图载入（用户本机的游戏文件）
-// 支持：cstrike.wad / cs_dust.wad / de_dust2.bsp + palette.lmp
-// 全部在浏览器本地解析；解析结果连同原始字节存进 IndexedDB，下次进页面自动生效，不用再拖。
-const dropEl = document.getElementById('drop');
-const dropInfo = document.getElementById('dropinfo');
-const texStat = document.getElementById('texstat');
-const clearBtn = document.getElementById('cleartex');
-
-const DB_NAME = 'mfhry-cs16-tex', STORE = 'files';
-
-function idbOpen() {
-  return new Promise((res, rej) => {
-    const r = indexedDB.open(DB_NAME, 1);
-    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
+document.addEventListener('keyup',e=>keys[e.code]=false);
+document.addEventListener('pointerlockchange',()=>{if(running&&!document.pointerLockElement&&!$('#buy').classList.contains('show')&&!$('#pause').classList.contains('show')&&matchMedia('(pointer:fine)').matches)pause(true);});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&player.alive){player.yaw-=e.movementX*.0021;player.pitch=Math.max(-1.5,Math.min(1.5,player.pitch-e.movementY*.0021));}});
+canvas.addEventListener('mousedown',e=>{if(!running||$('#buy').classList.contains('show'))return;if(!document.pointerLockElement){canvas.requestPointerLock?.();return;}if(e.button===0){mouseDown=true;shoot();}if(e.button===2){if(selected==='awp'){scoped=!scoped;camera.fov=scoped?26:76;camera.updateProjectionMatrix();$('#scope').classList.toggle('active',scoped);}else shoot();}});
+document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{const list=Object.keys(WEAPONS).filter(k=>owned[k]);let i=list.indexOf(selected);i=(i+(e.deltaY>0?1:list.length-1))%list.length;switchWeapon(list[i]);},{passive:true});
+window.addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=viewCamera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();viewCamera.updateProjectionMatrix();});
+let lookPointer=null,lookX=0,lookY=0;
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;canvas.setPointerCapture(e.pointerId);}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;player.yaw-=(e.clientX-lookX)*.005;player.pitch=Math.max(-1.5,Math.min(1.5,player.pitch-(e.clientY-lookY)*.005));lookX=e.clientX;lookY=e.clientY;});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
+const stick=$('#stick'),knob=stick.querySelector('i');let stickPointer=null;
+function stickAt(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y),m=r.width*.34;if(l>m){x=x/l*m;y=y/l*m;}knob.style.transform=`translate(${x}px,${y}px)`;touchMove.x=x/m;touchMove.y=y/m;}
+stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickAt(e);});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)stickAt(e);});
+function endStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;touchMove.x=touchMove.y=0;knob.style.transform='';}
+stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
+$('#fire').addEventListener('pointerdown',e=>{e.preventDefault();mouseDown=true;shoot();});$('#fire').addEventListener('pointerup',()=>mouseDown=false);$('#fire').addEventListener('pointercancel',()=>mouseDown=false);
+$('#jump').addEventListener('pointerdown',()=>keys.Space=true);$('#reload').addEventListener('pointerdown',reload);$('#buyTouch').addEventListener('pointerdown',()=>setBuy(!$('#buy').classList.contains('show')));
+let debugFrames=0,debugLastNow=0,debugDt=0;
+function animate(){
+  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),now=performance.now();debugFrames++;debugLastNow=now;debugDt=dt;
+  if(running){updatePlayer(dt,now);if(!$('#pause').classList.contains('show')&&!$('#buy').classList.contains('show'))updateBots(dt,now);updateRound(now);drawRadar();}
+  else if(ready){camera.position.set(MAP.spawn.x+Math.sin(now*.00008)*9,MAP.spawn.y+4,MAP.spawn.z+Math.cos(now*.00008)*9);camera.lookAt(MAP.spawn.x,MAP.spawn.y+1,MAP.spawn.z);}
+  if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$('#notice').classList.remove('show');}
+  if(hitTimer>0){hitTimer-=dt;if(hitTimer<=0)$('#hitmarker').classList.remove('show');}
+  if(damageTimer>0){damageTimer-=dt;if(damageTimer<=0)$('#damage').style.opacity='0';}
+  for(let i=tracers.length-1;i>=0;i--)if(now>tracers[i].until){scene.remove(tracers[i].line);tracers.splice(i,1);}
+  renderer.autoClear=true;renderer.render(scene,camera);
+  if(running&&weaponRoot&&player.alive){renderer.autoClear=false;renderer.clearDepth();renderer.render(viewScene,viewCamera);renderer.autoClear=true;}
 }
-async function idbPut(name, buf) {
-  const db = await idbOpen();
-  await new Promise((res, rej) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).put(buf, name);
-    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-  });
-  db.close();
+async function init(){
+  try{
+    $('#loading').textContent='正在载入 de_dust2 地图数据…';MAP=await loadJSON('dust2');buildMap();
+    $('#loading').textContent='正在载入原版天空盒…';const faces=['assets/sky-rt.png?v=2','assets/sky-lf.png?v=2','assets/sky-up.png?v=2','assets/sky-dn.png?v=2','assets/sky-ft.png?v=2','assets/sky-bk.png?v=2'];const sky=await new THREE.CubeTextureLoader().loadAsync(faces);sky.colorSpace=THREE.SRGBColorSpace;scene.background=sky;
+    $('#loading').textContent='正在构建机器人导航…';makeNav();
+    $('#loading').textContent='正在载入原版武器与人物…';await Promise.all([loadViewModels(),makeBots()]);
+    ready=true;$('#start').disabled=false;$('#start').textContent='开始游戏';$('#loading').textContent='DE_DUST2 · 原版资源已就绪';await new Promise(r=>setTimeout(r,50));$('#loading').textContent='DE_DUST2 · 正在启动 3D 渲染';await new Promise(r=>setTimeout(r,50));animate();
+  }catch(err){console.error(err);$('#loading').textContent='资源载入失败：'+err.message;$('#start').textContent='重新载入';$('#start').disabled=false;$('#start').onclick=()=>location.reload();}
 }
-async function idbAll() {
-  const db = await idbOpen();
-  const out = await new Promise((res, rej) => {
-    const tx = db.transaction(STORE, 'readonly');
-    const st = tx.objectStore(STORE);
-    const keys = st.getAllKeys(), vals = st.getAll();
-    tx.oncomplete = () => res(keys.result.map((k, i) => [k, vals.result[i]]));
-    tx.onerror = () => rej(tx.error);
-  });
-  db.close();
-  return out;
-}
-async function idbClear() {
-  const db = await idbOpen();
-  await new Promise((res, rej) => {
-    const tx = db.transaction(STORE, 'readwrite');
-    tx.objectStore(STORE).clear();
-    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-  });
-  db.close();
-}
-
-// entries: [[文件名, ArrayBuffer], ...]
-async function buildFromFiles(entries, persist) {
-  let pal = null;
-  const notes = [];
-  for (const [name, buf] of entries) if (/\.lmp$/i.test(name)) pal = new Uint8Array(buf.slice(0));
-  const maps = [];
-  let sourceNames = [];
-  for (const [name, buf] of entries) {
-    if (/\.lmp$/i.test(name)) continue;
-    try {
-      if (/\.wad$/i.test(name)) { const m = parseWad(buf, pal || defaultPalette()); maps.push(m); sourceNames.push(name + '(' + m.size + ')'); }
-      else if (/\.bsp$/i.test(name)) { const m = parseBspTextures(buf, pal || defaultPalette()); maps.push(m); sourceNames.push(name + '(' + m.size + ')'); }
-    } catch (e) { notes.push(name + '：' + e.message); }
-  }
-  if (!pal) notes.push('没有 palette.lmp，颜色会变成灰度');
-  if (!maps.length) {
-    dropInfo.textContent = '没读到可用贴图。' + (notes.join('；') || '请拖入 .wad 或 .bsp');
-    return false;
-  }
-  const r = applyTextureMaps(maps);
-  texSource = sourceNames.join(' + ');
-  const lines = r.chosen.map((c) => `${c.label}←${c.name}`).join('　');
-  texStat.textContent = `已用原版贴图 · ${r.total} 张可用 · ${lines}`;
-  dropInfo.textContent = sourceNames.join(' + ') + (notes.length ? '　⚠ ' + notes.join('；') : '');
-  if (clearBtn) clearBtn.hidden = false;
-  say('已切换为 CS 1.6 原版贴图');
-  if (persist) {
-    try {
-      await idbClear();
-      for (const [name, buf] of entries) await idbPut(name, buf instanceof ArrayBuffer ? buf : buf.buffer);
-    } catch (e) { /* 存不下不影响本次生效 */ }
-  }
-  return true;
-}
-
-async function handleFiles(files, persist) {
-  const entries = [];
-  for (const f of files) {
-    if (!/\.(wad|bsp|lmp)$/i.test(f.name)) continue;
-    entries.push([f.name, await f.arrayBuffer()]);
-  }
-  if (!entries.length) { dropInfo.textContent = '需要 .wad / .bsp / .lmp 文件'; return; }
-  await buildFromFiles(entries, persist !== false);
-}
-
-dropEl.addEventListener('dragover', (e) => { e.preventDefault(); dropEl.classList.add('hot'); });
-dropEl.addEventListener('dragleave', () => dropEl.classList.remove('hot'));
-dropEl.addEventListener('drop', async (e) => {
-  e.preventDefault(); dropEl.classList.remove('hot');
-  await handleFiles([...e.dataTransfer.files], true);
-});
-dropEl.addEventListener('click', () => {
-  const inp = document.createElement('input');
-  inp.type = 'file'; inp.multiple = true;
-  inp.accept = '.wad,.bsp,.lmp';
-  inp.onchange = () => handleFiles([...inp.files], true);
-  inp.click();
-});
-if (clearBtn) clearBtn.addEventListener('click', async () => {
-  await idbClear();
-  buildProceduralTextures();
-  texSource = '';
-  usingWad = false;
-  texStat.textContent = '已清除，回到内置自绘贴图';
-  clearBtn.hidden = true;
-});
-
-// 进页面时尝试恢复上次载入的原版贴图
-(async function restoreTextures() {
-  try {
-    const saved = await idbAll();
-    if (!saved.length) return;
-    const entries = saved.filter(([n, b]) => b && /\.(wad|bsp|lmp)$/i.test(n));
-    if (entries.length) await buildFromFiles(entries, false);
-  } catch (e) { /* 隐私模式等情况下忽略 */ }
-})();
-
-// Quake/HL 风格灰度兜底调色板（无 palette.lmp 时用，仅保证可玩）
-function defaultPalette() {
-  const p = new Uint8Array(768);
-  for (let i = 0; i < 256; i++) { p[i * 3] = i; p[i * 3 + 1] = i; p[i * 3 + 2] = i; }
-  return p;
-}
-
-// 自适应缩放（保持 16:9，像素不糊）
-function fit() {
-  const r = Math.min(innerWidth / W, innerHeight / H);
-  view.style.width = Math.floor(W * r) + 'px';
-  view.style.height = Math.floor(H * r) + 'px';
-}
-addEventListener('resize', fit);
-fit();
-loadBakedTextures();
-requestAnimationFrame(loop);
+init();
 </script>
 </body>
 </html>
