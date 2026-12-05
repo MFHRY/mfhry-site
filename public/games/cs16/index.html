@@ -23,7 +23,11 @@ h1 span{display:block;color:var(--gold);font-size:.56em;letter-spacing:.16em;mar
 .btn:hover{filter:brightness(1.12)}
 .btn.ghost{background:#1119;color:#ddd;border-color:#ffffff35;font-weight:500}
 .credits{color:#858b8d;font-size:11px;margin-top:26px;max-width:460px}
-#loading{position:fixed;left:8vw;bottom:8vh;z-index:31;color:#d5bd8c;font-size:12px;letter-spacing:.08em}
+#loading{position:fixed;left:8vw;bottom:8vh;z-index:31;color:#d5bd8c;font-size:12px;letter-spacing:.08em;max-width:min(360px,80vw);text-shadow:0 1px 3px #000}
+#loading.fail{color:#e7a598}
+#loadbar{width:min(320px,60vw);height:5px;margin-top:10px;background:#ffffff22;border:1px solid #ffffff2a;overflow:hidden}
+#loadbar i{display:block;width:0;height:100%;background:linear-gradient(90deg,#b8913f,#e8c87a);transition:width .35s ease}
+#loading.fail #loadbar i{background:#c9533f}
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;display:none;text-shadow:0 1px 2px #000}
 #hud.active{display:block}
 #radar{position:absolute;left:22px;top:22px;width:158px;height:158px;background:rgba(4,10,13,.74);border:1px solid #cbd5d338;border-radius:4px}
@@ -74,6 +78,7 @@ h1 span{display:block;color:var(--gold);font-size:.56em;letter-spacing:.16em;mar
 .touch-btn{position:absolute;right:25px;width:68px;height:68px;border-radius:50%;border:1px solid #ffffff35;background:#0005;color:#fff;pointer-events:auto;font-weight:700;touch-action:none}
 #fire{bottom:42px;width:86px;height:86px;border-color:#d4b26b77}#jump{bottom:142px;right:105px}#reload{bottom:145px;right:25px;width:58px;height:58px}#buyTouch{bottom:32px;right:185px;width:58px;height:58px}
 @media(pointer:coarse){#touch.active{display:block}#crosshair{opacity:.65}}
+body.touch #touch.active{display:block}body.touch #crosshair{opacity:.65}
 @media(max-width:700px){#menu{padding:7vw;background:linear-gradient(90deg,#040709ed,#04070988)}h1{font-size:54px}.tag{font-size:12px;margin:16px 0 20px}.btn{padding:11px 18px;min-width:130px}#radar{width:112px;height:112px;left:12px;top:12px}#money{left:14px;top:130px;font-size:13px}#round{top:12px;min-width:205px}.score{min-width:62px;padding:5px 8px;font-size:19px}#clock{padding:7px 9px;font-size:16px;min-width:65px}#feed{right:10px;top:82px;max-width:200px}.feed-item{font-size:10px;padding:3px 6px}#vitals{left:14px;bottom:18px;gap:13px}.vital b{font-size:25px;min-width:33px}.vital span{display:none}.icon{width:21px;height:21px}#weapons{bottom:14px}.slot{display:none}.slot.active{display:block;min-width:65px}#ammo{right:15px;bottom:16px}#ammo .count{font-size:28px}#ammo .name{font-size:10px}#notice{font-size:20px}.buy-grid{grid-template-columns:1fr}.buy-panel{padding:18px;max-height:85vh;overflow:auto}}
 </style>
 </head>
@@ -88,7 +93,7 @@ h1 span{display:block;color:var(--gold);font-size:.56em;letter-spacing:.16em;mar
     <p class="credits">WASD 移动 · 鼠标瞄准 · 左键开火 · R 换弹 · 1–4 切枪 · B 购买 · Space 跳跃 · Shift 静步<br>地图与模型来自你提供的 CS 1.6 文件，仅在浏览器本地加载。</p>
   </div>
 </div>
-<div id="loading">正在解析原版地图、贴图与模型…</div>
+<div id="loading"><span id="loadText">正在解析原版地图、贴图与模型…</span><div id="loadbar"><i></i></div></div>
 <div id="hud">
   <canvas id="radar" width="316" height="316"></canvas><div id="money">$ 800</div>
   <div id="round"><div class="score t"><small>TERRORIST</small><span id="scoreT">0</span></div><div id="clock">2:00</div><div class="score ct"><small>COUNTER-TERRORIST</small><span id="scoreCT">0</span></div></div>
@@ -141,6 +146,8 @@ let money=800, armor=0, selected='glock18', mouseDown=false, walking=false, bobT
 let audioCtx;
 const keys = Object.create(null);
 const touchMove = {x:0,y:0};
+const IS_TOUCH=(navigator.maxTouchPoints||0)>0||('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches||matchMedia('(any-pointer:coarse)').matches;
+if(IS_TOUCH)document.body.classList.add('touch');else window.addEventListener('touchstart',()=>document.body.classList.add('touch'),{once:true,passive:true});
 const bots=[], tracers=[], decals=[];
 const player={team:'T',pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,pitch:0,health:100,alive:true,kills:0,deaths:0,respawnAt:0,onGround:true,lastShot:0,reloading:0};
 const WEAPONS={
@@ -397,12 +404,12 @@ function updateRound(now){
   else if(now>roundEndAt){round++;beginRound();}
 }
 let roundStart=0;
-function setBuy(open){$('#buy').classList.toggle('show',open);if(open){document.exitPointerLock?.();updateBuy();}else if(running&&!$('#pause').classList.contains('show'))canvas.requestPointerLock?.();}
-function pause(show){$('#pause').classList.toggle('show',show);if(show)document.exitPointerLock?.();else canvas.requestPointerLock?.();}
+function setBuy(open){$('#buy').classList.toggle('show',open);if(open){document.exitPointerLock?.();updateBuy();}else if(running&&!$('#pause').classList.contains('show')&&!IS_TOUCH)canvas.requestPointerLock?.();}
+function pause(show){$('#pause').classList.toggle('show',show);if(show)document.exitPointerLock?.();else if(!IS_TOUCH)canvas.requestPointerLock?.();}
 function startGame(){
   if(!ready)return;running=true;roundStart=performance.now();round=1;scoreT=scoreCT=0;player.kills=player.deaths=0;money=800;armor=0;owned.glock18={mag:20,reserve:120};delete owned.ak47;delete owned.awp;selected='glock18';equipVisual();
   $('#menu').classList.add('hidden');$('#hud').classList.add('active');$('#touch').classList.add('active');$('#loading').style.display='none';beginRound();
-  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();canvas.requestPointerLock?.();
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();if(!IS_TOUCH)canvas.requestPointerLock?.();
 }
 window.__csDebug={player,groundAt,spawnPlayer,MAP:()=>MAP,bots,keys,touchMove,blocked,moveHorizontal,updatePlayer,updateBots,updateRound,nav:()=>navGrid,findPath,lineOfSight,shoot,damagePlayer,damageBot,rayY:(x,z)=>{const rc=new THREE.Raycaster(new THREE.Vector3(x,80,z),new THREE.Vector3(0,-1,0));const hs=rc.intersectObjects(mapMeshes,false);return hs.slice(0,4).map(h=>({y:+h.point.y.toFixed(2),tex:h.object.material.map?.image?.src?.split('/').pop()||''}));},state:()=>({running,ready,roundActive,roundStart,now:performance.now(),debugFrames,debugLastNow,debugDt})};
 $('#start').onclick=startGame;$('#resume').onclick=()=>pause(false);
@@ -419,15 +426,17 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>keys[e.code]=false);
 document.addEventListener('pointerlockchange',()=>{if(running&&!document.pointerLockElement&&!$('#buy').classList.contains('show')&&!$('#pause').classList.contains('show')&&matchMedia('(pointer:fine)').matches)pause(true);});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas&&player.alive){player.yaw-=e.movementX*.0021;player.pitch=Math.max(-1.5,Math.min(1.5,player.pitch-e.movementY*.0021));}});
-canvas.addEventListener('mousedown',e=>{if(!running||$('#buy').classList.contains('show'))return;if(!document.pointerLockElement){canvas.requestPointerLock?.();return;}if(e.button===0){mouseDown=true;shoot();}if(e.button===2){if(selected==='awp'){scoped=!scoped;camera.fov=scoped?26:76;camera.updateProjectionMatrix();$('#scope').classList.toggle('active',scoped);}else shoot();}});
+let lastTouchAt=0;
+canvas.addEventListener('mousedown',e=>{if(IS_TOUCH&&(performance.now()-lastTouchAt<900||e.sourceCapabilities?.firesTouchEvents))return;if(!running||$('#buy').classList.contains('show'))return;if(!document.pointerLockElement){canvas.requestPointerLock?.();return;}if(e.button===0){mouseDown=true;shoot();}if(e.button===2){if(selected==='awp'){scoped=!scoped;camera.fov=scoped?26:76;camera.updateProjectionMatrix();$('#scope').classList.toggle('active',scoped);}else shoot();}});
 document.addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>{const list=Object.keys(WEAPONS).filter(k=>owned[k]);let i=list.indexOf(selected);i=(i+(e.deltaY>0?1:list.length-1))%list.length;switchWeapon(list[i]);},{passive:true});
 window.addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=viewCamera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();viewCamera.updateProjectionMatrix();});
 let lookPointer=null,lookX=0,lookY=0;
-canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;canvas.setPointerCapture(e.pointerId);}});
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;lastTouchAt=performance.now();lookPointer=e.pointerId;lookX=e.clientX;lookY=e.clientY;try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;player.yaw-=(e.clientX-lookX)*.005;player.pitch=Math.max(-1.5,Math.min(1.5,player.pitch-(e.clientY-lookY)*.005));lookX=e.clientX;lookY=e.clientY;});
-canvas.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
+function endLook(e){if(e.pointerId===lookPointer)lookPointer=null;}
+canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
 const stick=$('#stick'),knob=stick.querySelector('i');let stickPointer=null;
 function stickAt(e){const r=stick.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y),m=r.width*.34;if(l>m){x=x/l*m;y=y/l*m;}knob.style.transform=`translate(${x}px,${y}px)`;touchMove.x=x/m;touchMove.y=y/m;}
 stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);stickAt(e);});
@@ -448,14 +457,17 @@ function animate(){
   renderer.autoClear=true;renderer.render(scene,camera);
   if(running&&weaponRoot&&player.alive){renderer.autoClear=false;renderer.clearDepth();renderer.render(viewScene,viewCamera);renderer.autoClear=true;}
 }
+function setLoad(pct,text){const fill=$('#loadbar i');if(fill)fill.style.width=Math.max(0,Math.min(100,pct))+'%';if(text!==undefined){const t=$('#loadText');if(t)t.textContent=text;}}
 async function init(){
   try{
-    $('#loading').textContent='正在载入 de_dust2 地图数据…';MAP=await loadJSON('dust2');buildMap();
-    $('#loading').textContent='正在载入原版天空盒…';const faces=['assets/sky-rt.png?v=2','assets/sky-lf.png?v=2','assets/sky-up.png?v=2','assets/sky-dn.png?v=2','assets/sky-ft.png?v=2','assets/sky-bk.png?v=2'];const sky=await new THREE.CubeTextureLoader().loadAsync(faces);sky.colorSpace=THREE.SRGBColorSpace;scene.background=sky;
-    $('#loading').textContent='正在构建机器人导航…';makeNav();
-    $('#loading').textContent='正在载入原版武器与人物…';await Promise.all([loadViewModels(),makeBots()]);
-    ready=true;$('#start').disabled=false;$('#start').textContent='开始游戏';$('#loading').textContent='DE_DUST2 · 原版资源已就绪';await new Promise(r=>setTimeout(r,50));$('#loading').textContent='DE_DUST2 · 正在启动 3D 渲染';await new Promise(r=>setTimeout(r,50));animate();
-  }catch(err){console.error(err);$('#loading').textContent='资源载入失败：'+err.message;$('#start').textContent='重新载入';$('#start').disabled=false;$('#start').onclick=()=>location.reload();}
+    setLoad(6,'正在载入 de_dust2 地图数据…');MAP=await loadJSON('dust2');
+    setLoad(34,'正在构建 de_dust2 几何体…');buildMap();
+    setLoad(48,'正在载入原版天空盒…');const faces=['assets/sky-rt.png?v=2','assets/sky-lf.png?v=2','assets/sky-up.png?v=2','assets/sky-dn.png?v=2','assets/sky-ft.png?v=2','assets/sky-bk.png?v=2'];const sky=await new THREE.CubeTextureLoader().loadAsync(faces);sky.colorSpace=THREE.SRGBColorSpace;scene.background=sky;
+    setLoad(66,'正在构建机器人导航…');makeNav();
+    setLoad(80,'正在载入原版武器与人物…');await Promise.all([loadViewModels(),makeBots()]);
+    setLoad(100,'DE_DUST2 · 原版资源已就绪');ready=true;$('#start').disabled=false;$('#start').textContent='开始游戏';
+    await new Promise(r=>setTimeout(r,120));animate();
+  }catch(err){console.error(err);$('#loading').classList.add('fail');setLoad(100,'资源载入失败：'+err.message);$('#start').textContent='重新载入';$('#start').disabled=false;$('#start').onclick=()=>location.reload();}
 }
 init();
 </script>
