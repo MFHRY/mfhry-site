@@ -45,6 +45,10 @@ import Base from '../layouts/Base.astro';
         <label class="pick"><input id="lf" type="file" hidden />选择文件</label>
         <span class="muted" id="lhint">单文件 ≤ 20MB · 每个 IP 最多 5 个 / 共 100MB</span>
       </div>
+      <div id="ldrop" class="ldrop">
+        <p>📥 拖拽文件到这里上传</p>
+        <p class="muted" style="font-size:12px">或点击上方「选择文件」</p>
+      </div>
       <progress id="lprog" max="100" value="0" hidden></progress>
       <p class="vmsg" id="lmsg"></p>
       <div class="crow">
@@ -144,6 +148,13 @@ import Base from '../layouts/Base.astro';
       font-size: 10px; color: #fff; background: linear-gradient(90deg, #e8a33d, #d4502a);
       vertical-align: middle;
     }
+    #ldrop {
+      border: 2px dashed #7fd1b0; background: rgba(127, 209, 176, .06);
+      border-radius: 12px; padding: 26px 12px; text-align: center; margin: 10px 0 10px;
+      cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    #ldrop p { margin: 0 0 4px; color: #4a9; font-weight: 600; }
+    #ldrop.dragover { border-color: #e8a33d; background: rgba(232, 163, 61, .14); }
     #lprog { width: 100%; height: 6px; border-radius: 6px; overflow: hidden; accent-color: #4a9; }
     .vbox-img { max-width: 100%; max-height: 62vh; border-radius: 12px; display: block; margin: 0 auto; background: #000; }
     .vbox-pre { width: 100%; max-height: 62vh; min-height: 300px; border: none; border-radius: 12px; background: #fff; }
@@ -469,13 +480,25 @@ import Base from '../layouts/Base.astro';
         const f = lf.files && lf.files[0];
         lhint.textContent = f ? f.name + ' · ' + fmtSize(f.size) + (f.size > 20 * 1024 * 1024 ? ' · 超过 20MB！' : '') : '单文件 ≤ 20MB · 每个 IP 最多 5 个 / 共 100MB';
       };
-      $('lok').onclick = () => {
-        const f = lf.files && lf.files[0];
-        if (!f) { lmsg.textContent = '先选一个文件'; return; }
-        if (f.size > 20 * 1024 * 1024) { lmsg.textContent = '单文件不能超过 20MB'; return; }
+
+      /* 拖拽上传：拖入即自动上传，无需点按钮 */
+      const ldrop = $('ldrop');
+      const prevent = (e) => { e.preventDefault(); e.stopPropagation(); };
+      ['dragenter','dragover'].forEach((ev) => ldrop.addEventListener(ev, (e) => { prevent(e); ldrop.classList.add('dragover'); }));
+      ['dragleave','drop'].forEach((ev) => ldrop.addEventListener(ev, (e) => { prevent(e); ldrop.classList.remove('dragover'); }));
+      ldrop.addEventListener('drop', (e) => {
+        const f = (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) || null;
+        if (f) { lf.files = e.dataTransfer.files; lf.onchange(); startLimUpload(f); }
+      });
+      // 文档级阻止，避免拖入文件时浏览器直接打开
+      document.addEventListener('dragover', prevent, false);
+      document.addEventListener('drop', prevent, false);
+
+      const startLimUpload = (file) => {
+        if (file.size > 20 * 1024 * 1024) { lmsg.textContent = '单文件不能超过 20MB'; return; }
         if (busy) return;
         busy = true; lprog.hidden = false; lprog.value = 0; lmsg.textContent = '上传中…';
-        const fd = new FormData(); fd.append('file', f);
+        const fd = new FormData(); fd.append('file', file);
         const xhr = new XMLHttpRequest();
         xhr.open('POST', '/api/files-upload', true);
         xhr.upload.onprogress = (e) => {
@@ -486,6 +509,7 @@ import Base from '../layouts/Base.astro';
           let d = {}; try { d = JSON.parse(xhr.responseText); } catch (e) {}
           if (xhr.status === 200 && d.ok) {
             lprog.value = 100; lmsg.textContent = '上传成功 ✅';
+            lf.value = '';
             setTimeout(() => { close(limEl); load(); checkLim(); }, 900);
           } else {
             lprog.hidden = true; lprog.value = 0;
@@ -495,6 +519,12 @@ import Base from '../layouts/Base.astro';
         };
         xhr.onerror = () => { busy = false; lprog.hidden = true; lmsg.textContent = '网络错误'; };
         xhr.send(fd);
+      };
+
+      $('lok').onclick = () => {
+        const f = lf.files && lf.files[0];
+        if (!f) { lmsg.textContent = '先选一个文件'; return; }
+        startLimUpload(f);
       };
       $('lcancel').onclick = () => close(limEl);
       checkLim();
