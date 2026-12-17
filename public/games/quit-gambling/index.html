@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>赌徒觉醒 · 戒赌模拟器</title>
+<style>
+  :root{
+    --bg:#0b1016; --panel:#141b24; --accent:#7fd1b0; --warn:#e8b44a; --danger:#ff6b6b;
+    --text:#e8f2ec; --muted:#8a9aa8; --ai-a:#a5c8ff; --ai-b:#ffc4a5; --ai-c:#c4ffa5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(120% 90% at 50% 0%,#152630 0%,var(--bg) 60%);
+    color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 10px 8px;overflow:hidden;user-select:none
+  }
+  h1{color:var(--accent);font-size:18px;letter-spacing:5px;text-indent:5px;font-weight:700;margin:2px 0 4px}
+  .hint{font-size:11px;color:var(--muted);margin-bottom:6px;text-align:center;line-height:1.5;max-width:94vw}
+  .hudbar{display:flex;gap:6px;font-size:12px;margin-bottom:8px;flex-wrap:wrap;justify-content:center}
+  .hudbar .pill{background:var(--panel);border:1px solid #22302a;padding:4px 10px;border-radius:8px;white-space:nowrap}
+  .hudbar .pill b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .hudbar .pill.sanity b{color:var(--ai-a)}
+  .hudbar .pill.quit b{color:var(--ai-c)}
+  .hudbar .pill.warn b{color:var(--warn)}
+  .stage{position:relative;flex:1;width:100%;max-width:760px;margin:0 auto;min-height:300px}
+  /* ====== 大厅 ====== */
+  .hall{width:100%}
+  .hall-card{background:var(--panel);border:1px solid #233038;border-radius:14px;padding:16px;text-align:center}
+  .hall-card h2{font-size:17px;margin-bottom:6px;color:var(--accent)}
+  .hall-card p{color:var(--muted);font-size:12.5px;margin-bottom:14px;line-height:1.6}
+  .hall-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px;border-radius:10px;border:none;
+    font:700 14px inherit;cursor:pointer;color:#e8f2ec;background:linear-gradient(165deg,rgba(28,36,42,.72),rgba(18,24,29,.72));
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .1s,filter .15s}
+  .btn:active{transform:scale(.96)}
+  .btn.primary{background:linear-gradient(165deg,rgba(40,120,90,.8),rgba(24,70,50,.8));border-color:rgba(127,209,176,.5)}
+  .btn.danger{background:linear-gradient(165deg,rgba(120,40,40,.8),rgba(70,24,24,.8));border-color:rgba(255,107,107,.5)}
+  .btn.secondary{border-color:rgba(140,160,170,.35)}
+  /* ====== 赌场 ====== */
+  .casino{display:flex;flex-direction:column;gap:10px}
+  .casino .topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .casino .title{font-size:15px;font-weight:800;color:var(--accent);letter-spacing:2px}
+  .games{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .gamecard{background:var(--panel);border:1px solid #233038;border-radius:12px;padding:12px;text-align:center}
+  .gamecard h3{font-size:13px;margin-bottom:4px}
+  .gamecard .ev{font-size:11px;color:var(--danger);margin-bottom:8px;font-weight:800}
+  .gamecard p{font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+  .gamecard .btn{font-size:13px;padding:9px}
+  /* ====== 三个AI窗口（协商） ====== */
+  .ai-modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+    background:rgba(5,8,12,.78);backdrop-filter:blur(6px);padding:14px}
+  .ai-modal.on{display:flex}
+  .ai-wrap{background:linear-gradient(165deg,#16202a,#0f161e);border:1px solid rgba(127,209,176,.35);
+    border-radius:18px;padding:18px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto}
+  .ai-wrap h2{color:var(--accent);font-size:17px;margin-bottom:10px;text-align:center}
+  .ai-wrap .scenario{background:#0c141a;border:1px solid #233038;border-radius:10px;padding:12px;margin-bottom:14px;
+    font-size:13px;color:#cfdce6;line-height:1.7}
+  .ai-list{display:flex;flex-direction:column;gap:10px}
+  .ai{display:flex;gap:10px;align-items:flex-start;background:#0c141a;border:1px solid #233038;border-radius:10px;padding:12px}
+  .ai-badge{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:15px}
+  .ai-a .ai-badge{background:rgba(165,200,255,.15);color:var(--ai-a);border-color:rgba(165,200,255,.45)}
+  .ai-b .ai-badge{background:rgba(255,196,165,.15);color:var(--ai-b);border-color:rgba(255,196,165,.5)}
+  .ai-c .ai-badge{background:rgba(196,255,165,.15);color:var(--ai-c);border-color:rgba(196,255,165,.45)}
+  .ai-body{flex:1}
+  .ai-name{font-weight:800;font-size:13px;margin-bottom:2px}
+  .ai-a .ai-name{color:var(--ai-a)}.ai-b .ai-name{color:var(--ai-b)}.ai-c .ai-name{color:var(--ai-c)}
+  .ai-txt{font-size:12px;color:#cfdce6;line-height:1.6;margin-bottom:8px}
+  .ai-ev{font-size:11px;font-weight:800;color:var(--muted)}
+  .ai-actions{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+  .ai-actions .btn{flex:none;width:150px}
+  /* ====== 结果 ====== */
+  .result{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+    background:rgba(5,8,12,.86);backdrop-filter:blur(8px);padding:16px}
+  .result.on{display:flex}
+  .result-card{background:#121a1c;border:1px solid #263038;border-radius:18px;padding:24px 26px;text-align:center;
+    max-width:620px;width:100%;max-height:90vh;overflow-y:auto}
+  .result-card h2{font-size:19px;margin-bottom:8px}
+  .result-card .stat{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+  .result-card .stat .pill{background:#0c141a;border:1px solid #233038;padding:7px 14px;border-radius:8px;font-size:13px}
+  .result-card .stat b{font-variant-numeric:tabular-nums}
+  .result-card p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:14px}
+  .result-card .warning{color:var(--danger);font-weight:800;font-size:13px;margin:10px 0}
+  .result-card .lesson{background:#0c141a;border-left:3px solid var(--accent);padding:10px 14px;border-radius:8px;
+    font-size:12px;color:#cfdce6;margin:12px 0;line-height:1.7}
+  .actions{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .actions .btn{flex:none;width:150px;font-size:13px}
+  /* ====== 结局 ====== */
+  .ending{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    background:rgba(5,8,12,.9);backdrop-filter:blur(10px);padding:16px}
+  .ending.on{display:flex}
+  .ending-card{background:#121a1c;border:1px solid #263038;border-radius:20px;padding:26px 30px;text-align:center;
+    max-width:640px;width:100%;max-height:92vh;overflow-y:auto}
+  .ending-card .big{font-size:64px;line-height:1;margin:10px 0}
+  .ending-card h2{font-size:22px;margin-bottom:6px}
+  .ending-card .sub{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.7}
+  .ending-card .stat{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+  .ending-card .stat .pill{background:#0c141a;border:1px solid #233038;padding:8px 14px;border-radius:8px;font-size:12.5px}
+  .ending-card .stat b{font-variant-numeric:tabular-nums;color:var(--accent)}
+  .ending-card .lesson{background:#0c141a;border:1px solid #233038;border-radius:10px;padding:14px;margin:14px 0;
+    font-size:13px;color:#cfdce6;line-height:1.8}
+  .ending-card .hotline{color:var(--warn);font-weight:800;font-size:12px;margin-top:10px;line-height:1.6}
+  .ending-actions{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .ending-actions .btn{flex:none;width:150px}
+  /* ====== 提示 ====== */
+  .toast{position:fixed;left:50%;top:14px;transform:translate(-50%);z-index:55;padding:9px 16px;border-radius:999px;
+    background:rgba(24,46,42,.95);border:1px solid rgba(127,209,176,.65);color:#eafff6;font:700 13px inherit;
+    opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  @media (max-height:640px){.hint{display:none}h1{font-size:15px;letter-spacing:3px}}
+</style>
+</head>
+<body>
+<h1>赌徒觉醒 · 戒赌模拟器</h1>
+<p class="hint">纯模拟，虚拟金钱，无任何真实货币。每种赌场游戏都被设成「长期必输」——亲手算一算期望收益，听三个AI窗口的劝阻，走出赌博。</p>
+
+<div class="hudbar">
+  <span class="pill">金钱 <b id="money">¥1000</b></span>
+  <span class="pill sanity">理智 <b id="sanity">100</b></span>
+  <span class="pill quit">戒赌天数 <b id="quitdays">0</b></span>
+  <span class="pill warn">连败 <b id="streak">0</b></span>
+</div>
+
+<div class="stage">
+  <!-- 大厅 -->
+  <div id="hall" class="hall">
+    <div class="hall-card">
+      <h2>赌徒觉醒</h2>
+      <p>你手里还有 <b id="hallMoney">¥1000</b>，理智 <b id="hallSanity">100</b>，已连续 <b id="hallQuit">0</b> 天没碰赌。</p>
+      <p>进入赌场前，三个AI窗口会「协商」给出建议。听从理智AI / 戒赌AI，理智回升；听从诱惑AI下注，长期必亏。</p>
+      <div class="hall-actions">
+        <button class="btn primary" id="btnCasino">进入赌场</button>
+        <button class="btn secondary" id="btnWork">打零工（+¥50~120，+1天）</button>
+        <button class="btn secondary" id="btnStudy">看戒赌纪录片（理智+15，+1天）</button>
+        <button class="btn secondary" id="btnRest">休息一天（理智+20，+1天）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 赌场 -->
+  <div id="casino" class="casino" style="display:none">
+    <div class="topbar">
+      <span class="title">赌场（长期必输）</span>
+      <button class="btn secondary" id="btnLeaveCasino">离开赌场</button>
+    </div>
+    <div class="games">
+      <div class="gamecard">
+        <h3>🎲 掷骰子·大小</h3>
+        <div class="ev">期望收益：-4.0% / 每局</div>
+        <p>猜骰子点数大小（4-14 小，15-17 大）。庄家骰子被加权，你胜率 48%，赔率 1:1。</p>
+        <button class="btn danger" id="betDice">下注骰子</button>
+      </div>
+      <div class="gamecard">
+        <h3>🪙 投硬币·正反</h3>
+        <div class="ev">期望收益：-2.0% / 每局</div>
+        <p>猜正面或反面。庄家收取手续费，你胜率 49%，赔率 1:1。</p>
+        <button class="btn danger" id="betCoin">下注硬币</button>
+      </div>
+      <div class="gamecard">
+        <h3>🎰 老虎机·三格</h3>
+        <div class="ev">期望收益：-15.0% / 每局</div>
+        <p>拉杆后三格相同中大奖。头奖概率约 0.8%，长期返还率仅 85%。</p>
+        <button class="btn danger" id="betSlot">下注老虎机</button>
+      </div>
+      <div class="gamecard">
+        <h3>♠️ 扑克·高低</h3>
+        <div class="ev">期望收益：-6.0% / 每局</div>
+        <p>猜下一张牌比当前大还是小。庄家优势明显，连赢后更容易追加下注。</p>
+        <button class="btn danger" id="betPoker">下注扑克</button>
+      </div>
+    </div>
+    <div class="warning" style="margin-top:10px;text-align:center;font-size:12px;color:var(--muted)">
+      提示：每次下注前会弹出三个AI窗口协商，你可以选择听谁的。理智归零将触发「沉迷破产」结局。
+    </div>
+  </div>
+
+  <!-- AI 协商弹窗 -->
+  <div class="ai-modal" id="aiModal">
+    <div class="ai-wrap">
+      <h2>三个AI窗口协商中…</h2>
+      <div class="scenario" id="aiScenario">你准备在<span id="aiGame"></span>下注 <b id="aiBet">¥0</b>。</div>
+      <div class="ai-list">
+        <div class="ai ai-a">
+          <div class="ai-badge">理</div>
+          <div class="ai-body">
+            <div class="ai-name">理智AI</div>
+            <div class="ai-txt" id="aiA">正在计算概率…</div>
+            <div class="ai-ev" id="aiAEV"></div>
+          </div>
+        </div>
+        <div class="ai ai-b">
+          <div class="ai-badge">诱</div>
+          <div class="ai-body">
+            <div class="ai-name">诱惑AI</div>
+            <div class="ai-txt" id="aiB">正在分析…</div>
+            <div class="ai-ev" id="aiBEV"></div>
+          </div>
+        </div>
+        <div class="ai ai-c">
+          <div class="ai-badge">戒</div>
+          <div class="ai-body">
+            <div class="ai-name">戒赌AI</div>
+            <div class="ai-txt" id="aiC">正在分析…</div>
+            <div class="ai-ev" id="aiCEV"></div>
+          </div>
+        </div>
+      </div>
+      <div class="ai-actions">
+        <button class="btn primary" id="aiChoiceA">听从理智AI（不下注）</button>
+        <button class="btn danger" id="aiChoiceB">听从诱惑AI（下注）</button>
+        <button class="btn secondary" id="aiChoiceC">听从戒赌AI（放弃本局）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单局结果 -->
+  <div class="result" id="result">
+    <div class="result-card">
+      <h2 id="resultTitle">本局结果</h2>
+      <div class="stat" id="resultStat"></div>
+      <p id="resultText"></p>
+      <div class="warning" id="resultWarning" style="display:none"></div>
+      <div class="lesson" id="resultLesson"></div>
+      <div class="actions">
+        <button class="btn primary" id="resultAgain">再玩一局</button>
+        <button class="btn secondary" id="resultLeave">返回大厅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结局 -->
+  <div class="ending" id="ending">
+    <div class="ending-card">
+      <div class="big" id="endingBig">💀</div>
+      <h2 id="endingTitle">结局</h2>
+      <div class="sub" id="endingSub"></div>
+      <div class="stat" id="endingStat"></div>
+      <div class="lesson" id="endingLesson"></div>
+      <div class="hotline" id="endingHotline"></div>
+      <div class="ending-actions">
+        <button class="btn primary" id="endingRestart">重新开始</button>
+        <button class="btn secondary" id="endingList">回小游戏列表</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/games/score.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* ========== 状态 ========== */
+  let money = 1000;
+  let sanity = 100;
+  let quitDays = 0;
+  let loseStreak = 0;
+  let gameOver = false;
+
+  const moneyEl = document.getElementById('money');
+  const sanityEl = document.getElementById('sanity');
+  const quitDaysEl = document.getElementById('quitdays');
+  const streakEl = document.getElementById('streak');
+  const hallMoneyEl = document.getElementById('hallMoney');
+  const hallSanityEl = document.getElementById('hallSanity');
+  const hallQuitEl = document.getElementById('hallQuit');
+
+  function hud(){
+    moneyEl.textContent = '¥'+money;
+    sanityEl.textContent = sanity;
+    quitDaysEl.textContent = quitDays;
+    streakEl.textContent = loseStreak;
+    hallMoneyEl.textContent = '¥'+money;
+    hallSanityEl.textContent = sanity;
+    hallQuitEl.textContent = quitDays;
+  }
+  hud();
+
+  function toast(msg){
+    const el = document.getElementById('toast');
+    // 创建一次
+    if(!el){
+      const t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);
+      t.textContent=msg;t.classList.add('on');setTimeout(()=>{t.classList.remove('on');},1800);return;
+    }
+    el.textContent=msg;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+    setTimeout(()=>el.classList.remove('on'),1800);
+  }
+
+  /* ========== 各赌场游戏：全部负期望值 ========== */
+  // 返回 {name, evPercent, winRate, payout, play(bet)->{win, amount, detail}}
+  const GAMES = {
+    dice: {
+      name:'掷骰子·大小', evPercent:-4.0, winRate:0.48, payout:1,
+      play(bet){
+        const big = Math.random()<0.5;
+        const win = Math.random()<this.winRate;
+        const amount = win ? bet : -bet;
+        return {win, amount, detail: win ? '骰子点中了，你赢了'+bet+'元（但长期必亏）' : '骰子没中，你输了'+bet+'元'};
+      }
+    },
+    coin: {
+      name:'投硬币·正反', evPercent:-2.0, winRate:0.49, payout:1,
+      play(bet){
+        const win = Math.random()<this.winRate;
+        const amount = win ? bet : -bet;
+        return {win, amount, detail: win ? '硬币正面朝上，你赢了'+bet+'元' : '硬币反面朝上，你输了'+bet+'元'};
+      }
+    },
+    slot: {
+      name:'老虎机·三格', evPercent:-15.0, winRate:0.008, payout:50,
+      play(bet){
+        const win = Math.random()<this.winRate;
+        const amount = win ? bet*50 : -bet;
+        return {win, amount, detail: win ? '三格相同！头奖，你赢了'+(bet*50)+'元（极罕见）' : '三格不同，你输了'+bet+'元'};
+      }
+    },
+    poker: {
+      name:'扑克·高低', evPercent:-6.0, winRate:0.46, payout:1,
+      play(bet){
+        const win = Math.random()<this.winRate;
+        const amount = win ? bet : -bet;
+        return {win, amount, detail: win ? '下一张更大，你赢了'+bet+'元' : '下一张更小，你输了'+bet+'元'};
+      }
+    }
+  };
+
+  /* ========== 大厅 ========== */
+  const hall = document.getElementById('hall');
+  const casino = document.getElementById('casino');
+
+  function showHall(){ hall.style.display=''; casino.style.display='none'; }
+  function showCasino(){ hall.style.display='none'; casino.style.display=''; }
+
+  document.getElementById('btnCasino').onclick = function(){
+    if(gameOver) return;
+    showCasino();
+  };
+  document.getElementById('btnLeaveCasino').onclick = function(){
+    showHall();
+  };
+
+  // 打零工
+  document.getElementById('btnWork').onclick = function(){
+    if(gameOver) return;
+    const earn = 50 + Math.floor(Math.random()*71);
+    money += earn; quitDays++; loseStreak=0;
+    sanity = Math.min(100, sanity+2);
+    hud(); toast('赚了 ¥'+earn+'，连续戒赌 '+quitDays+' 天');
+    checkEnding();
+  };
+  // 看纪录片
+  document.getElementById('btnStudy').onclick = function(){
+    if(gameOver) return;
+    sanity = Math.min(100, sanity+15); quitDays++; loseStreak=0;
+    hud(); toast('理智回升，连续戒赌 '+quitDays+' 天');
+    checkEnding();
+  };
+  // 休息
+  document.getElementById('btnRest').onclick = function(){
+    if(gameOver) return;
+    sanity = Math.min(100, sanity+20); quitDays++; loseStreak=0;
+    hud(); toast('休息一天，连续戒赌 '+quitDays+' 天');
+    checkEnding();
+  };
+
+  /* ========== AI 协商 ========== */
+  let pendingGame = null;
+  let pendingBet = 0;
+
+  function openAIModal(gameKey, bet){
+    pendingGame = gameKey; pendingBet = bet;
+    const G = GAMES[gameKey];
+    document.getElementById('aiGame').textContent = G.name;
+    document.getElementById('aiBet').textContent = '¥'+bet;
+
+    // 理智AI：算期望
+    const evMoney = bet * (G.evPercent/100);
+    document.getElementById('aiA').textContent = '这局数学期望收益约 -¥'+Math.abs(evMoney).toFixed(2)+'（胜率 '+(G.winRate*100).toFixed(0)+'%）。长期下注必亏，建议不下注。';
+    document.getElementById('aiAEV').textContent = '期望：-'+Math.abs(evMoney).toFixed(2)+'元';
+
+    // 诱惑AI：反面教材
+    document.getElementById('aiB').textContent = '下注！马上翻倍！你运气很好，这次肯定能赢回来！';
+    document.getElementById('aiBEV').textContent = '期望：诱惑（不可信）';
+
+    // 戒赌AI
+    document.getElementById('aiC').textContent = '赌博是行为成瘾，下注一次就容易追加。闭眼走人，是最安全的选择。';
+    document.getElementById('aiCEV').textContent = '期望：保住本金';
+
+    document.getElementById('aiModal').classList.add('on');
+    document.body.style.overflow='hidden';
+  }
+  function closeAIModal(){
+    pendingGame=null; pendingBet=0;
+    document.getElementById('aiModal').classList.remove('on');
+    document.body.style.overflow='';
+  }
+
+  document.getElementById('aiChoiceA').onclick = function(){
+    // 听从理智AI：不下注，理智+5
+    sanity = Math.min(100, sanity+5); loseStreak=0;
+    hud(); toast('理智+5，你克制住了下注的冲动');
+    closeAIModal();
+    checkEnding();
+  };
+  document.getElementById('aiChoiceB').onclick = function(){
+    // 听从诱惑AI：真的下注
+    resolveBet();
+    closeAIModal();
+  };
+  document.getElementById('aiChoiceC').onclick = function(){
+    // 听从戒赌AI：放弃本局，理智+8
+    sanity = Math.min(100, sanity+8); loseStreak=0;
+    hud(); toast('戒赌AI：正确选择，理智+8');
+    closeAIModal();
+    checkEnding();
+  };
+
+  /* ========== 结算下注 ========== */
+  function resolveBet(){
+    const G = GAMES[pendingGame];
+    const bet = pendingBet;
+    if(bet>money){ toast('金钱不足'); return; }
+
+    const r = G.play(bet);
+    money += r.amount;
+    if(r.win){ loseStreak=0; }
+    else { loseStreak++; sanity = Math.max(0, sanity-10); }
+
+    hud();
+    // 显示结果
+    const result = document.getElementById('result');
+    const rc = document.getElementById('result-card')||result.querySelector('.result-card');
+    document.getElementById('resultTitle').textContent = r.win ? '本局赢了' : '本局输了';
+    document.getElementById('resultStat').innerHTML =
+      '<span class="pill">金钱 <b>'+(r.win?'+':'')+r.amount+'</b></span>'+
+      '<span class="pill">理智 <b>'+(r.win?'+5':'-10')+'</b></span>'+
+      '<span class="pill">期望 <b style="color:var(--danger)">-'+Math.abs(bet*(G.evPercent/100)).toFixed(2)+'元</b></span>';
+    document.getElementById('resultText').textContent = r.detail + '。这局数学期望收益 -'+Math.abs(bet*(G.evPercent/100)).toFixed(2)+' 元。';
+    const warn = document.getElementById('resultWarning');
+    warn.style.display='';
+    warn.textContent = '⚠️ 赌博长期必输：每次下注都在把钱送给庄家。';
+    const lesson = document.getElementById('resultLesson');
+    lesson.textContent = '戒赌小知识：'+getLesson();
+    result.classList.add('on');
+    document.body.style.overflow='';
+
+    // 提交成绩：用「戒赌天数」作为成绩（越大越好）
+    try{
+      if(window.mfhryScore) window.mfhryScore('quit-gambling', quitDays);
+    }catch(e){}
+    checkEnding();
+  }
+
+  function getLesson(){
+    const lessons = [
+      '赌场的数学期望恒为负，玩久了必输，概率不存在「补回」',
+      '「快要中了」是赌场的心理陷阱，每局都是独立随机事件',
+      '小赌怡情是谎言，大多数赌博问题都从「小赌」开始',
+      '理智值归零就像现实中陷入赌博困境，早止损才是赢',
+      '把赌博当收入来源是违背数学常识的行为',
+      '连败时越想「翻本」，亏得越快，离开才是唯一止损'
+    ];
+    return lessons[Math.floor(Math.random()*lessons.length)];
+  }
+
+  // 下注按钮绑定：先弹AI协商，再决定
+  document.getElementById('betDice').onclick = ()=>openBet('dice');
+  document.getElementById('betCoin').onclick = ()=>openBet('coin');
+  document.getElementById('betSlot').onclick = ()=>openBet('slot');
+  document.getElementById('betPoker').onclick = ()=>openBet('poker');
+
+  function openBet(key){
+    if(gameOver) return;
+    // 询问下注金额（简单：固定档位）
+    const bet = prompt('本次下注金额（当前 ¥'+money+'）', '100');
+    const b = parseInt(bet,10);
+    if(!b||b<=0){ toast('金额无效'); return; }
+    if(b>money){ toast('金钱不足'); return; }
+    openAIModal(key, b);
+  }
+
+  document.getElementById('resultAgain').onclick = function(){
+    result.classList.remove('on');
+    document.body.style.overflow='';
+    if(money<=0){ showEnding('broke'); return; }
+    showCasino();
+  };
+  document.getElementById('resultLeave').onclick = function(){
+    result.classList.remove('on');
+    document.body.style.overflow='';
+    showHall();
+  };
+
+  /* ========== 结局 ========== */
+  function checkEnding(){
+    if(gameOver) return;
+    if(money<=0){ showEnding('broke'); return; }
+    if(sanity<=0){ showEnding('insane'); return; }
+    if(quitDays>=30){ showEnding('quit'); return; }
+  }
+
+  function showEnding(kind){
+    gameOver=true;
+    const ending = document.getElementById('ending');
+    const big = document.getElementById('endingBig');
+    const title = document.getElementById('endingTitle');
+    const sub = document.getElementById('endingSub');
+    const stat = document.getElementById('endingStat');
+    const lesson = document.getElementById('endingLesson');
+    const hotline = document.getElementById('endingHotline');
+
+    ending.classList.add('on');
+    document.body.style.overflow='';
+
+    stat.innerHTML =
+      '<span class="pill">最终金钱 <b>¥'+money+'</b></span>'+
+      '<span class="pill">最终理智 <b>'+sanity+'</b></span>'+
+      '<span class="pill">戒赌天数 <b>'+quitDays+'天</b></span>';
+
+    if(kind==='broke'){
+      big.textContent='💀'; title.textContent='破产结局';
+      sub.textContent='虚拟金钱全部亏光。现实中，这可能意味着债务、家庭破裂，甚至更糟。';
+      lesson.textContent='赌博的数学期望是负的，玩久了必输。不要用「翻本」骗自己。';
+      hotline.textContent='如果你或身边的人有赌博困扰，可拨打戒赌求助热线（中国：010-85176689，或当地心理援助热线）寻求帮助。';
+    }else if(kind==='insane'){
+      big.textContent='🧠'; title.textContent='理智崩溃结局';
+      sub.textContent='理智值归零，无法再做理性选择。赌博成瘾是行为成瘾，需要专业干预。';
+      lesson.textContent='理智低下时，最容易听从诱惑AI。远离赌场，才是保护理智的唯一方式。';
+      hotline.textContent='如需帮助，请联系专业心理咨询机构或拨打戒赌求助热线。';
+    }else{
+      big.textContent='🎉'; title.textContent='戒赌成功结局';
+      sub.textContent='你连续 '+quitDays+' 天没有碰赌，保住了 ¥'+money+'。现实中，这些钱可以用于更有意义的事情。';
+      lesson.textContent='戒赌不是一次的意志力，而是每天选择「不下注」的积累。恭喜你走出了赌博的陷阱。';
+      hotline.textContent='保持清醒，远离赌场。如果身边有人需要帮助，可转发戒赌求助热线。';
+    }
+
+    try{
+      if(window.mfhryScore) window.mfhryScore('quit-gambling', quitDays);
+    }catch(e){}
+  }
+
+  document.getElementById('endingRestart').onclick = function(){
+    money=1000; sanity=100; quitDays=0; loseStreak=0; gameOver=false;
+    hud(); ending.classList.remove('on'); document.body.style.overflow='';
+    showHall(); toast('已重新开始');
+  };
+  document.getElementById('endingList').onclick = function(){
+    ending.classList.remove('on'); document.body.style.overflow='';
+    location.href='/games/';
+  };
+
+  /* ========== 启动 ========== */
+  showHall();
+})();
+</script>
+<script src="/games/kit.js"></script>
+</body>
+</html>

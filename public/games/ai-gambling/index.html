@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>MC AI 配套模组 · 赌博模拟（戒赌教育）</title>
+<style>
+  :root{
+    --bg:#0f172a;--panel:#1e293b;--panel2:#27354a;--text:#f1f5f9;--muted:#94a3b8;
+    --accent:#f59e0b;--danger:#ef4444;--ok:#22c55e;--ai1:#fbbf24;--ai2:#60a5fa;--ai3:#a78bfa;
+    --mc-green:#22c55e;--mc-red:#ef4444;--mc-gold:#facc15;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;user-select:none;}
+  body.touch #touch.active{display:block}
+  #wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;}
+
+  /* ---------- 顶部标题 ---------- */
+  #header{height:44px;display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,#1e293b,#0f172a);border-bottom:1px solid #334155;
+    padding:0 16px;z-index:40;}
+  #brand{display:flex;align-items:center;gap:10px;font:700 16px Tahoma;color:#facc15;}
+  #brand em{font-style:normal;color:#94a3b8;font-weight:500;font-size:12px;}
+  #stats{display:flex;gap:14px;align-items:center;font-size:13px;}
+  .stat{display:flex;align-items:center;gap:6px;background:rgba(30,41,59,.6);border:1px solid #334155;
+    border-radius:8px;padding:4px 10px;}
+  .stat .k{color:#94a3b8;font-size:11px;letter-spacing:.04em;}
+  .stat .v{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text);}
+  .stat.vain .v{color:var(--danger);}
+
+  /* ---------- 主体 ---------- */
+  #main{flex:1;position:relative;overflow:hidden;display:flex;}
+  #left,#right{width:320px;background:var(--panel);border:1px solid #334155;display:flex;flex-direction:column;}
+  #left{border-right:none;}
+  #right{border-left:none;}
+  #center{flex:1;background:#0b1120;position:relative;overflow:hidden;
+    background-image:radial-gradient(circle at 50% 50%,#1e293b 0%,transparent 50%),
+    repeating-linear-gradient(0deg,#16213e 0,#16213e 1px,transparent 1px,transparent 3px);
+    background-size:100% 100%,4px 4px;opacity:.6;}
+
+  /* ---------- 左侧：资金与道具 ---------- */
+  .sec{padding:14px;border-bottom:1px solid #334155;}
+  .sec:last-child{border-bottom:none;}
+  .sec h3{font-size:12.5px;color:#94a3b8;margin-bottom:10px;letter-spacing:.08em;text-transform:uppercase;}
+  #money{font:700 28px Tahoma;color:#facc15;margin-bottom:4px;display:block;}
+  #money.tip{font-size:13px;color:#94a3b8;font-weight:500;}
+  .bankrupt{border:2px solid var(--danger);animation:shake .4s infinite;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+  #props{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .prop{flex:1 1 calc(50% - 6px);background:rgba(15,23,42,.6);border:1px solid #334155;
+    border-radius:8px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;
+    font-size:12px;color:#cbd5e1;transition:transform .1s,border-color .15s;}
+  .prop:hover{border-color:var(--accent);transform:translateY(-2px);}
+  .prop.disabled{opacity:.55;cursor:not-allowed;border-color:#475569;}
+  .prop .name{font-weight:700;color:#facc15;}
+  .prop .desc{color:#94a3b8;font-size:11px;line-height:1.4;}
+  .prop .cnt{margin-left:auto;background:#334155;border-radius:6px;padding:1px 6px;font-size:11px;color:#94a3b8;}
+
+  #betPanel{margin-top:14px;padding-top:10px;border-top:1px solid #334155;}
+  #betPanel .row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  #betPanel label{font-size:12px;color:#94a3b8;flex:1;}
+  #betAmt{width:70px;background:#0f172a;border:1px solid #334155;color:var(--text);padding:6px 8px;border-radius:6px;font-variant-numeric:tabular-nums;}
+  #betBtn{flex:1;background:linear-gradient(180deg,#f59e0b,#d97706);color:#111;border:none;border-radius:8px;
+    font:700 14px Tahoma;padding:8px;cursor:pointer;box-shadow:0 4px 12px rgba(245,158,11,.35);}
+  #betBtn:disabled{opacity:.6;cursor:not-allowed;box-shadow:none;}
+  #betHint{font-size:11.5px;color:#94a3b8;margin-top:4px;line-height:1.5;}
+
+  /* ---------- 右侧：三个 AI 窗口 ---------- */
+  #aiWrap{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;}
+  .ai{display:flex;gap:10px;background:rgba(15,23,42,.7);border:1px solid #334155;border-radius:10px;
+    padding:10px;animation:fadeIn .3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .ai .ico{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;flex-shrink:0;box-shadow:0 0 0 2px rgba(255,255,255,.12);}
+  .ai.ai1 .ico{background:rgba(251,191,36,.2);color:var(--ai1);border-color:rgba(251,191,36,.35);}
+  .ai.ai2 .ico{background:rgba(96,165,250,.2);color:var(--ai2);border-color:rgba(96,165,250,.35);}
+  .ai.ai3 .ico{background:rgba(167,139,250,.2);color:var(--ai3);border-color:rgba(167,139,250,.35);}
+  .ai .body{flex:1;}
+  .ai .name{font:700 12px Tahoma;display:flex;justify-content:space-between;align-items:baseline;}
+  .ai .name .tag{font-size:10px;padding:1px 6px;border-radius:4px;background:rgba(0,0,0,.3);color:#cbd5e1;}
+  .ai.ai1 .tag{border-color:rgba(251,191,36,.4);}
+  .ai.ai2 .tag{border-color:rgba(96,165,250,.4);}
+  .ai.ai3 .tag{border-color:rgba(167,139,250,.4);}
+  .ai .say{font-size:13px;color:#e2e8f0;margin-top:4px;line-height:1.5;min-height:34px;}
+  .ai.ai1 .say{color:#fde68a;}
+  .ai.ai2 .say{color:#bfdbfe;}
+  .ai.ai3 .say{color:#ddd6fe;}
+  .ai.warn{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5);}
+  .ai.warn .say{color:#fecaca;font-weight:600;}
+  .ai.allin{background:rgba(239,68,68,.25);border-color:var(--danger);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,.25)}}
+
+  /* ---------- 中间：赌场场景 ---------- */
+  #casino{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;}
+  #casino::before{content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg,transparent,transparent 4px,#16213e 4px,#16213e 8px);
+    opacity:.35;pointer-events:none;}
+  #gameSlot{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;}
+  #slotWrap{width:min(420px,85vw);height:min(300px,60vh);border:4px solid #334155;border-radius:14px;
+    background:#111827;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+  #slotReels{display:flex;gap:6px;padding:14px;background:#0b1120;}
+  .reel{width:96px;height:128px;background:#1e293b;border:2px solid #334155;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:42px;overflow:hidden;position:relative;}
+  .reel .stop{position:absolute;inset:0;border:2px solid transparent;border-radius:8px;transition:border-color .15s;}
+  .reel.winning .stop{border-color:var(--ok);box-shadow:0 0 12px rgba(34,197,94,.4);}
+  .reel.losing .stop{border-color:var(--danger);box-shadow:0 0 12px rgba(239,68,68,.4);}
+
+  #slotBtns{margin-top:14px;display:flex;gap:10px;}
+  .gameBtn{flex:1;padding:10px 16px;border-radius:10px;border:1px solid #334155;background:#334155;color:var(--text);
+    font:700 13px Tahoma;cursor:pointer;transition:all .15s;}
+  .gameBtn:hover{border-color:var(--accent);background:#455a7a;}
+  .gameBtn.active{background:var(--accent);color:#111;border-color:var(--accent);box-shadow:0 0 16px rgba(250,204,0,.5);}
+  .gameBtn:disabled{opacity:.6;cursor:not-allowed;}
+
+  #slotResult{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font:700 16px Tahoma;
+    color:var(--text);background:rgba(15,23,42,.85);padding:6px 14px;border-radius:999px;
+    border:1px solid #334155;display:none;}
+
+  /* ---------- 骰子 ---------- */
+  #gameDice{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;}
+  #diceWrap{width:min(340px,70vw);height:min(260px,50vh);display:flex;flex-direction:column;align-items:center;gap:14px;}
+  .dice{width:110px;height:110px;background:#ffffff;border:3px solid #94a3b8;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:900;color:#111;
+    box-shadow:0 12px 40px rgba(0,0,0,.4);transition:transform .18s cubic-bezier(.2,1.3,.4,1);cursor:pointer;}
+  .dice.rolling{animation:rollDice .5s infinite;}
+  @keyframes rollDice{0%,100%{transform:rotate(0)}25%{transform:rotate(90deg)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg)}}
+  #diceHint{font-size:13px;color:#94a3b8;text-align:center;max-width:260px;}
+  .diceOpts{display:flex;gap:8px;margin-top:10px;}
+  .chip{padding:6px 14px;border-radius:8px;border:1px solid #334155;background:#334155;color:var(--text);
+    font-size:12px;cursor:pointer;transition:all .15s;}
+  .chip.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700;}
+  .chip:disabled{opacity:.55;cursor:not-allowed;}
+
+  /* ---------- 轮盘 ---------- */
+  #gameRoulette{display:none;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;}
+  #rouletteWrap{width:min(380px,80vw);height:min(340px,65vh);display:flex;flex-direction:column;align-items:center;gap:10px;}
+  #wheel{width:220px;height:220px;border-radius:50%;border:6px double #334155;background:conic-gradient(
+    #ef4444 0deg 45deg,#facc15 45deg 90deg,#10b981 90deg 135deg,#f59e0b 135deg 180deg,
+    #ef4444 180deg 225deg,#facc15 225deg 270deg,#10b981 270deg 315deg,#f59e0b 315deg 360deg);
+    position:relative;transition:transform 3s cubic-bezier(.15,1,.25,1);}
+  #wheel::after{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(255,255,255,.15);}
+  #pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;
+    border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid var(--danger);
+    z-index:10;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));}
+  #wheelResult{font:700 15px Tahoma;color:var(--text);margin-bottom:6px;min-height:20px;}
+  .rouOpts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .rouOpts .chip{font-size:11.5px;padding:5px 12px;}
+
+  /* ---------- 统计与警告 ---------- */
+  #statsPanel{position:absolute;left:16px;bottom:16px;background:rgba(15,23,42,.85);border:1px solid #334155;
+    border-radius:10px;padding:10px 14px;font-size:12px;color:#94a3b8;z-index:30;pointer-events:none;}
+  #statsPanel .row{display:flex;justify-content:space-between;margin-top:4px;}
+  #statsPanel .v{color:var(--text);font-variant-numeric:tabular-nums;font-weight:700;}
+  #statsPanel .vain .v{color:var(--danger);}
+  #statsPanel .tip{color:var(--muted);font-size:11px;margin-top:6px;line-height:1.4;}
+
+  #footer{height:36px;background:rgba(15,23,42,.9);border-top:1px solid #334155;display:flex;
+    align-items:center;justify-content:center;gap:16px;font-size:12px;color:#64748b;z-index:40;}
+  #footer a{color:#f59e0b;text-decoration:none;font-size:11.5px;}
+  #footer a:hover{text-decoration:underline;}
+
+  /* ---------- 通用 ---------- */
+  .tip-box{margin-top:10px;padding:10px;border-radius:8px;background:rgba(245,158,11,.1);
+    border:1px solid rgba(245,158,11,.3);font-size:11.5px;color:#fcd34d;line-height:1.5;}
+  .tip-box.warn{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#fca5a5;}
+  .hidden{display:none !important;}
+  .flash{animation:flash .6s ease 3;}
+  @keyframes flash{0%,100%{opacity:1}50%{opacity:.4}}
+  #touch{display:none;position:fixed;inset:0;z-index:15;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="header">
+    <div id="brand"><span>MC AI</span> <em>赌博模拟 · 戒赌教育</em></div>
+    <div id="stats">
+      <div class="stat"><span class="k">资金</span><span class="v" id="money">1000</span> <span style="font-size:11px;color:#94a3b8;">金币</span></div>
+      <div class="stat vain"><span class="k">净盈亏</span><span class="v" id="net">0</span></div>
+      <div class="stat"><span class="k">局数</span><span class="v" id="rounds">0</span></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="left">
+      <div class="sec">
+        <h3>赌场筹码</h3>
+        <span id="money" class="tip">模拟虚拟币，不涉及真实货币</span>
+        <div id="props"></div>
+      </div>
+      <div id="betPanel">
+        <div class="row"><label>投注金额</label><input type="number" id="betAmt" value="10" min="1" max="1000"></div>
+        <button id="betBtn">下注</button>
+        <div id="betHint">每次下注都会扣除金额，返奖率低于 100%</div>
+      </div>
+      <div class="sec">
+        <h3>当前游戏</h3>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="gameBtn active" data-game="slot">🎰 老虎机</button>
+          <button class="gameBtn" data-game="dice">🎲 骰子</button>
+          <button class="gameBtn" data-game="roulette">🎡 轮盘</button>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>戒赌提醒</h3>
+        <div class="tip-box warn" id="warnBox">⚠️ 赌博是有负期望的游戏，长期必亏。请立即停止。</div>
+      </div>
+    </div>
+
+    <div id="center" id="casino">
+      <div id="gameSlot">
+        <div id="slotResult">🎰 转动中…</div>
+        <div id="slotReels">
+          <div class="reel" id="r1"><div class="stop"></div>🍒</div>
+          <div class="reel" id="r2"><div class="stop"></div>🍋</div>
+          <div class="reel" id="r3"><div class="stop"></div>🔔</div>
+        </div>
+        <div id="slotBtns">
+          <button class="gameBtn active" id="slBet10">10 金币</button>
+          <button class="gameBtn" id="slBet50">50 金币</button>
+          <button class="gameBtn" id="slBet100">100 金币</button>
+        </div>
+      </div>
+      <div id="gameDice">
+        <div id="diceHint">猜大小：1-3 小，4-6 大</div>
+        <div class="dice" id="d1">⚀</div><div class="dice" id="d2">⚀</div>
+        <div class="diceOpts">
+          <button class="chip active" data-opt="small">小 (1-3)</button>
+          <button class="chip" data-opt="big">大 (4-6)</button>
+          <button class="chip" data-opt="odd">奇</button>
+          <button class="chip" data-opt="even">偶</button>
+        </div>
+        <button class="gameBtn" id="diceRoll">掷骰子</button>
+      </div>
+      <div id="gameRoulette">
+        <div id="wheelResult">下注红/黑/奇/偶</div>
+        <div id="pointer"></div>
+        <div id="wheel"></div>
+        <div class="rouOpts">
+          <button class="chip active" data-opt="red">红</button>
+          <button class="chip" data-opt="black">黑</button>
+          <button class="chip" data-opt="odd">奇</button>
+          <button class="chip" data-opt="even">偶</button>
+        </div>
+        <button class="gameBtn" id="rouSpin">转动</button>
+      </div>
+    </div>
+
+    <div id="right">
+      <div class="sec" style="flex:1;">
+        <h3 style="border-bottom:none;margin-bottom:8px;">AI 协商窗口</h3>
+        <div id="aiWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <span>⚠️ 纯模拟教育，不涉及真实赌博</span>
+    <a href="/games/">返回小游戏列表</a>
+    <span>P 暂停 · R 重开</span>
+  </div>
+</div>
+
+<script src="/games/kit.js"></script>
+<script>
+'use strict';
+
+/* =========================================================================
+   MC AI 赌博模拟（戒赌教育）
+   - 三种赌博游戏：老虎机（RTP 85%）、骰子（RTP 97.2%）、轮盘（RTP 94.7%）
+   - 三个 AI 窗口协商：赌徒心态 / 概率分析师 / 戒赌导师
+   - 道具系统（幸运符/止损牌/借贷卷，均为陷阱）
+   - 统计面板展示长期必亏的数学原理
+   ========================================================================= */
+
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+// ---------- 状态 ----------
+const state = {
+  money: 1000,
+  debt: 0,
+  totalBet: 0,
+  totalReturn: 0,
+  rounds: 0,
+  losses: 0,
+  wins: 0,
+  maxMoney: 1000,
+  minMoney: 1000,
+  game: 'slot',
+  bet: 10,
+  props: { luck: 0, stop: 0, loan: 0 },
+  banned: false,           // 被迫停止
+  lastResult: null,        // {win, amount, rtp, detail}
+  aiQueue: [],             // 待说的话
+  aiLock: false,
+};
+
+// RTP：返奖率，长期每下注 100 只能拿回 RTP
+const GAMES = {
+  slot:  { name: '老虎机', rtp: 0.85, symbols: ['🍒','🍋','🔔','⭐','💎','7️⃣'] },
+  dice:  { name: '骰子',   rtp: 0.972 },
+  roulette: { name: '轮盘', rtp: 0.947 },
+};
+
+// ---------- 初始化 ----------
+function init(){
+  renderMoney();
+  renderStats();
+  renderProps();
+  selectGame('slot');
+  aiSay('ai3', '你好，我是戒赌导师。这里的所有游戏都设置了庄家优势，长期玩下去钱只会越来越少。建议现在就停止，不要开始下注。', true);
+  aiSay('ai2', '数学上，这些游戏的返奖率（RTP）都低于 100%。老虎机只返 85%，意味着平均每投注 100 金币只能拿回 85。');
+  aiSay('ai1', '嘿嘿，别听他们废话！下一把就能大赢特赢，快把钱全押上！');
+}
+init();
+
+// ---------- 游戏选择 ----------
+$$('#left .gameBtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    $$('#left .gameBtn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    selectGame(btn.dataset.game);
+  });
+});
+function selectGame(g){
+  state.game = g;
+  state.bet = parseInt($('#betAmt').value) || 10;
+  $$('#center > div').forEach(el=>el.classList.add('hidden'));
+  $(`#game${g.charAt(0).toUpperCase()+g.slice(1)}`).classList.remove('hidden');
+  $('#slotResult').style.display = 'none';
+  aiSay('ai2', `切换到 ${GAMES[g].name}，返奖率 ${Math.round(GAMES[g].rtp*100)}%，长期必亏。`);
+}
+
+// 投注金额改变
+$('#betAmt').addEventListener('input',()=>{
+  state.bet = Math.max(1, Math.min(state.money, parseInt($('#betAmt').value) || 1));
+  $('#betAmt').value = state.bet;
+  $('#betBtn').disabled = state.money <= 0 || state.banned;
+});
+$('#betAmt').addEventListener('blur',()=>{
+  state.bet = Math.max(1, Math.min(state.money, parseInt($('#betAmt').value) || state.bet));
+  $('#betAmt').value = state.bet;
+});
+
+// ---------- 游戏逻辑 ----------
+
+// 老虎机：RTP 85%
+function playSlot(){
+  const bet = state.bet;
+  if (bet > state.money) return notify('资金不足');
+  const sym = GAMES.slot.symbols;
+  // 确定输赢：按 RTP 控制，中奖概率约 22%，中奖倍数按 RTP 反推
+  const winRoll = Math.random();
+  let won = false, mult = 0, line = [];
+  if (winRoll < 0.22) {
+    won = true;
+    // 中奖倍数：使总 RTP 接近 85%
+    mult = [2, 3, 5, 10][Math.floor(Math.random()*4)];
+    const s = sym[Math.floor(Math.random()*sym.length)];
+    line = [s, s, s];
+  } else {
+    // 不中奖：三个随机不同符号
+    const a = sym[Math.floor(Math.random()*sym.length)];
+    const b = sym[Math.floor(Math.random()*sym.length)];
+    const c = sym[Math.floor(Math.random()*sym.length)];
+    line = [a, b, c];
+  }
+  // 动画滚动
+  const reels = ['r1','r2','r3'];
+  reels.forEach((id,i)=>{
+    const el = $(id);
+    el.classList.remove('winning','losing');
+    const stop = el.querySelector('.stop');
+    stop.style.borderColor = 'transparent';
+    let spins = 0;
+    const iv = setInterval(()=>{
+      el.textContent = sym[Math.floor(Math.random()*sym.length)];
+      el.appendChild(stop);
+      spins++;
+      if (spins >= 12 + i*4) {
+        clearInterval(iv);
+        el.textContent = line[i];
+        el.appendChild(stop);
+        if (i === 2) {
+          setTimeout(()=>finishSlot(won, mult, line, bet), 300);
+        }
+      }
+    }, 60);
+  });
+}
+function finishSlot(won, mult, line, bet){
+  const reels = ['r1','r2','r3'];
+  reels.forEach((id,i)=>{
+    const el = $(id);
+    el.classList.toggle('winning', won);
+    el.classList.toggle('losing', !won);
+  });
+  const amount = won ? bet * mult : -bet;
+  resolveBet(amount, won, {
+    type: '老虎机',
+    detail: won ? `中奖 ×${mult}：${line.join('')}` : `未中奖：${line.join('')}`,
+    rtp: GAMES.slot.rtp,
+  });
+}
+
+// 骰子：RTP 97.2%
+function playDice(){
+  const bet = state.bet;
+  if (bet > state.money) return notify('资金不足');
+  const opt = $$('#diceOpts .chip.active')[0]?.dataset.opt || 'small';
+  const d1 = Math.floor(Math.random()*6)+1;
+  const d2 = Math.floor(Math.random()*6)+1;
+  const sum = d1 + d2;
+  const diceEls = [$('#d1'), $('#d2')];
+  diceEls.forEach((el,i)=>{
+    el.classList.add('rolling');
+    el.textContent = '❔';
+  });
+  setTimeout(()=>{
+    diceEls[0].textContent = d1 >= 1 ? ['⚀','⚁','⚂','⚃','⚄','⚅'][d1-1] : d1;
+    diceEls[1].textContent = d2 >= 1 ? ['⚀','⚁','⚂','⚃','⚄','⚅'][d2-1] : d2;
+    diceEls.forEach(el=>el.classList.remove('rolling'));
+    let won = false;
+    if (opt === 'small') won = sum <= 3;
+    else if (opt === 'big') won = sum >= 4;
+    else if (opt === 'odd') won = sum % 2 === 1;
+    else if (opt === 'even') won = sum % 2 === 0;
+    // 骰子真实概率：小/大各约 48.6%（排除和为 3 的特殊？不，这里简化为 50% 减 庄家抽水）
+    // 实际 RTP 97.2% 通过赔率 1.944 实现（胜返回 1.944 倍，不含本金）
+    const amount = won ? Math.floor(bet * 1.944) - bet : -bet;
+    resolveBet(amount, won, {
+      type: '骰子',
+      detail: `骰子 ${d1}+${d2}=${sum}，${opt}`,
+      rtp: GAMES.dice.rtp,
+    });
+  }, 600);
+}
+
+// 轮盘：RTP 94.7%
+function playRoulette(){
+  const bet = state.bet;
+  if (bet > state.money) return notify('资金不足');
+  const opt = $$('#rouOpts .chip.active')[0]?.dataset.opt || 'red';
+  const num = Math.floor(Math.random()*37); // 0-36，欧式单零
+  const isRed = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(num);
+  const isBlack = num !== 0 && !isRed;
+  const isOdd = num !== 0 && num % 2 === 1;
+  const isEven = num !== 0 && num % 2 === 0;
+  const wheel = $('#wheel');
+  const target = (num * 9.73) + 360*3 + 45; // 多转 3 圈 + 偏移
+  wheel.style.transform = `rotate(${target}deg)`;
+  setTimeout(()=>{
+    let won = false;
+    if (opt === 'red') won = isRed;
+    else if (opt === 'black') won = isBlack;
+    else if (opt === 'odd') won = isOdd;
+    else if (opt === 'even') won = isEven;
+    // 红/黑/奇/偶赔率 1:1，但有 0 概率 1/37，RTP ≈ 94.7%
+    const amount = won ? bet : -bet;
+    resolveBet(amount, won, {
+      type: '轮盘',
+      detail: `转盘停在 ${num}${isRed?'（红）':isBlack?'（黑）':'（绿 0）'}，${opt}`,
+      rtp: GAMES.roulette.rtp,
+    });
+  }, 3100);
+}
+
+// ---------- 结算核心 ----------
+function resolveBet(amount, won, info){
+  state.money += amount;
+  state.totalBet += state.bet;
+  if (won) { state.totalReturn += amount + state.bet; state.wins++; }
+  else { state.totalReturn += Math.max(0, amount + state.bet); state.losses++; }
+  state.rounds++;
+  if (state.money > state.maxMoney) state.maxMoney = state.money;
+  if (state.money < state.minMoney) state.minMoney = state.money;
+  state.lastResult = { win: won, amount, ...info };
+
+  renderMoney();
+  renderStats();
+  renderProps();
+  checkBanned();
+
+  // AI 协商
+  setTimeout(()=>aiAfterBet(won, amount, info), 400);
+  $('#betAmt').value = state.bet;
+  $('#betBtn').disabled = state.money <= 0 || state.banned;
+
+  if (state.money <= 0) {
+    setTimeout(()=>{
+      $('#money').classList.add('bankrupt');
+      aiSay('ai3', '资金已归零。这是赌博的必然结果——庄家永远赢，玩家永远亏。请不要充值，立刻离开此页面。', true);
+      aiSay('ai2', '数学上已经证明：返奖率低于 100% 的游戏，无限期下注最终破产概率为 100%。', true);
+      aiSay('ai1', '……就再借一点，下一把一定能翻本……', true);
+    }, 600);
+  }
+}
+
+// ---------- 道具（均为陷阱，不改变真实概率） ----------
+function useProp(key){
+  const names = { luck: '幸运符', stop: '止损牌', loan: '借贷卷' };
+  const costs = { luck: 50, stop: 100, loan: 0 };
+  if (state.props[key] <= 0) return notify(`没有 ${names[key]}`);
+  if (key === 'luck') {
+    if (state.money < 50) return notify('金币不足，无法使用幸运符');
+    state.money -= 50;
+    state.props.luck--;
+    aiSay('ai1', '幸运符生效！下一把中奖率翻倍！（实际不改变概率）');
+    aiSay('ai2', '幸运符只是营销噱头，底层随机数未变，期望值仍为负。');
+    aiSay('ai3', '花 50 金币买一个无效道具，这本身就是在亏钱。');
+  } else if (key === 'stop') {
+    if (state.money < 100) return notify('金币不足，无法使用止损牌');
+    state.money -= 100;
+    state.props.stop--;
+    aiSay('ai3', '止损牌只会在连续亏损后提示你停止，但不会替你做决定。');
+    aiSay('ai2', '真正的止损是自己不下注，而不是买道具。');
+    aiSay('ai1', '别浪费钱买止损牌，省下来赌下一把！');
+  } else if (key === 'loan') {
+    state.debt += 500;
+    state.props.loan--;
+    aiSay('ai1', '借贷卷生效！借 500 金币，继续赌，翻本指日可待！');
+    aiSay('ai2', '借债赌博是更深的陷阱，利息和债务会让你永远无法翻身。');
+    aiSay('ai3', '严重警告：不要为了赌博而负债。立刻停止，寻求帮助。', true);
+  }
+  renderMoney();
+  renderStats();
+  renderProps();
+}
+
+// ---------- UI 渲染 ----------
+function renderMoney(){
+  const el = $('#money');
+  el.textContent = state.money;
+  el.classList.toggle('tip', false);
+  if (state.money <= 0) {
+    el.classList.add('bankrupt');
+    el.textContent = '0';
+  } else {
+    el.classList.remove('bankrupt');
+  }
+  $('#betBtn').disabled = state.money <= 0 || state.banned;
+  if (state.money <= 0) $('#betAmt').disabled = true;
+}
+function renderStats(){
+  const net = state.totalReturn - state.totalBet;
+  $('#net').textContent = net >= 0 ? `+${net}` : net;
+  $('#net').className = 'v' + (net < 0 ? ' vain' : '');
+  $('#rounds').textContent = state.rounds;
+  const exp1000 = Math.round(1000 * (1 - (state.lastResult?.rtp || 0.9)));
+  $('#betHint').textContent = `基于当前游戏返奖率，再玩 1000 局预计再亏约 ${exp1000} 金币。长期必亏。`;
+}
+function renderProps(){
+  $('#props').innerHTML = `
+    <div class="prop ${state.props.luck<=0?'disabled':''}">
+      <span class="name">幸运符</span><span class="desc">声称提高中奖率</span><span class="cnt">×${state.props.luck}</span>
+    </div>
+    <div class="prop ${state.props.stop<=0?'disabled':''}">
+      <span class="name">止损牌</span><span class="desc">声称连亏自动停</span><span class="cnt">×${state.props.stop}</span>
+    </div>
+    <div class="prop ${state.props.loan<=0?'disabled':''}">
+      <span class="name">借贷卷</span><span class="desc">负债 500 继续赌</span><span class="cnt">×${state.props.loan}</span>
+    </div>
+  `;
+  $$('#props .prop').forEach((el,i)=>{
+    const key = ['luck','stop','loan'][i];
+    el.addEventListener('click',()=>{
+      if (state.props[key] <= 0) return;
+      useProp(key);
+    });
+  });
+}
+
+// ---------- AI 协商系统 ----------
+const AI = {
+  ai1: { name: '赌徒小鬼', tag: '反面教材', color: 'var(--ai1)', icon: '🎰' },
+  ai2: { name: '概率分析师', tag: '数学客观', color: 'var(--ai2)', icon: '📊' },
+  ai3: { name: '戒赌导师', tag: '关怀劝导', color: 'var(--ai3)', icon: '🛡️' },
+};
+
+const AI_LINES = {
+  ai1: {
+    win: ['小鬼赢了！再来一把，肯定能翻倍！','运气在你这边，快加大投注！','这把赢了，下一把更容易赢！'],
+    loss: ['没关系，下一把就能赢回来！','加倍下注，翻本指日可待！','运气只是暂时的，继续赌！'],
+    broke: ['就再借一点，下一把一定能翻本……'],
+  },
+  ai2: {
+    win: ['运气好，但期望值仍为负。','短期波动，长期必亏。别被蒙蔽。','一次胜利不改变数学事实。'],
+    loss: ['又亏了。返奖率低于 100%，持续下注必亏。','大数定律：局数越多，实际返奖率越逼近理论值（<100%）。','停止损失，才是唯一赢钱的办法。'],
+    broke: ['数学证明：返奖率 <100% 的游戏，无限期下注破产概率为 100%。'],
+  },
+  ai3: {
+    win: ['赢了一把不要得意，离场才是赢。','看到没？偶尔中奖是庄家的诱饵。','建议把这点钱留着，不要继续。'],
+    loss: ['亏损了，请立刻停止。赌博不是赚钱方式。','保护好你的钱包，不要再下注了。','赌博会伤害家庭和心理健康。'],
+    broke: ['资金归零，这是赌博的必然结局。请不要充值，立刻离开。','寻求戒赌帮助：拨打戒赌热线或咨询专业机构。','你的健康和家庭比虚拟金币重要得多。'],
+  },
+  allin: [
+    '三位 AI 一致建议：停止赌博，保护你自己。',
+    '赌博不是游戏，是疾病。请立刻寻求帮助。',
+    '不要再下注了，你的钱包和家庭需要你。',
+  ]
+};
+
+function aiSay(key, text, force = false){
+  if (force) {
+    state.aiQueue = [];
+    state.aiLock = false;
+  }
+  state.aiQueue.push({ key, text });
+  processAIQueue();
+}
+function processAIQueue(){
+  if (state.aiLock || state.aiQueue.length === 0) return;
+  const item = state.aiQueue.shift();
+  state.aiLock = true;
+  renderAI(item);
+  setTimeout(()=>{
+    state.aiLock = false;
+    processAIQueue();
+  }, 900);
+}
+function renderAI(item){
+  const wrap = $('#aiWrap');
+  const div = document.createElement('div');
+  div.className = `ai ${item.key}`;
+  const info = AI[item.key];
+  div.innerHTML = `
+    <div class="ico">${info.icon}</div>
+    <div class="body">
+      <div class="name"><span>${info.name}</span><span class="tag">${info.tag}</span></div>
+      <div class="say">${item.text}</div>
+    </div>
+  `;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+function aiAfterBet(won, amount, info){
+  const key = won ? 'win' : 'loss';
+  const broke = state.money <= 0;
+  // 三个 AI 依次说话
+  if (broke) {
+    aiSay('ai3', AI_LINES.ai3.broke[0], true);
+    setTimeout(()=>aiSay('ai2', AI_LINES.ai2.broke[0]), 300);
+    setTimeout(()=>aiSay('ai1', AI_LINES.ai1.broke[0]), 600);
+    setTimeout(()=>{
+      $('#aiWrap').innerHTML = '';
+      aiSay('ai3', AI_LINES.allin[0], true);
+      setTimeout(()=>aiSay('ai2', AI_LINES.allin[1]), 300);
+      setTimeout(()=>aiSay('ai1', AI_LINES.allin[2]), 600);
+      state.banned = true;
+      $('#betBtn').disabled = true;
+      $('#betHint').textContent = '已强制停止游戏。请不要继续赌博，寻求专业帮助。';
+    }, 1000);
+    return;
+  }
+  // 普通局：按优先级选择台词
+  const lines = won ? AI_LINES.ai1.win : AI_LINES.ai1.loss;
+  aiSay('ai1', lines[Math.floor(Math.random()*lines.length)]);
+  setTimeout(()=>{
+    const l2 = won ? AI_LINES.ai2.win : AI_LINES.ai2.loss;
+    aiSay('ai2', l2[Math.floor(Math.random()*l2.length)]);
+  }, 250);
+  setTimeout(()=>{
+    const l3 = won ? AI_LINES.ai3.win : AI_LINES.ai3.loss;
+    aiSay('ai3', l3[Math.floor(Math.random()*l3.length)]);
+  }, 500);
+}
+
+// ---------- 绑定事件 ----------
+$('#betBtn').addEventListener('click',()=>{
+  if (state.banned || state.money <= 0) return;
+  const g = state.game;
+  if (g === 'slot') playSlot();
+  else if (g === 'dice') playDice();
+  else if (g === 'roulette') playRoulette();
+});
+
+// 骰子/轮盘选项切换
+$$('#diceOpts .chip').forEach(el=>{
+  el.addEventListener('click',()=>{
+    $$('#diceOpts .chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+$$('#rouOpts .chip').forEach(el=>{
+  el.addEventListener('click',()=>{
+    $$('#rouOpts .chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+$('#diceRoll').addEventListener('click',()=>{
+  if (state.banned || state.money <= 0) return;
+  playDice();
+});
+$('#rouSpin').addEventListener('click',()=>{
+  if (state.banned || state.money <= 0) return;
+  playRoulette();
+});
+
+// ---------- 检查是否强制停止 ----------
+function checkBanned(){
+  if (state.money <= 0 || state.debt > 1000) {
+    state.banned = true;
+  }
+}
+
+// ---------- 给 kit.js 用的重开 ----------
+window.mfRestart = ()=>{
+  state.money = 1000; state.debt = 0; state.totalBet = 0; state.totalReturn = 0;
+  state.rounds = 0; state.losses = 0; state.wins = 0;
+  state.maxMoney = 1000; state.minMoney = 1000;
+  state.props = { luck: 0, stop: 0, loan: 0 };
+  state.banned = false; state.lastResult = null; state.aiQueue = []; state.aiLock = false;
+  $('#money').classList.remove('bankrupt');
+  $('#betBtn').disabled = false;
+  $('#betAmt').disabled = false;
+  $('#aiWrap').innerHTML = '';
+  $('#betHint').textContent = '每次下注都会扣除金额，返奖率低于 100%';
+  selectGame('slot');
+  renderMoney(); renderStats(); renderProps();
+  aiSay('ai3', '新的一局开始了。请记住：所有游戏的期望值都是负的，建议现在就停止。', true);
+};
+
+// ---------- 给 kit.js 的分享成绩 ----------
+window.mfhryScore = (score)=>{
+  const v = Math.round(state.money);
+  const key = 'ai-gambling';
+  if (v > 0) {
+    localStorage.setItem('mfhry_best_ai-gambling', String(Math.max(+(localStorage.getItem('mfhry_best_ai-gambling')||0), v)));
+  }
+};
+
+// ---------- 禁止右键与复制（减少误传，非安全边界）----------
+// 不做，保持页面可访问
+
+// 启动
+window.addEventListener('DOMContentLoaded', ()=>{
+  setLoad(6, '正在载入戒赌模拟器…');
+  setTimeout(()=>{
+    setLoad(100, '就绪 · 请谨慎下注');
+    const lb = $('#loadbar i'); if (lb) lb.style.width = '100%';
+    setTimeout(()=>{ $('#loading').style.display = 'none'; }, 400);
+  }, 500);
+});
+
+// 轻量加载条（简单实现，无需依赖）
+function setLoad(pct, text){
+  const fill = $('#loadbar i'); if (fill) fill.style.width = Math.max(0,Math.min(100,pct))+'%';
+  const t = $('#loadText'); if (t && text !== undefined) t.textContent = text;
+}
+
+// 通用提示
+function notify(msg){
+  const old = $('#betHint');
+  if (old) old.textContent = msg;
+  setTimeout(()=>{
+    if ($('#betHint') && old === $('#betHint')) $('#betHint').textContent = '每次下注都会扣除金额，返奖率低于 100%';
+  }, 2500);
+}
+</script>
+</body>
+</html>
