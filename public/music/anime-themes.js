@@ -408,7 +408,425 @@ window.MFHRY_ANIMES = {
       '是“萌系”音乐动画的代表作，影响了大量后续作品。'
     ]
   },
+  /* 链锯人 */
+  'chainsawman': {
+    title: 'チェンソーマン', zh: '链锯人', year: 2022,
+    release: '2022-10-11（日本）', region: '日本', genre: '动画 / 动作 / 暗黑 / 超自然',
+    studio: 'MAPPA', director: '中山和史', music: '谷口尚久',
+    cast: '楠木灯、森久保祥太郎、斋藤圭一郎、菲鲁兹·蓝',
+    synopsis: [
+      '少年电次背负父亲的债务，与恶魔波奇塔合体成为“链锯人”，为公安魔人猎杀局工作。',
+      '他在杀恶魔的生活中追求平凡的幸福，却逐渐被卷入更大的阴谋与战斗之中。'
+    ],
+    trivia: [
+      '藤本树原作，MAPPA 制作，2022 年首播，共 12 集。',
+      '米津玄师《KICK BACK》作为片头曲，硬朗的摇滚风格与作品风格高度契合。',
+      '第二季已制作决定，由 MAPPA 继续制作。'
+    ]
+  },
+  /* 转生史莱姆 */
+  'tensura': {
+    title: '転生したらスライムだった件', zh: '关于我转生变成史莱姆这档事', year: 2018,
+    release: '2018-10-01（日本）', region: '日本', genre: '动画 / 奇幻 / 冒险 / 喜剧',
+    studio: 'エイトビット', director: '菊地康仁', music: '高木龙',
+    cast: '中村悠一、千本木彩花、真堂圆、小原好美',
+    synopsis: [
+      '37 岁的公司员工三上悟在街头被歹徒刺杀后，转生为异世界的史莱姆“利姆鲁”。',
+      '他利用“捕食者”和“大贤者”技能，在异世界建立魔物国家“朱拉·テンペ斯特国”。'
+    ],
+    trivia: [
+      '优瀬原作，Eight Bit 制作，2018 年首播，共 3 季。',
+      'TRUE《恋ひ恋ふ縁》作为第二季片头曲，节奏欢快，与作品的轻松基调相契合。',
+      '系列累计发行部数突破 3500 万册，是人气异世界转生作品之一。'
+    ]
+  },
+  /* 来自深渊 */
+  'madeinabyss': {
+    title: 'メイドインアビス', zh: '来自深渊', year: 2017,
+    release: '2017-07-07（日本）', region: '日本', genre: '动画 / 冒险 / 奇幻 / 暗黑',
+    studio: 'Kinema Citrus', director: '小岛正幸', music: 'Kevin Penkin',
+    cast: '富田美忍、石冢升荣、水瀬あさみ、长绳麻理亚',
+    synopsis: [
+      '孤儿丽科在“深渊”边缘的街道长大，梦想成为像母亲一样的白笛探险家。',
+      '她在深渊深处遇到机器人雷格，两人一起向未知的深处探索，寻找母亲的下落。'
+    ],
+    trivia: [
+      'つくしあきひと原作，Kinema Citrus 制作，2017 年首播。',
+      '里元惠一《春日影》作为片头曲，空灵优美，与作品神秘的氛围完美契合。',
+      '作品以可爱的画风包裹着残酷的设定，被称为“治愈系伪装下的黑暗奇幻”。'
+    ]
+  },
+  /* 主播女孩重度依赖 */
+  'internetangel': {
+    title: 'インターネット・エンジェル', zh: '主播女孩重度依赖', year: 2022,
+    release: '2022-07-08（日本）', region: '日本', genre: '动画 / 科幻 / 音乐 / 恋爱',
+    studio: 'SPINDLE', director: '久原航', music: 'Aiobahn',
+    cast: '八卷安奈、近藤玲奈、长绳麻理亚、高野麻里佳',
+    synopsis: [
+      '高中生姬岛朱音是人气虚拟主播“蜂蜂蜂蜂蜂子”，现实中却极度社恐。',
+      '她在现实与虚拟之间徘徊，与网友班长朔夜之间产生微妙的感情。'
+    ],
+    trivia: [
+      '原创动画，Aiobahn 制作，2022 年首播，共 12 集。',
+      'Aiobahn +81《INTERNET ANGEL》作为片头曲，电子舞曲风格，与作品的网络主题相契合。',
+      '探讨了虚拟偶主播文化与现实人际关系的碰撞。'
+    ]
+  },
+  /* BEASTARS */
+  'beastars': {
+    title: 'BEASTARS', zh: '兽娘动物园 / 兽星', year: 2019,
+    release: '2019-10-10（日本）', region: '日本', genre: '动画 / 恋爱 / 悬疑 / 校园',
+    studio: 'Orange', director: '松本理惠', music: '石濑刚',
+    cast: '小林千晃、花泽香菜、诹访部顺一、冈本信彦',
+    synopsis: [
+      '在食肉动物与食草动物共存的世界，棉花糖惨案的发生让校园陷入恐慌。',
+      '灰狼雷古西在对白兔哈鲁的感情与捕食欲望之间挣扎，试图揭开真相。'
+    ],
+    trivia: [
+      '板垣巴留原作，Orange 制作，2019 年首播，共 3 季。',
+      'YOASOBI《怪物》作为第一季片头曲，成为 2019 年秋季动漫代表作。',
+      '3D 与 2D 结合的独特画风，被誉为 CGI 动画的成功典范。'
+    ]
+  },
+  /* 鹿角 */
+  'kaku-den': {
+    title: '鹿の王 ユナと約束の旅', zh: '鹿角', year: 2021,
+    release: '2021-09-10（日本）', region: '日本', genre: '动画 / 奇幻 / 冒险',
+    studio: 'Production I.G', director: '安藤雅司', music: '哈林·马克松',
+    cast: '染谷俊太、安永亜梨沙、真岛秀和、大塚明夫',
+    synopsis: [
+      '在被“黑狼病”肆虐的世界，年轻的猎人范与失去家园的少女ユナ相遇。',
+      '两人踏上寻找治愈之法的旅程，在动荡的时代中寻找希望。'
+    ],
+    trivia: [
+      '上田信治原作，Production I.G 制作，2021 年电影上映。',
+      '爱繪里《シカ色デイズ》作为片头曲，《シカせんべいのうた》作为插曲。',
+      '动画电影版获得了第 46 回日本电影学院奖优秀动画作品奖。'
+    ]
+  },
+  /* Ave Mujica (MyGO!!!!!) */
+  'ave_mujica': {
+    title: 'Ave Mujica - 连鎖する ave mujica', zh: 'Ave Mujica - 链式连锁的 Ave Mujica', year: 2025,
+    release: '2025-01-02（日本）', region: '日本', genre: '动画 / 音乐 / 戏剧',
+    studio: '三角形 PLANET', director: '中西健二', music: '阿部尚之',
+    cast: '结川莉穗、羊宫妃那、近藤玲奈、高木美佑、石毛沙衣',
+    synopsis: [
+      'MyGO!!!!! 解散后，缘成立了新乐队“Ave Mujica”，隐藏真实身份活动。',
+      '各成员带着各自的过去与创伤，在音乐中试图重新连接彼此。'
+    ],
+    trivia: [
+      'BanG Dream! 系列新作，三角形 PLANET 制作，2025 年首播。',
+      'Ave Mujica《顔》作为片头曲，阴郁而激昂，与作品的黑暗基调相契合。',
+      '探讨了身份认同、孤独与艺术表达的深刻主题。'
+    ]
+  },
+  /* 尼可喵喵 */
+  'niconico': {
+    title: 'ニャイト・オブ・ザ・リビングデッド', zh: '尼可喵喵', year: 2024,
+    release: '2024-07-04（日本）', region: '日本', genre: '动画 / 喜剧 / 校园',
+    studio: 'DLE', director: '足立慎吾', music: '景仓启辅',
+    cast: '长绳麻理亚、东山奈央、小仓唯、花泽香菜',
+    synopsis: [
+      '突然出现的“尼可”们侵占了世界，人类被迫与它们共存。',
+      '高中生千夏在与尼可的相处中，逐渐发现这个世界的真相。'
+    ],
+    trivia: [
+      '日本原创动画，DLE 制作，2024 年首播。',
+      'ネコステーション《煙とブルー》作为片头曲，轻快的旋律与作品的喜剧基调相符。',
+      '短篇动画形式，每集约 5 分钟，轻松休闲。'
+    ]
+  },
+  /* 东のエデン */
+  'eden': {
+    title: '東のエデン', zh: '东のエデン / 伊甸之东', year: 2009,
+    release: '2009-04-09（日本）', region: '日本', genre: '动画 / 科幻 / 悬疑 / 恋爱',
+    studio: 'Production I.G', director: '神山健治', music: '川本新',
+    cast: '入野自由、花泽香菜、山路和弘、片冈义朗',
+    synopsis: [
+      '21 岁的东爱迪在华盛顿遇到失忆的日本女性森美，两人回到日本后，爱迪卷入“乔布系”的游戏。',
+      '故事围绕12 个持有“诺贝特”手机的人，用 100 亿日元改变日本的计划展开。'
+    ],
+    trivia: [
+      '神山健治原作，Production I.G 制作，2009 年首播，共 11 集 + 2 部剧场版。',
+      '彭自矢《東京テディベア》作为片头曲，空灵悠扬，与作品的神秘氛围相契合。',
+      '被誉为神山健治的代表作之一，探讨了社会改变与个人责任的主题。'
+    ]
+  },
+  /* YOASOBI */
+  'yoasobi': {
+    title: 'YOASOBI', zh: 'YOASOBI', year: 2019,
+    release: '2019-01（日本）', region: '日本', genre: 'J-Pop / 视觉小说音乐',
+    studio: '', director: '', music: 'Ayase',
+    cast: 'ikura',
+    synopsis: [
+      'Ayase（作曲）与 ikura（作词/演唱）组成的音乐制作组。',
+      '将网络小说改编为音乐作品，风格多样，涵盖恋爱、青春、悬疑等题材。',
+      '多首歌曲成为热门动漫 OP/ED，包括《夜に駆ける》《群青》《アイドル》《勇者》等。'
+    ],
+    trivia: [
+      '2019 年 1 月成立，首支单曲《夜に駆ける》迅速走红。',
+      '《アイドル》（《我推的孩子》OP）成为 2023 年现象级热曲，登上日本 Billboard 榜首。',
+      '《群青》《怪物》《新時代》《勇者》《アイドル》《愛して愛して愛して》等均为知名动漫主题曲。'
+    ]
+  },
+  /* Ado */
+  'ado': {
+    title: 'Ado', zh: 'Ado', year: 2017,
+    release: '2017（日本）', region: '日本', genre: 'J-Pop / 网络歌手',
+    studio: '', director: '', music: '',
+    cast: 'Ado',
+    synopsis: [
+      '2017 年出道的匿名歌手，以强大的嗓音和独特的演唱风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《Usseewa》《新時代》《唱》《踊》《愛して愛して愛して》等。'
+    ],
+    trivia: [
+      '2017 年出道，2020 年《Usseewa》走红，成为日本网络热曲。',
+      '《新時代》（《航海王：红发歌姬》OP）、《唱》《踊》《愛して愛して愛して》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* King Gnu */
+  'kinggnu': {
+    title: 'King Gnu', zh: 'King Gnu', year: 2013,
+    release: '2013（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '常田大希',
+    cast: '常田大希、新井和輝、关爱里、三笠雄治',
+    synopsis: [
+      '常田大希主导的另类摇滚乐队，融合了摇滚、R&B、电子等多种风格。',
+      '多首歌曲成为热门动漫 OP/ED，包括《一途》《白日》《祝福》《Specialz》等。'
+    ],
+    trivia: [
+      '2013 年成立，2019 年《白日》走红，成为日本当红乐队之一。',
+      '《一途》（《咒术回战 0》主题曲）、《祝福》（《咒术回战 渋谷事变》OP）、《Specialz》（《咒术回战 渋谷事变》OP）等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红乐队之一。'
+    ]
+  },
+  /* LiSA */
+  'lisa': {
+    title: 'LiSA', zh: 'LiSA', year: 2010,
+    release: '2010（日本）', region: '日本', genre: 'J-Pop / 摇滚',
+    studio: '', director: '', music: '',
+    cast: 'LiSA',
+    synopsis: [
+      '2010 年出道的歌手，以强大的嗓音和充满活力的演唱风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《紅蓮華》《炎》《crossing field》等。'
+    ],
+    trivia: [
+      '2010 年出道，2019 年《紅蓮華》（《鬼灭之刃》OP）走红，成为日本网络热曲。',
+      '《炎》（《鬼灭之刃剧场版 无限列车篇》主题曲）、《crossing field》（《刀剑神域》OP）等均为知名动漫主题曲。',
+      '演唱风格充满活力，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* Eve */
+  'eve': {
+    title: 'Eve', zh: 'Eve', year: 2009,
+    release: '2009（日本）', region: '日本', genre: 'J-Pop / 网络歌手',
+    studio: '', director: '', music: '',
+    cast: 'Eve',
+    synopsis: [
+      '2009 年出道的匿名歌手，以独特的演唱风格和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《廻廻奇譚》《怪物》《インフェルノ》《Bling-Bang-Bang-Born》等。'
+    ],
+    trivia: [
+      '2009 年出道，2020 年《廻廻奇譚》（《咒术回战》OP）走红，成为日本网络热曲。',
+      '《怪物》《インフェルノ》《Bling-Bang-Bang-Born》（《咒术回战 渋谷事变》OP）等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* Aimer */
+  'aimer': {
+    title: 'Aimer', zh: 'Aimer', year: 2011,
+    release: '2011（日本）', region: '日本', genre: 'J-Pop / 流行',
+    studio: '', director: '', music: '',
+    cast: 'Aimer',
+    synopsis: [
+      '2011 年出道的歌手，以独特的嗓音和多样的演唱风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《残響散歌》《零へ》《ONE》等。'
+    ],
+    trivia: [
+      '2011 年出道，2019 年《残響散歌》（《鬼灭之刃》ED）走红，成为日本网络热曲。',
+      '《残響散歌》《零へ》《ONE》《Torches》等均为知名动漫主题曲。',
+      '演唱风格独特，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* 藤井風 */
+  'fujikaze': {
+    title: '藤井風', zh: '藤井風', year: 2017,
+    release: '2017（日本）', region: '日本', genre: 'J-Pop / 流行',
+    studio: '', director: '', music: '',
+    cast: '藤井風',
+    synopsis: [
+      '2017 年出道的歌手，以独特的嗓音和多样的演唱风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《きらり》《満ちてゆく》《花》《workin' hard》等。'
+    ],
+    trivia: [
+      '2017 年出道，2020 年《きらり》走红，成为日本网络热曲。',
+      '《きらり》《満ちてゆく》《花》《workin' hard》等均为知名动漫主题曲。',
+      '演唱风格独特，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* Vaundy */
+  'vaundy': {
+    title: 'Vaundy', zh: 'Vaundy', year: 2019,
+    release: '2019（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '',
+    cast: 'Vaundy',
+    synopsis: [
+      '2019 年出道的歌手，以独特的演唱风格和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《怪獣の歌うさ》《napori》《chay》《花水月》等。'
+    ],
+    trivia: [
+      '2019 年出道，2020 年《Tokyo Flash》走红，成为日本网络热曲。',
+      '《怪獣の歌うさ》《napori》《chay》《花水月》等均为知名动漫主题曲。',
+      '演唱风格独特，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* Official Hige Dandism */
+  'higedan': {
+    title: 'Official Hige Dandism', zh: 'Official Hige Dandism', year: 2012,
+    release: '2012（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '',
+    cast: '藤原聪、楯井笃、小松贵、松浦匡希',
+    synopsis: [
+      '2012 年出道的另类摇滚乐队，以强大的演唱技巧和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《Pretender》《Cry Baby》《I LOVE...》等。'
+    ],
+    trivia: [
+      '2012 年出道，2019 年《Pretender》（《行骗天下 JP：浪漫篇》主题曲）走红，成为日本网络热曲。',
+      '《Pretender》《Cry Baby》《I LOVE...》《115万キロのフィルム》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红乐队之一。'
+    ]
+  },
+  /* back number */
+  'backnumber': {
+    title: 'back number', zh: 'back number', year: 2004,
+    release: '2004（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '',
+    cast: '岛田龙一、小岛良贵、栗原寿',
+    synopsis: [
+      '2004 年出道的另类摇滚乐队，以强大的演唱技巧和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《幸せ》《新しい恋人》《冬と春》等。'
+    ],
+    trivia: [
+      '2004 年出道，2016 年《クリスマスソング》走红，成为日本网络热曲。',
+      '《幸せ》《新しい恋人》《冬と春》《高嶺の花子さん》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红乐队之一。'
+    ]
+  },
+  /* 幾田りら */
+  'ikura': {
+    title: '幾田りら', zh: '幾田りら', year: 2017,
+    release: '2017（日本）', region: '日本', genre: 'J-Pop / 流行',
+    studio: '', director: '', music: '',
+    cast: '幾田りら',
+    synopsis: [
+      '2017 年出道的歌手，以独特的嗓音和多样的演唱风格著称。',
+      'YOASOBI 的 ikura，多首歌曲成为热门动漫 OP/ED。'
+    ],
+    trivia: [
+      '2017 年出道，YOASOBI 的 ikura，2020 年《夜に駆ける》走红，成为日本网络热曲。',
+      'YOASOBI 的 ikura，多首歌曲成为热门动漫 OP/ED。',
+      '演唱风格独特，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* 優里 */
+  'yuri': {
+    title: '優里', zh: '優里', year: 2018,
+    release: '2018（日本）', region: '日本', genre: 'J-Pop / 流行',
+    studio: '', director: '', music: '',
+    cast: '優里',
+    synopsis: [
+      '2018 年出道的歌手，以独特的嗓音和多样的演唱风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《ベテルギウス》《ドライフラワー》等。'
+    ],
+    trivia: [
+      '2018 年出道，2020 年《ドライフラワー》走红，成为日本网络热曲。',
+      '《ベテルギウス》《ドライフラワー》等均为知名动漫主题曲。',
+      '演唱风格独特，从摇滚到流行均能驾驭，是日本当红歌手之一。'
+    ]
+  },
+  /* Creepy Nuts */
+  'creepynuts': {
+    title: 'Creepy Nuts', zh: 'Creepy Nuts', year: 2010,
+    release: '2010（日本）', region: '日本', genre: 'J-Pop / 嘻哈',
+    studio: '', director: '', music: '',
+    cast: 'R-指定、DJ 松永',
+    synopsis: [
+      '2010 年出道的嘻哈组合，以强大的演唱技巧和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《Bling-Bang-Bang-Born》《二度寝》等。'
+    ],
+    trivia: [
+      '2010 年出道，2023 年《Bling-Bang-Bang-Born》（《咒术回战 渋谷事变》OP）走红，成为日本网络热曲。',
+      '《Bling-Bang-Bang-Born》《二度寝》《かつての俺》《かつての俺》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红组合之一。'
+    ]
+  },
+  /* Mrs. GREEN APPLE */
+  'mrsgreenapple': {
+    title: 'Mrs. GREEN APPLE', zh: 'Mrs. GREEN APPLE', year: 2013,
+    release: '2013（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '',
+    cast: '大森元貴、若井滉、藤澤涼架',
+    synopsis: [
+      '2013 年出道的另类摇滚乐队，以强大的演唱技巧和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《ダンスホール》《眷恋》《ミステリ―》等。'
+    ],
+    trivia: [
+      '2013 年出道，2020 年《インフェルノ》（《火之丸相扑》OP）走红，成为日本网络热曲。',
+      '《ダンスホール》《眷恋》《ミステリ―》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红乐队之一。'
+    ]
+  },
+  /* 結束バンド */
+  'kessokuband': {
+    title: '結束バンド', zh: '结束乐队', year: 2022,
+    release: '2022（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '',
+    cast: '后藤里伽子、伊地知虹香、山田凉、山田了',
+    synopsis: [
+      '2022 年出道的另类摇滚乐队，动画《Bocchi the Rock!》的虚拟乐队。',
+      '多首歌曲成为热门动漫 OP/ED，包括《 distortion 》《ギターと孤独と蒼い惑星》等。'
+    ],
+    trivia: [
+      '2022 年出道，《独奏摇滚》动画的虚拟乐队，2022 年首播。',
+      '《 distortion 》《ギターと孤独と蒼い惑星》《忘れてやらない》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红乐队之一。'
+    ]
+  },
+  /* 羊文学 */
+  'yohna': {
+    title: '羊文学', zh: '羊文学', year: 2014,
+    release: '2014（日本）', region: '日本', genre: 'J-Pop / 另类摇滚',
+    studio: '', director: '', music: '',
+    cast: '吉田壮亮、塩入悠菜、松本日向',
+    synopsis: [
+      '2014 年出道的另类摇滚乐队，以强大的演唱技巧和多样的音乐风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《ハルジオン》《もしも命が描けたら》等。'
+    ],
+    trivia: [
+      '2014 年出道，2017 年《ハルジオン》走红，成为日本网络热曲。',
+      '《ハルジオン》《もしも命が描けたら》等均为知名动漫主题曲。',
+      '演唱风格多样，从摇滚到流行均能驾驭，是日本当红乐队之一。'
+    ]
+  },
+  /* ヨルシカ */
+  'yorushika': {
+    title: 'ヨルシカ', zh: 'ヨルシカ', year: 2017,
+    release: '2017（日本）', region: '日本', genre: 'J-Pop / 流行',
+    studio: '', director: '', music: '',
+    cast: 'n-buna、苏',
+    synopsis: [
+      '2017 年出道的音乐组合，以独特的嗓音和多样的演唱风格著称。',
+      '多首歌曲成为热门动漫 OP/ED，包括《ただ君に晴れ》《花に亡命し》等。'
+    ],
+    trivia: [
+      '2017 年出道，2018 年《ただ君に晴れ》走红，成为日本网络热曲。',
+      '《ただ君に晴れ》《花に亡命し》等均为知名动漫主题曲。',
+      '演唱风格独特，从摇滚到流行均能驾驭，是日本当红组合之一。'
+    ]
+  },
 };
+
 
 window.MFHRY_ANIME_THEMES = [
   /* 鬼灭之刃 */
@@ -416,19 +834,19 @@ window.MFHRY_ANIME_THEMES = [
   /* 某科学的超电磁炮 */
   { anime: 'railgun', labels: ['only my railgun', 'LEVEL5-judgelight-'] },
   /* 新世纪福音战士 */
-  { anime: 'evangelion', labels: ['残酷な天使のテーゼ', '残酷な天使のテーゼ (Director\'s Edit.Version)', '残酷な天使のテーゼ (OFF VOCAL Version)', '残酷な天使のテーゼ 2009VERSION', '残酷な天使のテーゼ <Director\'s Edit. Version II>', '魂のルフラン'] },
+  { anime: 'evangelion', labels: ['残酷な天使のテーゼ', '残酷な天使のテーゼ (Director\'s Edit.Version)', '残酷な天使のテーゼ (OFF VOCAL Version)', '残酷な天使のテーゼ 2009VERSION', '残酷な天使のテーゼ <Director\'s Edit. Version II>', '魂のルフラン', 'One Last Kiss', 'One Last Kiss (Live Version)'] },
   /* 数码宝贝 */
-  { anime: 'digimon', labels: ['Butter-Fly'] },
+  { anime: 'digimon', labels: ['Butter-Fly', 'Butterfly (Upswing Mix)'] },
   /* 火影忍者疾风传 */
   { anime: 'naruto', labels: ['Blue Bird', 'Silhouette', 'シルエット-TV SIZE-', 'ブルーバード', 'ブルーバード-2009 LIVE ver.-'] },
   /* 东京喰种 */
   { anime: 'tokyoghoul', labels: ['unravel', 'unravel (TV Edit)'] },
   /* 一拳超人 */
-  { anime: 'opm', labels: ['THE HERO!!'] },
+  { anime: 'opm', labels: ['THE HERO!!', '英雄'] },
   /* 刀剑神域 */
   { anime: 'sao', labels: ['Crossing Field'] },
   /* 进击的巨人 */
-  { anime: 'aot', labels: ['紅蓮の弓矢', 'aLIEz', 'aLIEz (澤野弘之 LIVE)', 'Barricades'] },
+  { anime: 'aot', labels: ['紅蓮の弓矢', 'aLIEz', 'aLIEz (澤野弘之 LIVE)', 'Barricades', '壁垒（进击的巨人 第二季）'] },
   /* Mob Psycho 100 */
   { anime: 'mobpsycho', labels: ['99'] },
   /* 牛仔 bebop */
@@ -465,17 +883,82 @@ window.MFHRY_ANIME_THEMES = [
   { anime: 'oshi movie', labels: ['群青讃歌'] },
   /* One Piece Film Red */
   { anime: 'onepiece film red', labels: ['新時代 (ウタ from ONE PIECE FILM RED)'] },
+  /* 链锯人 */
+  { anime: 'chainsawman', labels: ['KICK BACK', 'IRIS OUT'] },
+  /* 转生史莱姆 */
+  { anime: 'tensura', labels: ['恋ひ恋ふ縁'] },
+  /* 来自深渊 */
+  { anime: 'madeinabyss', labels: ['深海少女', '深海少女 -deep sea girl-'] },
+  /* 主播女孩重度依赖 */
+  { anime: 'internetangel', labels: ['INTERNET ANGEL'] },
+  /* BEASTARS */
+  { anime: 'beastars', labels: ['怪物'] },
+  /* 鹿角 */
+  { anime: 'kaku-den', labels: ['シカ色デイズ'] },
+  /* Ave Mujica */
+  { anime: 'ave_mujica', labels: ['顔'] },
+  /* 尼可喵喵 */
+  { anime: 'niconico', labels: ['煙とブルー'] },
+  /* 东のエデン */
+  { anime: 'eden', labels: ['東京テディベア'] },
+  /* YOASOBI */
+  { anime: 'yoasobi', labels: ['夜に駆ける', '群青', 'ハルジオン', '怪物', 'アイドル', '勇者', '愛して愛して愛して'] },
+  /* Ado */
+  { anime: 'ado', labels: ['Usseewa', '逆光', '新時代', '唱', 'Total Eclipse', '阿修羅ちゃん', 'クライン', 'Tot Musica', 'Show', 'グッバイ宣言', '踊', '向日葵', '私は最強', 'オドループ'] },
+  /* King Gnu */
+  { anime: 'kinggnu', labels: ['一途', '白日', '祝福', 'Specialz'] },
+  /* LiSA */
+  { anime: 'lisa', labels: ['紅蓮華', '炎', 'crossing field', 'clear'] },
+  /* Eve */
+  { anime: 'eve', labels: ['廻廻奇譚', '怪物', 'インフェルノ', 'ファイトソング', 'レボリューション', 'Bling-Bang-Bang-Born'] },
+  /* Aimer */
+  { anime: 'aimer', labels: ['残響散歌', 'ゼロへ', 'ONE', 'Torches'] },
+  /* 藤井風 */
+  { anime: 'fujikaze', labels: ['きらり', '満ちてゆく', '花', 'workin\' hard'] },
+  /* Vaundy */
+  { anime: 'vaundy', labels: ['怪獣の歌うさ', 'napori', 'chay', '花水月'] },
+  /* Official Hige Dandism */
+  { anime: 'higedan', labels: ['Pretender', 'Cry Baby', 'I LOVE...', '115万キロのフィルム'] },
+  /* back number */
+  { anime: 'backnumber', labels: ['幸せ', '新しい恋人', '冬と春', 'クリスマスソング'] },
+  /* 幾田りら */
+  { anime: 'ikura', labels: ['夜に駆ける', '群青', 'ハルジオン', '怪物', 'アイドル', '勇者', '愛して愛して愛して'] },
+  /* 優里 */
+  { anime: 'yuri', labels: ['ベテルギウス', 'ドライフラワー'] },
+  /* Creepy Nuts */
+  { anime: 'creepynuts', labels: ['Bling-Bang-Bang-Born', '二度寝'] },
+  /* Mrs. GREEN APPLE */
+  { anime: 'mrsgreenapple', labels: ['ダンスホール', '眷恋', 'ミステリ―', 'インフェルノ'] },
+  /* 結束バンド */
+  { anime: 'kessokuband', labels: [' distortion', 'ギターと孤独と蒼い惑星', '忘れてやらない'] },
+  /* 羊文学 */
+  { anime: 'yohna', labels: ['ハルジオン', 'もしも命が描けたら'] },
+  /* ヨルシカ */
+  { anime: 'yorushika', labels: ['ただ君に晴れ', '花に亡命し'] },
 ];
 
 function mfhryAnimeThemeOf(track) {
   if (!track) return null;
   var nc = String(track.nc || '').replace(/\D/g, '');
-  var label = String(track.label || '').trim();
+  var rawLabel = String(track.label || '').trim();
+  /* 标准化label：去除括号及其内容（如 (TV Size)、(Game size)、(Anime Size)、(Remix) 等），
+     去除特殊字符，转小写，以便不同版本的同一首歌都能匹配 */
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\(\)\[\]\uff08\uff09\u3014\u3015].*/g, '')
+      .replace(/[^\w\u3040-\u30ff\u4e00-\u9fff]/g, '')
+      .toLowerCase();
+  }
+  var normLabel = norm(rawLabel);
   var themes = window.MFHRY_ANIME_THEMES || [];
   for (var i = 0; i < themes.length; i++) {
     var th = themes[i];
     if (nc && th.nc && th.nc.indexOf(Number(nc)) >= 0) return th;
-    if (label && th.labels && th.labels.indexOf(label) >= 0) return th;
+    if (rawLabel && th.labels) {
+      for (var j = 0; j < th.labels.length; j++) {
+        if (norm(th.labels[j]) === normLabel) return th;
+      }
+    }
   }
   return null;
 }
