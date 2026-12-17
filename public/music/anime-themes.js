@@ -657,11 +657,11 @@ window.MFHRY_ANIMES = {
     cast: '藤井風',
     synopsis: [
       '2017 年出道的歌手，以独特的嗓音和多样的演唱风格著称。',
-      '多首歌曲成为热门动漫 OP/ED，包括《きらり》《満ちてゆく》《花》《workin' hard》等。'
+      '多首歌曲成为热门动漫 OP/ED，包括《きらり》《満ちてゆく》《花》《workin hard》等。'
     ],
     trivia: [
       '2017 年出道，2020 年《きらり》走红，成为日本网络热曲。',
-      '《きらり》《満ちてゆく》《花》《workin' hard》等均为知名动漫主题曲。',
+      '《きらり》《満ちてゆく》《花》《workin hard》等均为知名动漫主题曲。',
       '演唱风格独特，从摇滚到流行均能驾驭，是日本当红歌手之一。'
     ]
   },
@@ -825,6 +825,54 @@ window.MFHRY_ANIMES = {
       '演唱风格独特，从摇滚到流行均能驾驭，是日本当红组合之一。'
     ]
   },
+  /* 世界计划 多彩舞台 */
+  'pjsk': {
+    title: 'プロジェクトセカイ カラフルステージ! feat. 初音ミク', zh: '世界计划 多彩舞台！feat. 初音未来', year: 2020,
+    release: '2020-09-30（日本）', region: '日本', genre: '音游 / 音乐 / 青春',
+    studio: 'SEGA × Colorful Palette', director: '', music: '各组合的作曲家',
+    cast: 'Leo/need、MORE MORE JUMP!、Vivid BAD SQUAD、Wonderlands×Showtime、25時、ナイトコードで。',
+    synopsis: [
+      '一款以初音未来为题材的手机音游，讲述五个组合与虚拟歌手们的故事。',
+      '玩家通过节奏游戏收集角色与歌曲，体验各组合的青春与成长。'
+    ],
+    trivia: [
+      '2020 年 9 月上线，由 SEGA 与 Colorful Palette 共同开发。',
+      '收录大量 vocaloid 名曲与原创歌曲，多个组合的歌曲广受欢迎。',
+      '2025 年推出剧场版动画《劇場版プロジェクトセカイ 壊れたセカイと歌えないミク》。'
+    ]
+  },
+  /* 蓝色监狱 */
+  'bluelock': {
+    title: 'ブルーロック', zh: '蓝色监狱', year: 2022,
+    release: '2022-10-08（日本）', region: '日本', genre: '动画 / 运动 / 足球',
+    studio: '8bit', director: '渡边彻明', music: '村井秀清',
+    cast: '浦和希、海渡翼、小野友树、齐藤壮马',
+    synopsis: [
+      '300 名高中生前锋被召集到“蓝色监狱”，通过残酷的淘汰训练，选出日本最强的 EGOIST 前锋。',
+      '主角洁世一在极限对抗中不断进化，目标成为世界第一的前锋。'
+    ],
+    trivia: [
+      '金城宗幸原作、野村优介作画，2022 年首播。',
+      'YOASOBI《Blue》作为片头曲，成为 2022 年秋季热门歌曲。',
+      '第二季 2024 年播出，系列人气持续攀升。'
+    ]
+  },
+  /* 化物语 */
+  'bakemonogatari': {
+    title: '化物語', zh: '化物语', year: 2009,
+    release: '2009-07-03（日本）', region: '日本', genre: '动画 / 奇幻 / 恋爱 / 悬疑',
+    studio: 'SHAFT', director: '新房昭之', music: '神前晓',
+    cast: '神谷浩史、斋藤千和、加藤英美里、堀江由衣、花泽香菜',
+    synopsis: [
+      '高中生阿良良木历在春假遇到吸血鬼后，卷入各种怪异事件，与少女们一起解决“怪異”带来的麻烦。',
+      '故事以独特的对话与演出风格，讲述青春与超自然的交织。'
+    ],
+    trivia: [
+      '西尾维新原作，SHAFT 制作，2009 年首播。',
+      '花澤香菜《恋愛サーキュレーション》作为片头曲，成为经典动漫歌曲。',
+      '“物语系列”的开篇之作，以独特的演出风格闻名。'
+    ]
+  },
 };
 
 
@@ -832,7 +880,7 @@ window.MFHRY_ANIME_THEMES = [
   /* 鬼灭之刃 */
   { anime: 'kimetsu', labels: ['紅蓮華', '残響散歌'] },
   /* 某科学的超电磁炮 */
-  { anime: 'railgun', labels: ['only my railgun', 'LEVEL5-judgelight-'] },
+  { anime: 'railgun', labels: ['only my railgun', 'LEVEL5-judgelight-', 'only my railgun -15th Anniversary version-'] },
   /* 新世纪福音战士 */
   { anime: 'evangelion', labels: ['残酷な天使のテーゼ', '残酷な天使のテーゼ (Director\'s Edit.Version)', '残酷な天使のテーゼ (OFF VOCAL Version)', '残酷な天使のテーゼ 2009VERSION', '残酷な天使のテーゼ <Director\'s Edit. Version II>', '魂のルフラン', 'One Last Kiss', 'One Last Kiss (Live Version)'] },
   /* 数码宝贝 */
@@ -901,10 +949,23 @@ window.MFHRY_ANIME_THEMES = [
   { anime: 'niconico', labels: ['煙とブルー'] },
   /* 东のエデン */
   { anime: 'eden', labels: ['東京テディベア'] },
-  /* YOASOBI */
-  { anime: 'yoasobi', labels: ['夜に駆ける', '群青', 'ハルジオン', '怪物', 'アイドル', '勇者', '愛して愛して愛して'] },
+  /* RADWIMPS */
+  { anime: 'radwimps', labels: ['スパークル', '前前前世'] },
+  /* DAOKO × 米津玄師 */
+  { anime: 'daoko_yonezu', labels: ['打上花火'] },
+  /* DECO*27 Remix */
+  { anime: 'deco27_remix', labels: ['乙女解剖', '弱虫モンブラン', 'モザイクロール', 'ヴァンパイア'] },
+  /* 40mP */
+  { anime: '40mp', labels: ['恋愛裁判', 'だんだん早くなる'] },
+  /* fripSide */
+  { anime: 'fripside', labels: ['only my railgun', 'only my railgun -15th Anniversary version-'] },
+  /* Diamond Dust */
+  { anime: 'diamonddust', labels: ['ETERNAL FLAME', 'ETERNAL FLAME 〜空の箱〜'] },
+  /* ハチ */
+  { anime: 'hachi', labels: ['砂の惑星', 'マトリョシカ'] },
+  { anime: 'yoasobi', labels: ['夜に駆ける', '群青', 'ハルジオン', '怪物', 'アイドル', '勇者', '愛して愛して愛して', 'KILLA'] },
   /* Ado */
-  { anime: 'ado', labels: ['Usseewa', '逆光', '新時代', '唱', 'Total Eclipse', '阿修羅ちゃん', 'クライン', 'Tot Musica', 'Show', 'グッバイ宣言', '踊', '向日葵', '私は最強', 'オドループ'] },
+  { anime: 'ado', labels: ['Usseewa', '逆光', '新時代', '唱', 'Total Eclipse', '阿修羅ちゃん', 'クライン', 'Tot Musica', 'Show', 'グッバイ宣言', '踊', '向日葵', '私は最強', 'オドループ', 'うっせぇわ (Giga Remix)'] },
   /* King Gnu */
   { anime: 'kinggnu', labels: ['一途', '白日', '祝福', 'Specialz'] },
   /* LiSA */
@@ -935,6 +996,22 @@ window.MFHRY_ANIME_THEMES = [
   { anime: 'yohna', labels: ['ハルジオン', 'もしも命が描けたら'] },
   /* ヨルシカ */
   { anime: 'yorushika', labels: ['ただ君に晴れ', '花に亡命し'] },
+  /* 世界计划 */
+  { anime: 'pjsk', labels: ['虚無さん', '余花にみとれて', '転生林檎', '化けの花', 'Iなんです', 'ラヴィ', 'D/N/A', 'D/N/A【25時、ナイトコードで。 × 鏡音リン】'] },
+  /* RADWIMPS */
+  { anime: 'radwimps', labels: ['スパークル', '前前前世'] },
+  /* DAOKO × 米津玄師 */
+  { anime: 'daoko_yonezu', labels: ['打上花火'] },
+  /* DECO*27 Remix */
+  { anime: 'deco27_remix', labels: ['乙女解剖', '弱虫モンブラン', 'モザイクロール', 'ヴァンパイア'] },
+  /* 40mP */
+  { anime: '40mp', labels: ['恋愛裁判', 'だんだん早くなる'] },
+  /* fripSide */
+  { anime: 'fripside', labels: ['only my railgun', 'only my railgun -15th Anniversary version-'] },
+  /* 蓝色监狱 */
+  { anime: 'bluelock', labels: ['Blue'] },
+  /* 化物语 */
+  { anime: 'bakemonogatari', labels: ['恋愛サーキュレーション'] },
 ];
 
 function mfhryAnimeThemeOf(track) {
