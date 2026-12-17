@@ -57,6 +57,16 @@
     .ap-movbtn:hover{ filter:brightness(1.12); }
     .ap-movbtn:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:2px; }
     :host([fs]) .ap-movbtn{ align-self:center; }
+    .ap-animebtn{
+      align-self:flex-start; margin-top:3px; padding:1px 9px;
+      border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
+      color:#fff; background:linear-gradient(120deg,#2d6a4f,#52b788); cursor:pointer;
+      max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .ap-animebtn[hidden]{ display:none; }
+    .ap-animebtn:hover{ filter:brightness(1.12); }
+    .ap-animebtn:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:2px; }
+    :host([fs]) .ap-animebtn{ align-self:center; }
     /* 播放列表行里的迷你电影角标 */
     .ap-rowhead{ display:flex; align-items:center; gap:4px; min-width:0; }
     .ap-rowhead .ap-rowtitle{ flex:0 1 auto; min-width:0; }
@@ -67,6 +77,13 @@
     }
     .ap-rowmov:hover{ filter:brightness(1.12); }
     .ap-rowmov:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:1px; }
+    .ap-rowanime{
+      flex:none; padding:0 6px; border:0; border-radius:999px;
+      font:inherit; font-size:10px; line-height:1.6; color:#fff;
+      background:linear-gradient(120deg,#2d6a4f,#52b788); cursor:pointer;
+    }
+    .ap-rowanime:hover{ filter:brightness(1.12); }
+    .ap-rowanime:focus-visible{ outline:2px solid var(--ap-accent); outline-offset:1px; }
     /* ---- 进度条 [65][66][67][68] ---- */
     .ap-seekwrap{ display:flex; flex-direction:column; gap:var(--ap-space-2); }
     .ap-seek{
@@ -406,7 +423,8 @@
         '<div class="ap-art" id="art"></div>' +
         '<div class="ap-meta"><div class="ap-title ap-ellipsis" id="title">未选择曲目</div>' +
         '<div class="ap-artist ap-ellipsis" id="artist">从下方曲单挑一首</div>' +
-        '<button class="ap-movbtn ap-focusable" id="movbtn" type="button" hidden>🎬 <span id="movname"></span></button></div>' +
+        '<button class="ap-movbtn ap-focusable" id="movbtn" type="button" hidden>🎬 <span id="movname"></span></button>' +
+        '<button class="ap-animebtn ap-focusable" id="animebtn" type="button" hidden>📺 <span id="animename"></span></button></div>' +
         '</div>' +
         '<div class="ap-seekwrap">' +
         '<div class="ap-seek ap-focusable" id="seek" role="slider" tabindex="0" ' +
@@ -740,6 +758,14 @@
       };
       movieBtn.addEventListener('click', onMovie);
       this._onCleanup(function () { movieBtn.removeEventListener('click', onMovie); });
+
+      /* 动漫主题曲徽标：点击交给页面弹出动画资料 */
+      var animeBtn = this._q('animebtn');
+      var onAnime = function () {
+        self._emit('ap-anime-open', { track: AP.Store.track() });
+      };
+      animeBtn.addEventListener('click', onAnime);
+      this._onCleanup(function () { animeBtn.removeEventListener('click', onAnime); });
       listbtn.addEventListener('click', onListToggle);
       this._onCleanup(function () { listbtn.removeEventListener('click', onListToggle); });
 
@@ -955,6 +981,7 @@
       var t = AP.Store.track();
       var title = this._q('title'), artist = this._q('artist'), art = this._q('art');
       var movBtn = this._q('movbtn');
+      var animeBtn = this._q('animebtn');
       if (!t) {
         title.textContent = '未选择曲目';
         artist.textContent = this._tracks.length ? '从下方曲单挑一首' : '曲单为空';
@@ -975,6 +1002,16 @@
           var movName = this._q('movname');
           if (movName) movName.textContent = '电影 · ' + movie.zh;
           movBtn.setAttribute('aria-label', '查看电影《' + movie.zh + '》的资料');
+        }
+      }
+      /* 动漫主题曲徽标：识别到动画就显示片名第二行小标签 */
+      var anime = window.MFHRY_animeOf ? window.MFHRY_animeOf(t) : null;
+      if (animeBtn) {
+        animeBtn.hidden = !anime;
+        if (anime) {
+          var animeName = this._q('animename');
+          if (animeName) animeName.textContent = '动漫 · ' + anime.zh;
+          animeBtn.setAttribute('aria-label', '查看动漫《' + anime.zh + '》的资料');
         }
       }
       /* 切歌时标题/封面轻微渐入，避免生硬跳变（尊重减弱动效） */
@@ -1084,6 +1121,23 @@
           chip.addEventListener('click', onChip);
           self._onCleanup(function () { chip.removeEventListener('click', onChip); });
           row.querySelector('.ap-rowhead').appendChild(chip);
+        }
+        /* 动漫主题曲：标题旁加 📺 角标，点击弹动画资料（不切歌） */
+        var rowAnime = window.MFHRY_animeOf ? window.MFHRY_animeOf(t) : null;
+        if (rowAnime) {
+          var chip2 = document.createElement('button');
+          chip2.className = 'ap-rowanime ap-focusable';
+          chip2.type = 'button';
+          chip2.textContent = '📺';
+          chip2.setAttribute('aria-label', '查看动漫《' + rowAnime.zh + '》的资料');
+          var onChip2 = function (ev) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            self._emit('ap-anime-open', { track: t });
+          };
+          chip2.addEventListener('click', onChip2);
+          self._onCleanup(function () { chip2.removeEventListener('click', onChip2); });
+          row.querySelector('.ap-rowhead').appendChild(chip2);
         }
         /* 点击行切歌并自动播放（[121]）；不跳回顶部（[122] 由 scrollTop 保持实现） */
         var onClick = function () { self._select(i, true); };

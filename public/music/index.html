@@ -660,6 +660,12 @@
 .pg-movie-badge:hover{ filter:brightness(1.12); }
 .pg-movie-badge:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:2px; }
 body.pg-movie-open{ overflow:hidden; }
+/* 动漫主题曲：曲单徽标 + 动画资料弹窗 */
+.pg-anime-badge{ flex:none; margin-left:6px; padding:0 8px; border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
+  color:#fff; background:linear-gradient(120deg,#2d6a4f,#52b788); cursor:pointer; vertical-align:1px; }
+.pg-anime-badge:hover{ filter:brightness(1.12); }
+.pg-anime-badge:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:2px; }
+body.pg-anime-open{ overflow:hidden; }
 .pg-movie-modal{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
   padding:20px; background:rgba(6,6,9,.55); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
 .pg-movie-modal[hidden]{ display:none; }
@@ -695,6 +701,46 @@ body.pg-movie-open{ overflow:hidden; }
 .pg-movie-list li{ margin:0 0 6px; }
 .pg-movie-list li:last-child{ margin-bottom:0; }
 .pg-movie-facts{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:13px; }
+/* 动漫主题曲：曲单徽标 + 动画资料弹窗 */
+.pg-anime-badge{ flex:none; margin-left:6px; padding:0 8px; border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
+  color:#fff; background:linear-gradient(120deg,#2d6a4f,#52b788); cursor:pointer; vertical-align:1px; }
+.pg-anime-badge:hover{ filter:brightness(1.12); }
+.pg-anime-badge:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:2px; }
+body.pg-anime-open{ overflow:hidden; }
+.pg-anime-modal{ position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
+  padding:20px; background:rgba(6,6,9,.55); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+.pg-anime-modal[hidden]{ display:none; }
+.pg-anime-panel{ position:relative; width:min(680px,100%); max-height:min(86vh,760px); overflow:auto;
+  border-radius:18px; padding:28px 28px 24px; background:#fff; color:var(--pg-text);
+  border:1px solid var(--pg-divider); box-shadow:0 30px 80px rgba(0,0,0,.45);
+  scrollbar-width:thin; overscroll-behavior:contain; }
+.pg-root[data-theme="dark"] .pg-anime-panel{ background:#17171c; }
+.pg-anime-hero{ padding-right:40px; }
+.pg-anime-eyebrow{ margin:0 0 10px; font-size:12px; letter-spacing:.08em; color:#2d6a4f; }
+.pg-anime-panel h2{ margin:0; font-size:23px; line-height:1.35; }
+.pg-anime-orig{ margin:6px 0 0; font-size:13px; color:var(--pg-text-2); }
+.pg-anime-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.pg-anime-chip{ padding:2px 10px; border-radius:999px; font-size:12px; color:var(--pg-text); background:var(--pg-divider); }
+.pg-anime-sec{ margin-top:18px; }
+.pg-anime-sec h3{ margin:0 0 8px; font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--pg-text-2); }
+.pg-anime-sec-note{ font-weight:400; letter-spacing:0; }
+.pg-anime-prose p{ margin:0 0 10px; font-size:14px; line-height:1.8; color:var(--pg-text); }
+.pg-anime-prose p:last-child{ margin-bottom:0; }
+.pg-anime-tracks{ display:flex; flex-direction:column; gap:2px; }
+.pg-anime-track{ display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px;
+  border:0; border-radius:10px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.pg-anime-track:hover{ background:var(--pg-divider); }
+.pg-anime-track:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:1px; }
+.pg-anime-track-cover{ flex:none; width:38px; height:38px; border-radius:8px; overflow:hidden; }
+.pg-anime-track-cover img{ width:100%; height:100%; object-fit:cover; display:block; }
+.pg-anime-track-copy{ min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:1px; }
+.pg-anime-track-title{ font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pg-anime-track-sub{ font-size:12px; color:var(--pg-text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pg-anime-track-play{ flex:none; color:var(--pg-text-2); font-size:12px; }
+.pg-anime-list{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.75; color:var(--pg-text); }
+.pg-anime-list li{ margin:0 0 6px; }
+.pg-anime-list li:last-child{ margin-bottom:0; }
+.pg-anime-facts{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:13px; }
 .pg-movie-facts dt{ color:var(--pg-text-2); }
 .pg-movie-facts dd{ margin:0; }
 .pg-movie-close{ position:absolute; top:12px; right:12px; width:30px; height:30px; border:0; border-radius:50%;
@@ -849,11 +895,41 @@ body.pg-movie-open{ overflow:hidden; }
   </div>
 </div>
 
+  <!-- 动漫主题曲：wiki 式动画资料（含剧情、可点播主题曲、幕后、资料表） -->
+  <div class="pg-anime-modal" id="animeModal" role="dialog" aria-modal="true" aria-labelledby="animeZh" hidden>
+    <article class="pg-anime-panel" role="document">
+      <button class="pg-anime-close" id="animeClose" type="button" aria-label="关闭">×</button>
+      <header class="pg-anime-hero">
+        <p class="pg-anime-eyebrow">📺 动漫主题曲</p>
+        <h2 id="animeZh"></h2>
+        <p class="pg-anime-orig" id="animeOrig"></p>
+        <div class="pg-anime-chips" id="animeChips"></div>
+      </header>
+      <section class="pg-anime-sec">
+        <h3>剧情简介</h3>
+        <div class="pg-anime-prose" id="animeSynopsis"></div>
+      </section>
+      <section class="pg-anime-sec">
+        <h3>主题曲 · 本站收录 <span class="pg-anime-sec-note" id="animeTrackCount"></span></h3>
+        <div class="pg-anime-tracks" id="animeTracks"></div>
+      </section>
+      <section class="pg-anime-sec">
+        <h3>看点与幕后</h3>
+        <ul class="pg-anime-list" id="animeTrivia"></ul>
+      </section>
+      <section class="pg-anime-sec">
+        <h3>动画资料</h3>
+        <dl class="pg-anime-facts" id="animeFacts"></dl>
+      </section>
+    </article>
+  </div>
+
 <script src="/songs.js?v=30"></script>
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
 <script src="/music/movie-themes.js?v=5"></script>
+<script src="/music/anime-themes.js?v=1"></script>
 <script src="/music/ap-player.js?v=18"></script>
 <script src="/music/ap-lyrics.js?v=5"></script>
 <script src="/music/ap-comments.js?v=4"></script>
@@ -1042,15 +1118,139 @@ body.pg-movie-open{ overflow:hidden; }
     movieModal.hidden = true;
     document.body.classList.remove('pg-movie-open');
   }
+  function openAnime(track, anime) {
+    if (!animeModal) return;
+    var a = anime || (window.MFHRY_animeOf ? window.MFHRY_animeOf(track) : null);
+    if (!a) return;
+    var key = window.MFHRY_animeKeyOf ? window.MFHRY_animeKeyOf(track || {}) : (a.key || '');
+
+    $('animeZh').textContent = a.zh;
+    $('animeOrig').textContent = a.title;
+    var chips = $('animeChips');
+    chips.innerHTML = '';
+    [a.year ? a.year + ' 年' : '', a.region, a.genre].forEach(function (v) {
+      if (!v) return;
+      var c = document.createElement('span');
+      c.className = 'pg-anime-chip';
+      c.textContent = v;
+      chips.appendChild(c);
+    });
+
+    var syn = $('animeSynopsis');
+    syn.innerHTML = '';
+    (a.synopsis || [a.note || '']).forEach(function (p) {
+      if (!p) return;
+      var el = document.createElement('p');
+      el.textContent = p;
+      syn.appendChild(el);
+    });
+
+    var list = $('animeTracks');
+    list.innerHTML = '';
+    var songs = key && window.MFHRY_animeTracks ? window.MFHRY_animeTracks(key) : [];
+    $('animeTrackCount').textContent = songs.length ? '共 ' + songs.length + ' 首，点击即播' : '';
+    if (!songs.length) {
+      var none = document.createElement('p');
+      none.className = 'pg-anime-track-sub';
+      none.textContent = '本站暂未收录该片的主题曲。';
+      list.appendChild(none);
+    }
+    songs.forEach(function (h) {
+      var b = document.createElement('button');
+      b.className = 'pg-anime-track';
+      b.type = 'button';
+      b.setAttribute('aria-label', '播放 ' + (h.zh || h.label));
+      var cover = document.createElement('span');
+      cover.className = 'pg-anime-track-cover';
+      if (h.cover) {
+        var img = document.createElement('img');
+        img.src = h.cover;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        cover.appendChild(img);
+      } else {
+        cover.textContent = '♪';
+      }
+      var copyEl = document.createElement('span');
+      copyEl.className = 'pg-anime-track-copy';
+      var t1 = document.createElement('span');
+      t1.className = 'pg-anime-track-title';
+      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '（' + h.zh + '）' : '');
+      var t2 = document.createElement('span');
+      t2.className = 'pg-anime-track-sub';
+      t2.textContent = h.artist || '本站曲目';
+      copyEl.appendChild(t1);
+      copyEl.appendChild(t2);
+      var play = document.createElement('span');
+      play.className = 'pg-anime-track-play';
+      play.textContent = '▶';
+      play.setAttribute('aria-hidden', 'true');
+      b.appendChild(cover);
+      b.appendChild(copyEl);
+      b.appendChild(play);
+      b.addEventListener('click', function () { animePlayChip(h); });
+      list.appendChild(b);
+    });
+
+    var ul = $('animeTrivia');
+    ul.innerHTML = '';
+    (a.trivia || []).forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s;
+      ul.appendChild(li);
+    });
+
+    var dl = $('animeFacts');
+    dl.innerHTML = '';
+    [['导演', a.director], ['编剧', a.writer], ['首播', a.release], ['地区', a.region], ['类型', a.genre],
+     ['集数', a.episodes], ['制作', a.studio], ['音乐', a.music], ['主要声优', a.cast]].forEach(function (pair) {
+      if (!pair[1]) return;
+      var dt = document.createElement('dt');
+      dt.textContent = pair[0];
+      var dd = document.createElement('dd');
+      dd.textContent = pair[1];
+      dl.appendChild(dt);
+      dl.appendChild(dd);
+    });
+
+    animeModal.hidden = false;
+    document.body.classList.add('pg-anime-open');
+    var panel = animeModal.querySelector('.pg-anime-panel');
+    if (panel) panel.scrollTop = 0;
+    var closeBtn = $('animeClose');
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeAnime() {
+    if (!animeModal || animeModal.hidden) return;
+    animeModal.hidden = true;
+    document.body.classList.remove('pg-anime-open');
+  }
+  function animePlayChip(h) {
+    var t = trackFromChip(h);
+    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.nc) { openNc(h); return; }
+    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    autoResolve(h);
+  }
   if (movieModal) {
     movieModal.addEventListener('click', function (ev) { if (ev.target === movieModal) closeMovie(); });
     var movieCloseBtn = $('movieClose');
     if (movieCloseBtn) movieCloseBtn.addEventListener('click', closeMovie);
   }
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') closeMovie(); });
-  if (player) {                                  /* 播放器内点 🎬 徽标 → 页面弹窗 */
+  if (animeModal) {
+    animeModal.addEventListener('click', function (ev) { if (ev.target === animeModal) closeAnime(); });
+    var animeCloseBtn = $('animeClose');
+    if (animeCloseBtn) animeCloseBtn.addEventListener('click', closeAnime);
+  }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeMovie(); closeAnime(); } });
+  if (player) {                                  /* 播放器内点 🎬/📺 徽标 → 页面弹窗 */
     player.addEventListener('ap-movie-open', function (ev) {
       openMovie(ev.detail && ev.detail.track);
+    });
+    player.addEventListener('ap-anime-open', function (ev) {
+      openAnime(ev.detail && ev.detail.track);
     });
   }
 
@@ -2138,6 +2338,19 @@ body.pg-movie-open{ overflow:hidden; }
             openMovie(h, movie);
           });
           name.appendChild(mb);
+        }
+        var anime = window.MFHRY_animeOf ? window.MFHRY_animeOf(h) : null;
+        if (anime) {                                       /* 动漫主题曲：📺 徽标 → 动画资料 */
+          var ab = document.createElement('button');
+          ab.className = 'pg-anime-badge';
+          ab.type = 'button';
+          ab.textContent = '📺 动漫';
+          ab.setAttribute('aria-label', '查看动漫《' + anime.zh + '》的资料');
+          ab.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            openAnime(h, anime);
+          });
+          name.appendChild(ab);
         }
         var artist = document.createElement('span');
         artist.className = 'pg-song-artist';
