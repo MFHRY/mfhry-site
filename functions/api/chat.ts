@@ -59,31 +59,43 @@ function stripTags(s: string) {
 }
 
 async function webSearch(query: string): Promise<SearchResult[]> {
-  const u = 'https://cn.bing.com/search?q=' + encodeURIComponent(query.slice(0, 180));
-  const res = await fetch(u, {
-    headers: {
-      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
-      accept: 'text/html',
-    },
-    signal: AbortSignal.timeout(9000),
-  });
-  if (!res.ok) return [];
-  const html = await res.text();
-  const out: SearchResult[] = [];
-  // 每个结果块：<li class="b_algo" ...><h2><a href="URL">标题</a></h2>...<p ...>摘要</p>
-  const blocks = html.split(/<li class="b_algo"/).slice(1);
-  for (const block of blocks) {
-    const a = block.match(/<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
-    if (!a) continue;
-    const url = decodeEntities(a[1]);
-    if (!/^https?:\/\//.test(url)) continue;
-    const title = stripTags(a[2]);
-    const p = block.match(/<p[^>]*>([\s\S]*?)<\/p>/);
-    const snippet = p ? stripTags(p[1]).replace(/\s*阅读更多$/, '').slice(0, 300) : '';
-    if (title) out.push({ title, url, snippet });
-    if (out.length >= SEARCH_RESULTS) break;
+  const q = encodeURIComponent(query.slice(0, 180));
+  const urls = [
+    'https://cn.bing.com/search?q=' + q,
+    'https://www.bing.com/search?q=' + q + '&setlang=zh-CN',
+  ];
+  for (const u of urls) {
+    try {
+      const res = await fetch(u, {
+        headers: {
+          'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+          accept: 'text/html,application/xhtml+xml',
+          'accept-language': 'zh-CN,zh;q=0.9',
+        },
+        redirect: 'follow',
+        signal: AbortSignal.timeout(9000),
+      });
+      if (!res.ok) continue;
+      const html = await res.text();
+      const out: SearchResult[] = [];
+      const blocks = html.split(/<li class="b_algo"/).slice(1);
+      for (const block of blocks) {
+        const a = block.match(/<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+        if (!a) continue;
+        const url = decodeEntities(a[1]);
+        if (!/^https?:\/\//.test(url)) continue;
+        const title = stripTags(a[2]);
+        const p = block.match(/<p[^>]*>([\s\S]*?)<\/p>/);
+        const snippet = p ? stripTags(p[1]).replace(/\s*阅读更多$/, '').slice(0, 300) : '';
+        if (title) out.push({ title, url, snippet });
+        if (out.length >= SEARCH_RESULTS) break;
+      }
+      if (out.length) return out;
+    } catch {
+      /* try next source */
+    }
   }
-  return out;
+  return [];
 }
 
 function buildSearchContext(results: SearchResult[]) {
