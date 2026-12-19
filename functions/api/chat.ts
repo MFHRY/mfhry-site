@@ -70,6 +70,18 @@ function toSearchQuery(text: string) {
   return s.slice(0, 60);
 }
 
+// 过滤掉与问题无关的结果（避免 Bing RSS 把天气问题搜到 UPS 运单等无关结果）
+function filterRelevant(query: string, results: SearchResult[]): SearchResult[] {
+  const keywords = toSearchQuery(query)
+    .split(/\s+/)
+    .filter((w) => w.length >= 2);
+  if (!keywords.length) return results;
+  return results.filter((r) => {
+    const blob = (r.title + ' ' + r.snippet).toLowerCase();
+    return keywords.some((k) => blob.includes(k.toLowerCase()));
+  });
+}
+
 async function bingRss(q: string): Promise<SearchResult[]> {
   try {
     const res = await fetch('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&format=rss', {
@@ -97,12 +109,12 @@ async function webSearch(query: string): Promise<SearchResult[]> {
   // 先用精简后的关键词搜；不够就退回原句
   const keys = toSearchQuery(query);
   if (keys && keys !== query.trim()) {
-    const r = await bingRss(keys);
+    const r = filterRelevant(query, await bingRss(keys));
     if (r.length >= 3) return r;
-    const r2 = await bingRss(query.trim().slice(0, 80));
+    const r2 = filterRelevant(query, await bingRss(query.trim().slice(0, 80)));
     return r2.length ? r2 : r;
   }
-  return bingRss(query.trim().slice(0, 80));
+  return filterRelevant(query, await bingRss(query.trim().slice(0, 80)));
 }
 
 function buildSearchContext(results: SearchResult[]) {
