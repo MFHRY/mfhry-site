@@ -1,12 +1,12 @@
 import { r2Bucket } from '../lib/r2';
 
 // 限时公开上传：当前仅对这个窗口开放。
-// 今天（2026-12-16）到明天（2026-12-17），Asia/Shanghai 时间。
+// 2026-12-19 起 30 天，直到 2027-01-18 00:00（Asia/Shanghai）。
 // 不需要口令，每个 IP 最多 5 个文件且累计 100MB，单文件 ≤ 20MB。
 // POST /api/files-upload  multipart/form-data { file }
 
-const WINDOW_START = Date.UTC(2026, 11, 16, -8, 0, 0);        // 2026-12-16 00:00:00 +08:00
-const WINDOW_END = Date.UTC(2026, 11, 18, -8, 0, 0);          // 2026-12-18 00:00:00 +08:00（明天最后一秒）
+const WINDOW_START = Date.UTC(2026, 11, 19, -8, 0, 0);        // 2026-12-19 00:00:00 +08:00
+const WINDOW_END = Date.UTC(2027, 0, 18, -8, 0, 0);           // 2027-01-18 00:00:00 +08:00
 const MAX_FILES = 5;
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_FILE = 20 * 1024 * 1024;
