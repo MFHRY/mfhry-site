@@ -63,7 +63,7 @@ function toSearchQuery(text: string) {
   let s = String(text || '')
     .replace(/https?:\/\/\S+/g, ' ')
     .replace(/[？?！!。.，,、；;：:""''「」『』【】（）()《》<>~\n\r\t]/g, ' ')
-    .replace(/请问|帮我|帮忙|麻烦|一下|我想|想知道|告诉我|给我|请|的|呢|吗|啊|呀|吧|怎么样|怎样|如何|什么|为什么|是多少|有没有|是不是|现在|今天|最近/g, ' ')
+    .replace(/\b(who|is|the|of|a|an|and|or|what|when|where|why|how|do|does|did|can|could|should|would|will|please|help|me|tell|give|i|you|he|she|it|we|they|this|that|these|those|my|your|his|her|its|our|their|am|are|was|were|be|been|being|have|has|had|having|not|no|yes|ok|okay|sure|really|just|only|still|also|then|now|today|here|there|about|into|through|during|before|after|above|below|between|under|again|further|then|once|here|there|when|where|why|how|all|each|few|more|most|other|some|such|own|same|so|than|too|very|s|t|can|will|just|don|should|now|d|ll|m|o|re|ve|y|ain|aren|couldn|didn|doesn|hadn|hasn|haven|isn|ma|mightn|mustn|needn|shan|shouldn|wasn|weren|won|wouldn)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (!s) s = String(text || '').trim();
