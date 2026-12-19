@@ -89,28 +89,39 @@ function filterRelevant(query: string, results: SearchResult[]): SearchResult[] 
   });
 }
 
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
+
 async function bingRss(q: string): Promise<SearchResult[]> {
-  try {
-    const res = await fetch('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&format=rss', {
-      headers: { 'user-agent': 'Mozilla/5.0', accept: 'application/rss+xml, application/xml, text/xml' },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return [];
-    const xml = await res.text();
-    const out: SearchResult[] = [];
-    const items = xml.split(/<item>/).slice(1);
-    for (const it of items) {
-      const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
-      const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
-      const desc = stripTags((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '').slice(0, 300);
-      if (title && /^https?:\/\//.test(link)) out.push({ title, url: link, snippet: desc });
-      if (out.length >= SEARCH_RESULTS) break;
+  const tries = 3;
+  let last: any;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&format=rss', {
+        headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) { last = 'HTTP ' + res.status; await sleep(1200); continue; }
+      const xml = await res.text();
+      const out: SearchResult[] = [];
+      const items = xml.split(/<item>/).slice(1);
+      for (const it of items) {
+        const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+        const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
+        const desc = stripTags((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '').slice(0, 300);
+        if (title && /^https?:\/\//.test(link)) out.push({ title, url: link, snippet: desc });
+        if (out.length >= SEARCH_RESULTS) break;
+      }
+      if (out.length) return out;
+      last = 'empty';
+    } catch (e: any) {
+      last = String(e?.message || e);
     }
-    return out;
-  } catch {
-    return [];
+    await sleep(1200);
   }
+  return [];
 }
+
+function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
 
 async function webSearch(query: string): Promise<SearchResult[]> {
   // 先用精简后的关键词搜；不够就退回原句
