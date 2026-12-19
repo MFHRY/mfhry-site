@@ -2,14 +2,15 @@
 // API Key 只存 Cloudflare Pages 环境变量（AI_API_KEY）里，绝不返回给前端。
 //
 // 环境变量：
-//   AI_API_KEY    必填，接口密钥（如 DeepSeek / OpenAI / 通义千问的 key）
-//   AI_API_BASE   可选，默认 https://api.deepseek.com
-//   AI_MODEL      可选，默认 deepseek-chat
-//   AI_SYSTEM     可选，系统提示词
-//   AI_MAX_TOKENS 可选，默认 2048
+//   AI_API_KEY     必填，接口密钥
+//   AI_API_BASE    可选，默认 https://api.hcnsec.cn/v1
+//   AI_MODEL       可选，默认 Qwen3.8-27B（实测最快且三题全过）
+//   AI_SYSTEM      可选，系统提示词
+//   AI_MAX_TOKENS  可选，默认 4096
 //   AI_DAILY_LIMIT 可选，每个 IP 每天最多提问次数，默认 40
 //
-// POST /api/chat  { messages: [{ role: 'user'|'assistant', content: '...' }] }
+// POST /api/chat  { messages: [...], model?: 'Qwen3.8-27B' }
+// GET  /api/chat  -> 返回可用模型列表（供前端切换）
 
 const json = (data: any, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -19,7 +20,14 @@ const json = (data: any, status = 200) =>
 
 const MAX_MESSAGES = 30;
 const MAX_MESSAGE_LEN = 4000;
-const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手。回答简洁、友好，默认用中文，除非用户用别的语言提问。';
+const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。';
+
+// 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
+const MODELS = [
+  { id: 'Qwen3.8-27B', label: '快速 · Qwen3.8-27B' },
+  { id: 'qwen4-35b-a3b', label: '均衡 · qwen4-35b-a3b' },
+  { id: 'Qwen3.6-35B-A3B', label: '详细 · Qwen3.6-35B-A3B' },
+];
 
 const ipOf = (req: Request) =>
   req.headers.get('CF-Connecting-IP') || req.headers.get('x-forwarded-for') || 'unknown';
@@ -72,11 +80,13 @@ export const onRequestPost = async ({ env, request }: any) => {
       }));
     if (!messages.length) return json({ error: '没有有效的消息' }, 400);
 
-    const base = String(env.AI_API_BASE || 'https://api.deepseek.com').replace(/\/+$/, '');
-    const model = String(env.AI_MODEL || 'deepseek-chat');
+    const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
+    const requested = typeof body?.model === 'string' ? body.model : '';
+    const model = MODELS.some((m) => m.id === requested) ? requested : String(env.AI_MODEL || MODELS[0].id);
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
 
-    const upstream = await fetch(base + '/v1/chat/completions', {
+    const started = Date.now();
+    const upstream = await fetch(base + '/chat/completions', {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -86,7 +96,7 @@ export const onRequestPost = async ({ env, request }: any) => {
         model,
         messages: [{ role: 'system', content: system }, ...messages],
         temperature: 0.7,
-        max_tokens: Number(env.AI_MAX_TOKENS || 2048),
+        max_tokens: Number(env.AI_MAX_TOKENS || 4096),
         stream: false,
       }),
       signal: AbortSignal.timeout(60000),
@@ -116,11 +126,11 @@ export const onRequestPost = async ({ env, request }: any) => {
       /* 计数失败不影响回复 */
     }
 
-    return json({ ok: true, reply });
+    return json({ ok: true, reply, model, ms: Date.now() - started });
   } catch (e: any) {
     return json({ error: 'AI 出错了：' + (e?.message || '未知错误') }, 500);
   }
 };
 
 export const onRequestGet = async ({ env }: any) =>
-  json({ configured: !!env.AI_API_KEY, model: env.AI_MODEL || 'deepseek-chat' });
+  json({ configured: !!env.AI_API_KEY, models: MODELS, defaultModel: env.AI_MODEL || MODELS[0].id });
