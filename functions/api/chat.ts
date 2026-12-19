@@ -81,59 +81,90 @@ export const onRequestPost = async ({ env, request }: any) => {
     if (!messages.length) return json({ error: '没有有效的消息' }, 400);
 
     const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
-    const requested = typeof body?.model === 'string' ? body.model : '';
-    const model = MODELS.some((m) => m.id === requested) ? requested : String(env.AI_MODEL || MODELS[0].id);
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
-
+    const maxTokens = Number(env.AI_MAX_TOKENS || 4096);
     const started = Date.now();
-    const payload = JSON.stringify({
-      model,
-      messages: [{ role: 'system', content: system }, ...messages],
-      temperature: 0.7,
-      max_tokens: Number(env.AI_MAX_TOKENS || 4096),
-      stream: false,
-    });
 
-    // 上游转发站偶发 522/超时，自动重试一次（总耗时上限控制在 ~50s 内）
-    let data: any = null;
-    let lastErr = '';
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const remain = 50000 - (Date.now() - started);
-      if (remain <= 3000) break;
-      try {
-        const upstream = await fetch(base + '/chat/completions', {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: 'Bearer ' + env.AI_API_KEY,
-          },
-          body: payload,
-          signal: AbortSignal.timeout(Math.min(45000, remain)),
-        });
-        const text = await upstream.text();
-        if (!upstream.ok) {
-          lastErr = 'HTTP ' + upstream.status + ' ' + text.slice(0, 200);
-          continue; // 5xx / 522 重试
-        }
+    // 三个模型并发请求（hedged request）：谁先成功返回就用谁的回答，其余取消。
+    // 上游转发站偶发 522 / 连接重置，多路并发能大幅降低失败率并自动选最快。
+    const makePayload = (m: string) =>
+      JSON.stringify({
+        model: m,
+        messages: [{ role: 'system', content: system }, ...messages],
+        temperature: 0.7,
+        max_tokens: maxTokens,
+        stream: false,
+      });
+
+    type Attempt = { model: string; ok: true; content: string } | { model: string; ok: false; err: string };
+
+    function raceModel(model: string, controller: AbortController): Promise<Attempt> {
+      const run = async (): Promise<Attempt> => {
         try {
-          data = JSON.parse(text);
-        } catch {
-          lastErr = '返回格式不对';
-          continue;
+          const upstream = await fetch(base + '/chat/completions', {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              authorization: 'Bearer ' + env.AI_API_KEY,
+            },
+            body: makePayload(model),
+            signal: AbortSignal.any([AbortSignal.timeout(45000), controller.signal]),
+          });
+          const text = await upstream.text();
+          if (!upstream.ok) return { model, ok: false, err: 'HTTP ' + upstream.status };
+          let data: any;
+          try {
+            data = JSON.parse(text);
+          } catch {
+            return { model, ok: false, err: 'bad-json' };
+          }
+          const content = data?.choices?.[0]?.message?.content?.trim();
+          if (!content) return { model, ok: false, err: 'empty' };
+          return { model, ok: true, content };
+        } catch (e: any) {
+          return { model, ok: false, err: String(e?.message || e) };
         }
-        if (data?.choices?.[0]?.message?.content?.trim()) break;
-        lastErr = '没有返回内容';
-        data = null;
-      } catch (e: any) {
-        lastErr = String(e?.message || e);
-      }
+      };
+      // 每个模型最多两条并发：一条主请求，一条 3 秒后还没结果就补发的备份请求（同一模型可能由不同上游节点处理）
+      return new Promise<Attempt>((resolve) => {
+        let pending = 0;
+        let settled = false;
+        const finish = (r: Attempt) => {
+          if (settled) return;
+          settled = true;
+          resolve(r);
+        };
+        const onDone = (r: Attempt) => {
+          if (r.ok) finish(r);
+          else if (--pending <= 0) finish(r);
+        };
+        const fire = () => {
+          pending++;
+          run().then(onDone);
+        };
+        fire();
+        setTimeout(() => {
+          if (!settled) fire();
+        }, 3000);
+      });
     }
 
-    if (!data) {
+    // 选定模型优先，但三个模型都并发；只要任意一个先成功就用它
+    const chosen = typeof body?.model === 'string' && MODELS.some((m) => m.id === body.model)
+      ? body.model
+      : String(env.AI_MODEL || MODELS[0].id);
+    const order = [chosen, ...MODELS.map((m) => m.id).filter((id) => id !== chosen)];
+    const controller = new AbortController();
+    const winner = await Promise.race(order.map((m) => raceModel(m, controller)));
+    // 取消其余还在进行的请求
+    controller.abort();
+
+    if (!winner.ok) {
       // 注意：Cloudflare 会把 5xx 响应的 JSON 替换成纯文本 error code，所以用 424 携带真实错误
-      return json({ error: 'AI 服务暂时不可用，请稍后再试', detail: lastErr.slice(0, 300) }, 424);
+      return json({ error: 'AI 服务暂时不可用，请稍后再试', detail: winner.err.slice(0, 300) }, 424);
     }
-    const reply = data.choices[0].message.content.trim();
+    const reply = winner.content;
+    const model = winner.model;
 
     // 计数 +1
     try {
