@@ -873,6 +873,29 @@ window.MFHRY_ANIMES = {
       '“物语系列”的开篇之作，以独特的演出风格闻名。'
     ]
   },
+  /* 灵能百分百 */
+  'mobpsycho': {
+    title: 'モブサイコ100', zh: '灵能百分百', year: 2016,
+    release: '2016-07-12（日本）', region: '日本', genre: '动画 / 喜剧 / 奇幻 / 战斗',
+    studio: 'BONES', director: '立川让', music: '川田瑠夏',
+    cast: '伊藤节生、樱井孝宏、种崎敦美、入野自由、藤原夏海',
+    synopsis: [
+      '中学生影山茂夫拥有超强念力，外表平平无奇，却总在情绪临界点爆发出惊人力量。',
+      '他与师父灵幻新隆及各类伙伴一起，用能力解决各种事件，也在成长中学会与自我和解。'
+    ],
+    trivia: [
+      'ONE 原作，BONES 制作，2016 年首播，作画与演出极具张力。',
+      'MOB CHOIR《99》作为第一季片头曲，成为经典动漫 OP。'
+    ]
+  },
+  /* 白银之城 */
+  'silverhex': {
+    title: '白銀の城', zh: '白银之城', year: 2025,
+    region: '中国', genre: '动画 / 奇幻',
+    synopsis: [
+      '《白银之城》灰姑娘印象曲。'
+    ]
+  },
 };
 
 
@@ -882,7 +905,7 @@ window.MFHRY_ANIME_THEMES = [
   /* 某科学的超电磁炮 */
   { anime: 'railgun', labels: ['only my railgun', 'LEVEL5-judgelight-', 'only my railgun -15th Anniversary version-'] },
   /* 新世纪福音战士 */
-  { anime: 'evangelion', labels: ['残酷な天使のテーゼ', '残酷な天使のテーゼ (Director\'s Edit.Version)', '残酷な天使のテーゼ (OFF VOCAL Version)', '残酷な天使のテーゼ 2009VERSION', '残酷な天使のテーゼ <Director\'s Edit. Version II>', '魂のルフラン', 'One Last Kiss', 'One Last Kiss (Live Version)'] },
+  { anime: 'evangelion', labels: ['残酷な天使のテーゼ', '残酷な天使のテーゼ (Director\'s Edit.Version)', '残酷な天使のテーゼ (OFF VOCAL Version)', '残酷な天使のテーゼ 2009VERSION', '残酷な天使のテーゼ <Director\'s Edit. Version II>', '魂のルフラン', 'One Last Kiss', 'One Last Kiss (Live Version)', 'Cruel Angel\'s Thesis (Neon Genesis Evangelion)'] },
   /* 数码宝贝 */
   { anime: 'digimon', labels: ['Butter-Fly', 'Butterfly (Upswing Mix)'] },
   /* 火影忍者疾风传 */
@@ -910,7 +933,7 @@ window.MFHRY_ANIME_THEMES = [
   /* 葬送的芙莉莲 */
   { anime: 'frieren', labels: ['勇者'] },
   /* 四月是你的谎言 */
-  { anime: 'yourlie', labels: ['光るなら-TV SIZE-'] },
+  { anime: 'yourlie', labels: ['光るなら-TV SIZE-', '光るなら'] },
   /* 轻音少女 (kon) */
   { anime: 'kon', labels: ['sweets parade', 'Don\'t say \"lazy\" (5nin Ver.)', 'Don\'t say \"lazy\" [5人Ver.]', 'Singing!', 'Come with Me!!(唯・澪・律・紬・梓・憂・和・純Mix)', '翼をください'] },
   /* 药屋少女的呢喃 */
@@ -940,7 +963,7 @@ window.MFHRY_ANIME_THEMES = [
   /* 主播女孩重度依赖 */
   { anime: 'internetangel', labels: ['INTERNET ANGEL'] },
   /* BEASTARS */
-  { anime: 'beastars', labels: ['怪物'] },
+  { anime: 'beastars', labels: ['怪物', 'Monster'] },
   /* 鹿角 */
   { anime: 'kaku-den', labels: ['シカ色デイズ'] },
   /* Ave Mujica */
@@ -1012,6 +1035,10 @@ window.MFHRY_ANIME_THEMES = [
   { anime: 'bluelock', labels: ['Blue'] },
   /* 化物语 */
   { anime: 'bakemonogatari', labels: ['恋愛サーキュレーション'] },
+  /* 灵能百分百 */
+  { anime: 'mobpsycho', labels: ['99'] },
+  /* 白银之城 */
+  { anime: 'silverhex', labels: ['Ash 灰烬'] },
 ];
 
 function mfhryAnimeThemeOf(track) {
