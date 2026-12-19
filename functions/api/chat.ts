@@ -1,4 +1,4 @@
-// AI 聊天代理：浏览器不直连 AI 服务商，所有请求经服务端中转。
+// AI 聊天代理（流式 + 联网搜索 + 思考过程）：浏览器不直连 AI 服务商，所有请求经服务端中转。
 // API Key 只存 Cloudflare Pages 环境变量（AI_API_KEY）里，绝不返回给前端。
 //
 // 环境变量：
@@ -9,18 +9,19 @@
 //   AI_MAX_TOKENS  可选，默认 4096
 //   AI_DAILY_LIMIT 可选，每个 IP 每天最多提问次数，默认 40
 //
-// POST /api/chat  { messages: [...], model?: 'Qwen3.8-27B' }
+// POST /api/chat  { messages: [...], model?: 'Qwen3.8-27B', web?: boolean }
+//   返回 text/event-stream：
+//     event: stage     data: {"stage":"searching"} | {"stage":"thinking","results":[{title,url,snippet}]}
+//     event: reasoning data: {"text":"..."}   思考过程增量
+//     event: delta     data: {"text":"..."}   回答增量
+//     event: done      data: {model, ms}
+//     event: error     data: {error, detail}
 // GET  /api/chat  -> 返回可用模型列表（供前端切换）
-
-const json = (data: any, status = 200) =>
-  new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-  });
 
 const MAX_MESSAGES = 30;
 const MAX_MESSAGE_LEN = 4000;
 const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。';
+const SEARCH_RESULTS = 5;
 
 // 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
 const MODELS = [
@@ -28,6 +29,12 @@ const MODELS = [
   { id: 'qwen4-35b-a3b', label: '均衡 · qwen4-35b-a3b' },
   { id: 'Qwen3.6-35B-A3B', label: '详细 · Qwen3.6-35B-A3B' },
 ];
+
+const json = (data: any, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
 
 const ipOf = (req: Request) =>
   req.headers.get('CF-Connecting-IP') || req.headers.get('x-forwarded-for') || 'unknown';
@@ -37,6 +44,58 @@ async function hashIp(env: any, ip: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '\n' + ip));
   return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+// ---------- 网页搜索（把搜索结果注入对话上下文，让模型能“联网”） ----------
+type SearchResult = { title: string; url: string; snippet: string };
+
+function decodeEntities(s: string) {
+  return s
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'")
+    .replace(/&#\d+;/g, (m) => { const n = Number(m.slice(2, -1)); return n ? String.fromCharCode(n) : ''; });
+}
+function stripTags(s: string) {
+  return decodeEntities(s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+}
+
+async function webSearch(query: string): Promise<SearchResult[]> {
+  const u = 'https://cn.bing.com/search?q=' + encodeURIComponent(query.slice(0, 180));
+  const res = await fetch(u, {
+    headers: {
+      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36',
+      accept: 'text/html',
+    },
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!res.ok) return [];
+  const html = await res.text();
+  const out: SearchResult[] = [];
+  // 每个结果块：<li class="b_algo" ...><h2><a href="URL">标题</a></h2>...<p ...>摘要</p>
+  const blocks = html.split(/<li class="b_algo"/).slice(1);
+  for (const block of blocks) {
+    const a = block.match(/<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+    if (!a) continue;
+    const url = decodeEntities(a[1]);
+    if (!/^https?:\/\//.test(url)) continue;
+    const title = stripTags(a[2]);
+    const p = block.match(/<p[^>]*>([\s\S]*?)<\/p>/);
+    const snippet = p ? stripTags(p[1]).replace(/\s*阅读更多$/, '').slice(0, 300) : '';
+    if (title) out.push({ title, url, snippet });
+    if (out.length >= SEARCH_RESULTS) break;
+  }
+  return out;
+}
+
+function buildSearchContext(results: SearchResult[]) {
+  const lines = results.map((r, i) => `[${i + 1}] ${r.title}\n${r.url}\n${r.snippet}`);
+  return (
+    '以下是网页搜索结果，请参考它们回答用户的问题；如果结果与问题无关可忽略，并注明信息可能过时：\n' +
+    lines.join('\n\n')
+  );
+}
+
+// ---------- 上游流式竞速 ----------
+type Winner = { ok: true; model: string; reader: ReadableStreamDefaultReader<Uint8Array>; first: Uint8Array } | { ok: false; model: string; err: string };
 
 export const onRequestPost = async ({ env, request }: any) => {
   try {
@@ -55,19 +114,11 @@ export const onRequestPost = async ({ env, request }: any) => {
       const row: any = await env.DB.prepare('SELECT count FROM ai_usage WHERE ip = ? AND day = ?')
         .bind(ipHash, today)
         .first();
-      if ((row?.count || 0) >= limit) {
-        return json({ error: '今天提问次数用完啦，明天再来～' }, 429);
-      }
-    } catch {
-      /* D1 不可用时不拦住聊天，只是不限额 */
-    }
+      if ((row?.count || 0) >= limit) return json({ error: '今天提问次数用完啦，明天再来～' }, 429);
+    } catch { /* D1 不可用时不拦住聊天 */ }
 
     let body: any;
-    try {
-      body = await request.json();
-    } catch {
-      return json({ error: '请求格式不对' }, 400);
-    }
+    try { body = await request.json(); } catch { return json({ error: '请求格式不对' }, 400); }
     const raw = Array.isArray(body?.messages) ? body.messages : [];
     if (!raw.length) return json({ error: '没有问题' }, 400);
 
@@ -84,100 +135,165 @@ export const onRequestPost = async ({ env, request }: any) => {
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
     const maxTokens = Number(env.AI_MAX_TOKENS || 4096);
     const started = Date.now();
+    const wantWeb = body?.web !== false;
 
-    // 三个模型并发请求（hedged request）：谁先成功返回就用谁的回答，其余取消。
-    // 上游转发站偶发 522 / 连接重置，多路并发能大幅降低失败率并自动选最快。
-    const makePayload = (m: string) =>
-      JSON.stringify({
-        model: m,
-        messages: [{ role: 'system', content: system }, ...messages],
-        temperature: 0.7,
-        max_tokens: maxTokens,
-        stream: false,
-      });
-
-    type Attempt = { model: string; ok: true; content: string } | { model: string; ok: false; err: string };
-
-    function raceModel(model: string, controller: AbortController): Promise<Attempt> {
-      const run = async (): Promise<Attempt> => {
-        try {
-          const upstream = await fetch(base + '/chat/completions', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-              authorization: 'Bearer ' + env.AI_API_KEY,
-            },
-            body: makePayload(model),
-            signal: AbortSignal.any([AbortSignal.timeout(45000), controller.signal]),
-          });
-          const text = await upstream.text();
-          if (!upstream.ok) return { model, ok: false, err: 'HTTP ' + upstream.status };
-          let data: any;
-          try {
-            data = JSON.parse(text);
-          } catch {
-            return { model, ok: false, err: 'bad-json' };
-          }
-          const content = data?.choices?.[0]?.message?.content?.trim();
-          if (!content) return { model, ok: false, err: 'empty' };
-          return { model, ok: true, content };
-        } catch (e: any) {
-          return { model, ok: false, err: String(e?.message || e) };
-        }
-      };
-      // 每个模型最多两条并发：一条主请求，一条 3 秒后还没结果就补发的备份请求（同一模型可能由不同上游节点处理）
-      return new Promise<Attempt>((resolve) => {
-        let pending = 0;
-        let settled = false;
-        const finish = (r: Attempt) => {
-          if (settled) return;
-          settled = true;
-          resolve(r);
-        };
-        const onDone = (r: Attempt) => {
-          if (r.ok) finish(r);
-          else if (--pending <= 0) finish(r);
-        };
-        const fire = () => {
-          pending++;
-          run().then(onDone);
-        };
-        fire();
-        setTimeout(() => {
-          if (!settled) fire();
-        }, 3000);
-      });
-    }
-
-    // 选定模型优先，但三个模型都并发；只要任意一个先成功就用它
     const chosen = typeof body?.model === 'string' && MODELS.some((m) => m.id === body.model)
       ? body.model
       : String(env.AI_MODEL || MODELS[0].id);
     const order = [chosen, ...MODELS.map((m) => m.id).filter((id) => id !== chosen)];
-    const controller = new AbortController();
-    const winner = await Promise.race(order.map((m) => raceModel(m, controller)));
-    // 取消其余还在进行的请求
-    controller.abort();
 
-    if (!winner.ok) {
-      // 注意：Cloudflare 会把 5xx 响应的 JSON 替换成纯文本 error code，所以用 424 携带真实错误
-      return json({ error: 'AI 服务暂时不可用，请稍后再试', detail: winner.err.slice(0, 300) }, 424);
-    }
-    const reply = winner.content;
-    const model = winner.model;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async start(out) {
+        const send = (event: string, data: any) => {
+          out.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+        };
+        const controllers: Record<string, AbortController> = {};
+        try {
+          let sysPrompt = system;
 
-    // 计数 +1
-    try {
-      await env.DB.prepare(
-        'INSERT INTO ai_usage (ip, day, count) VALUES (?, ?, 1) ON CONFLICT(ip, day) DO UPDATE SET count = count + 1'
-      )
-        .bind(ipHash, today)
-        .run();
-    } catch {
-      /* 计数失败不影响回复 */
-    }
+          // 1) 联网搜索
+          if (wantWeb) {
+            send('stage', { stage: 'searching' });
+            try {
+              const lastUser = [...messages].reverse().find((m) => m.role === 'user');
+              const q = (lastUser?.content || '').trim();
+              if (q) {
+                const results = await webSearch(q);
+                if (results.length) {
+                  sysPrompt += '\n\n' + buildSearchContext(results);
+                  send('stage', { stage: 'thinking', results, count: results.length });
+                } else {
+                  send('stage', { stage: 'thinking', results: [] });
+                }
+              } else {
+                send('stage', { stage: 'thinking' });
+              }
+            } catch {
+              send('stage', { stage: 'thinking' });
+            }
+          } else {
+            send('stage', { stage: 'thinking' });
+          }
 
-    return json({ ok: true, reply, model, ms: Date.now() - started });
+          // 2) 并发打开三个模型的流，谁先产出第一个有效 chunk 就用谁
+          const fullMessages = [{ role: 'system', content: sysPrompt }, ...messages];
+          let settled = false;
+
+          const winner: Winner = await new Promise<Winner>((resolve) => {
+            const finish = (r: Winner) => { if (!settled) { settled = true; resolve(r); } };
+            let failed = 0;
+            for (const m of order) {
+              const ctrl = new AbortController();
+              controllers[m] = ctrl;
+              (async () => {
+                try {
+                  const upstream = await fetch(base + '/chat/completions', {
+                    method: 'POST',
+                    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.AI_API_KEY },
+                    body: JSON.stringify({ model: m, messages: fullMessages, temperature: 0.7, max_tokens: maxTokens, stream: true }),
+                    signal: AbortSignal.any([AbortSignal.timeout(45000), ctrl.signal]),
+                  });
+                  if (!upstream.ok || !upstream.body) {
+                    failed++;
+                    if (failed === order.length) finish({ ok: false, model: m, err: 'HTTP ' + upstream.status });
+                    return;
+                  }
+                  const reader = upstream.body.getReader();
+                  const first = await reader.read();
+                  if (first.done) {
+                    failed++;
+                    if (failed === order.length) finish({ ok: false, model: m, err: 'empty' });
+                    return;
+                  }
+                  finish({ ok: true, model: m, reader, first: first.value });
+                } catch (e: any) {
+                  failed++;
+                  if (failed === order.length) finish({ ok: false, model: m, err: String(e?.message || e) });
+                }
+              })();
+            }
+          });
+
+          if (!winner.ok) {
+            Object.values(controllers).forEach((c) => { try { c.abort(); } catch {} });
+            send('error', { error: 'AI 服务暂时不可用，请稍后再试', detail: String(winner.err || '').slice(0, 200) });
+            out.close();
+            return;
+          }
+          // 取消其它模型的请求，保留赢家的
+          for (const [m, c] of Object.entries(controllers)) {
+            if (m !== winner.model) { try { c.abort(); } catch {} }
+          }
+
+          // 读取 winner 的 SSE 流并转发
+          const reader = winner.reader;
+          const dec = new TextDecoder();
+          let buf = '';
+          const consume = (chunk: Uint8Array | undefined) => {
+            if (chunk) buf += dec.decode(chunk, { stream: true });
+          };
+          consume(winner.first);
+          let reply = '';
+          let usedModel = winner.model;
+
+          const flushLines = () => {
+            let idx;
+            while ((idx = buf.indexOf('\n')) >= 0) {
+              const line = buf.slice(0, idx).trim();
+              buf = buf.slice(idx + 1);
+              if (!line.startsWith('data:')) continue;
+              const payload = line.slice(5).trim();
+              if (payload === '[DONE]') continue;
+              try {
+                const j = JSON.parse(payload);
+                const delta = j?.choices?.[0]?.delta || {};
+                if (delta.reasoning_content) send('reasoning', { text: delta.reasoning_content });
+                if (delta.content) { reply += delta.content; send('delta', { text: delta.content }); }
+                if (j?.model) usedModel = j.model;
+              } catch { /* 忽略解析失败的行 */ }
+            }
+          };
+
+          flushLines();
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            consume(value);
+            flushLines();
+          }
+
+          if (!reply.trim()) {
+            send('error', { error: 'AI 服务暂时不可用，请稍后再试', detail: 'empty reply' });
+            out.close();
+            return;
+          }
+
+          // 计数 +1
+          try {
+            await env.DB.prepare(
+              'INSERT INTO ai_usage (ip, day, count) VALUES (?, ?, 1) ON CONFLICT(ip, day) DO UPDATE SET count = count + 1'
+            ).bind(ipHash, today).run();
+          } catch { /* ignore */ }
+
+          send('done', { model: usedModel, ms: Date.now() - started });
+          out.close();
+        } catch (e: any) {
+          try { send('error', { error: 'AI 出错了：' + (e?.message || '未知错误') }); out.close(); } catch {}
+        } finally {
+          Object.values(controllers).forEach((c) => { try { c.abort(); } catch {} });
+        }
+      },
+    });
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'content-type': 'text/event-stream; charset=utf-8',
+        'cache-control': 'no-cache, no-store, max-age=0',
+        'x-accel-buffering': 'no',
+      },
+    });
   } catch (e: any) {
     return json({ error: 'AI 出错了：' + (e?.message || '未知错误') }, 424);
   }

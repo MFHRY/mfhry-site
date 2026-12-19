@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="AI 聊天" description="和 MFHRY 网站内置的 AI 助手聊天。支持多模型切换，密钥只在服务端，浏览器永远看不到。">
+<Base title="AI 聊天" description="和 MFHRY 网站内置的 AI 助手聊天。支持联网搜索、显示思考过程、多模型并发竞速，密钥只在服务端。">
   <div class="ai-page">
     <aside class="ai-side">
       <button id="newChat" class="ai-new" type="button">
@@ -21,10 +21,16 @@ import Base from '../layouts/Base.astro';
             <p class="ai-sub" id="aiStatus">已就绪</p>
           </div>
         </div>
-        <label class="ai-model-wrap">
-          <span class="ai-model-label">模型</span>
-          <select id="modelSel" class="ai-model"></select>
-        </label>
+        <div class="ai-top-right">
+          <label class="ai-web-toggle" title="开启后会先搜索网页，再把结果交给 AI">
+            <input id="webToggle" type="checkbox" checked />
+            <span>🌐 联网</span>
+          </label>
+          <label class="ai-model-wrap">
+            <span class="ai-model-label">模型</span>
+            <select id="modelSel" class="ai-model"></select>
+          </label>
+        </div>
       </div>
 
       <div id="chatLog" class="ai-log" aria-live="polite"></div>
@@ -100,6 +106,9 @@ import Base from '../layouts/Base.astro';
     }
     .ai-brand h1 { margin: 0; font-size: 17px; }
     .ai-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted, #888); }
+    .ai-top-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    .ai-web-toggle { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg, #333); cursor: pointer; user-select: none; }
+    .ai-web-toggle input { accent-color: #6366f1; width: 15px; height: 15px; cursor: pointer; }
     .ai-model-wrap { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted, #888); }
     .ai-model {
       font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 9px;
@@ -125,7 +134,6 @@ import Base from '../layouts/Base.astro';
     }
     .ai-msg.user .ai-bubble { background: #3b82f6; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
     .ai-msg.assistant .ai-bubble { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg, #222); border-bottom-left-radius: 4px; }
-    .ai-msg.assistant .ai-bubble.thinking { opacity: .75; }
     .ai-bubble pre {
       background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px;
       overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 8px 0;
@@ -143,6 +151,46 @@ import Base from '../layouts/Base.astro';
     .ai-bubble th,.ai-bubble td { border: 1px solid var(--border, #ddd); padding: 5px 9px; }
     .ai-bubble blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid #93c5fd; color: var(--muted, #666); }
     .ai-bubble hr { border: 0; border-top: 1px solid var(--border, #ddd); margin: 10px 0; }
+
+    /* 阶段指示：搜索网络中… / 思考中… */
+    .ai-stage {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 13px; color: var(--muted, #888);
+    }
+    .ai-stage .spin {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid color-mix(in srgb, var(--fg) 18%, transparent);
+      border-top-color: #6366f1; animation: aispin .8s linear infinite;
+    }
+    @keyframes aispin { to { transform: rotate(360deg); } }
+    .ai-search-results { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .ai-search-item {
+      padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.5;
+      background: color-mix(in srgb, var(--fg) 5%, transparent);
+    }
+    .ai-search-item a { color: #6366f1; font-weight: 600; text-decoration: none; }
+    .ai-search-item a:hover { text-decoration: underline; }
+    .ai-search-item .s { display: block; color: var(--muted, #888); margin-top: 2px; }
+
+    /* 思考过程折叠块 */
+    details.ai-think {
+      margin: 0 0 10px; border-radius: 10px;
+      background: color-mix(in srgb, var(--fg) 4%, transparent);
+      border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent);
+      font-size: 12.5px;
+    }
+    details.ai-think summary {
+      cursor: pointer; padding: 7px 12px; color: var(--muted, #888);
+      list-style: none; user-select: none;
+    }
+    details.ai-think summary::-webkit-details-marker { display: none; }
+    details.ai-think summary::before { content: '▸ '; }
+    details.ai-think[open] summary::before { content: '▾ '; }
+    details.ai-think .body {
+      padding: 0 12px 10px; color: var(--muted, #888); line-height: 1.6;
+      white-space: pre-wrap; word-break: break-word;
+      max-height: 220px; overflow-y: auto;
+    }
     .cursor-blink { display: inline-block; width: 8px; height: 15px; background: #6366f1; vertical-align: -2px; margin-left: 2px; border-radius: 1px; animation: aiblink 1s steps(2) infinite; }
     @keyframes aiblink { 50% { opacity: 0; } }
 
@@ -172,6 +220,7 @@ import Base from '../layouts/Base.astro';
       .ai-page { grid-template-columns: 1fr; height: calc(100vh - 170px); }
       .ai-side { display: none; }
       .ai-model { max-width: 140px; }
+      .ai-top-right { gap: 8px; }
     }
   </style>
 
@@ -186,8 +235,9 @@ import Base from '../layouts/Base.astro';
       var listEl = document.getElementById('chatList');
       var modelSel = document.getElementById('modelSel');
       var statusEl = document.getElementById('aiStatus');
-      var KEYS = 'mfhry_ai_chats_v2';
-      var curKey = 'mfhry_ai_cur_v2';
+      var webToggle = document.getElementById('webToggle');
+      var KEYS = 'mfhry_ai_chats_v3';
+      var curKey = 'mfhry_ai_cur_v3';
       var chats = {};      // { id: { title, messages, ts } }
       var curId = '';
       var busy = false;
@@ -224,7 +274,6 @@ import Base from '../layouts/Base.astro';
       function mdToHtml(raw) {
         var src = esc(raw || '');
         var blocks = [];
-        // fenced code
         src = src.replace(/```([\s\S]*?)```/g, function (_, code) {
           var lines = code.replace(/^\n/, '').split('\n');
           var lang = (lines[0] && /^[a-zA-Z0-9_+-]{1,20}$/.test(lines[0]) && lines.length > 1) ? lines.shift() : '';
@@ -299,19 +348,49 @@ import Base from '../layouts/Base.astro';
             '<div class="ai-empty">' +
             '<div class="big">✨</div>' +
             '<h2 style="margin:0 0 6px;font-size:18px;color:var(--fg,#222)">你好，我是小 M</h2>' +
-            '<p style="margin:0">mfhry.store 的 AI 助手，可以聊聊天、写代码、解数学题。<br>问我点什么吧 👇</p>' +
+            '<p style="margin:0">mfhry.store 的 AI 助手，可以联网搜索、聊聊天、写代码、解数学题。<br>问我点什么吧 👇</p>' +
             '</div>';
           return;
         }
         logEl.innerHTML = msgs.map(function (m) {
           var ava = m.role === 'user' ? '你' : 'M';
-          var body = m.role === 'user' ? esc(m.content) : mdToHtml(m.content);
+          var body = m.role === 'user' ? esc(m.content) : renderAssistant(m);
           return '<div class="ai-msg ' + m.role + '">' +
             '<span class="ai-ava">' + ava + '</span>' +
-            '<div class="ai-bubble' + (m.pending ? ' thinking' : '') + '">' + (m.pending ? '思考中…' : body) + '</div>' +
+            '<div class="ai-bubble">' + body + '</div>' +
             '</div>';
         }).join('');
         logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function renderAssistant(m) {
+        var html = '';
+        // 搜索阶段
+        if (m.stage === 'searching') {
+          html += '<div class="ai-stage"><span class="spin"></span>搜索网络中…</div>';
+        }
+        if (m.webResults && m.webResults.length) {
+          html += '<details class="ai-think" open><summary>🌐 联网搜索 · ' + m.webResults.length + ' 条结果</summary><div class="ai-search-results">' +
+            m.webResults.map(function (r) {
+              return '<div class="ai-search-item"><a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + '</a>' +
+                (r.snippet ? '<span class="s">' + esc(r.snippet) + '</span>' : '') + '</div>';
+            }).join('') + '</div></details>';
+        }
+        // 思考过程
+        if (m.reasoning) {
+          html += '<details class="ai-think"' + (m.thinking ? ' open' : '') + '><summary>' + (m.thinking ? '🧠 正在思考…' : '🧠 思考过程') + '</summary><div class="body">' + esc(m.reasoning) + '</div></details>';
+        }
+        // 阶段提示（还没出内容时）
+        if (!m.content && (m.stage === 'thinking' || m.thinking)) {
+          if (m.stage !== 'searching') html += '<div class="ai-stage"><span class="spin"></span>思考中…</div>';
+        }
+        // 回答正文
+        if (m.content) {
+          html += mdToHtml(m.content);
+          if (m.streaming) html += '<span class="cursor-blink"></span>';
+        }
+        if (m.error) html += '<div style="color:#dc2626;font-size:13px;">' + esc(m.error) + '</div>';
+        return html || '<div class="ai-stage"><span class="spin"></span>连接中…</div>';
       }
 
       function setStatus(t) { statusEl.textContent = t; }
@@ -320,7 +399,58 @@ import Base from '../layouts/Base.astro';
         busy = b;
         sendBtn.disabled = b;
         input.disabled = b;
-        if (b) setStatus('思考中…');
+        if (b) setStatus('生成中…');
+      }
+
+      // ---------- SSE 解析 ----------
+      async function readStream(res, assistantMsg) {
+        var reader = res.body.getReader();
+        var dec = new TextDecoder();
+        var buf = '';
+        var event = 'message', data = '';
+        function handle(evt, payload) {
+          if (evt === 'stage') {
+            assistantMsg.stage = payload.stage;
+            if (payload.results) assistantMsg.webResults = payload.results;
+            render();
+          } else if (evt === 'reasoning') {
+            assistantMsg.reasoning = (assistantMsg.reasoning || '') + payload.text;
+            assistantMsg.thinking = true;
+            render();
+          } else if (evt === 'delta') {
+            if (assistantMsg.thinking) assistantMsg.thinking = false;
+            assistantMsg.stage = 'answering';
+            assistantMsg.content = (assistantMsg.content || '') + payload.text;
+            render();
+          } else if (evt === 'done') {
+            assistantMsg.streaming = false;
+            if (payload.model) assistantMsg.model = payload.model;
+            if (payload.ms) assistantMsg.ms = payload.ms;
+            render();
+          } else if (evt === 'error') {
+            assistantMsg.streaming = false;
+            assistantMsg.error = payload.error || '出错了';
+            render();
+          }
+        }
+        while (true) {
+          var { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          var idx;
+          while ((idx = buf.indexOf('\n')) >= 0) {
+            var line = buf.slice(0, idx).replace(/\r$/, '');
+            buf = buf.slice(idx + 1);
+            if (line === '') {
+              if (data) { try { handle(event, JSON.parse(data)); } catch (e) {} }
+              event = 'message'; data = '';
+            } else if (line.indexOf('event:') === 0) {
+              event = line.slice(6).trim();
+            } else if (line.indexOf('data:') === 0) {
+              data += line.slice(5).trim();
+            }
+          }
+        }
       }
 
       // ---------- send ----------
@@ -329,7 +459,7 @@ import Base from '../layouts/Base.astro';
         if (!text || busy) return;
         ensureChat();
         setErr('');
-        var msgs = chatArray();
+        var msgs = chats[curId].messages;
         msgs.push({ role: 'user', content: text });
         chats[curId].ts = Date.now();
         if (msgs.filter(function (m) { return m.role === 'user'; }).length === 1) {
@@ -337,56 +467,47 @@ import Base from '../layouts/Base.astro';
         }
         input.value = '';
         input.style.height = 'auto';
-        msgs.push({ role: 'assistant', content: '', pending: true });
+        var am = { role: 'assistant', content: '', reasoning: '', webResults: null, stage: '', streaming: true, thinking: false };
+        msgs.push(am);
         setBusy(true);
         render(); save(); renderSide();
 
         try {
-          var payload = { messages: msgs.filter(function (m) { return !m.pending; }).map(function (m) { return { role: m.role, content: m.content }; }), model: modelSel.value || undefined };
+          var payload = {
+            messages: msgs.filter(function (m) { return m.role === 'user' || (m.role === 'assistant' && !m.error); })
+              .filter(function (m) { return !(m.streaming); })
+              .map(function (m) { return { role: m.role, content: m.content }; }),
+            model: modelSel.value || undefined,
+            web: webToggle ? webToggle.checked : true,
+          };
           var res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(payload),
           });
-          var data = await res.json().catch(function () { return null; });
-          if (!res.ok || !data || !data.reply) {
-            throw new Error((data && (data.error || data.detail)) || ('请求失败 (' + res.status + ')'));
+          var ct = res.headers.get('content-type') || '';
+          if (!res.ok || ct.indexOf('text/event-stream') < 0) {
+            var j = await res.json().catch(function () { return null; });
+            throw new Error((j && (j.error || j.detail)) || ('请求失败 (' + res.status + ')'));
           }
-          var last = msgs[msgs.length - 1];
-          last.pending = false;
-          // 打字效果：逐段显示
-          await typeIn(last, data.reply);
-          if (data.ms) setStatus('已完成 · ' + (data.ms / 1000).toFixed(1) + 's · ' + data.model);
-          else setStatus('已完成');
+          await readStream(res, am);
+          if (am.error && !am.content) {
+            throw new Error(am.error);
+          }
+          am.streaming = false;
+          setStatus((am.ms ? '已完成 · ' + (am.ms / 1000).toFixed(1) + 's' : '已完成') + (am.model ? ' · ' + am.model : ''));
         } catch (err) {
-          // 移除失败的占位
-          var m2 = chatArray();
-          if (m2.length && m2[m2.length - 1].pending) m2.pop();
+          am.streaming = false;
+          if (!am.content) am.error = String(err && err.message || err);
           setErr(String(err && err.message || err));
           setStatus('出错了');
-          render(); save();
         } finally {
+          am.streaming = false;
+          msgs.forEach(function (m) { delete m.streaming; });
           setBusy(false);
           input.focus();
-          render();
+          render(); save(); renderSide();
         }
-      }
-
-      function typeIn(msg, full) {
-        return new Promise(function (resolve) {
-          var total = full.length;
-          if (total <= 40) { msg.content = full; render(); resolve(); return; }
-          var step = Math.max(4, Math.ceil(total / 90));
-          var i = 0;
-          var timer = setInterval(function () {
-            i = Math.min(total, i + step);
-            msg.content = full.slice(0, i);
-            msg.pending = false;
-            render();
-            logEl.scrollTop = logEl.scrollHeight;
-            if (i >= total) { clearInterval(timer); resolve(); }
-          }, 16);
-        });
       }
 
       // ---------- events ----------
@@ -432,7 +553,6 @@ import Base from '../layouts/Base.astro';
           modelSel.innerHTML = models.map(function (m) {
             return '<option value="' + esc(m.id) + '">' + esc(m.label || m.id) + '</option>';
           }).join('');
-          // 恢复用户上次选择
           var saved = localStorage.getItem('mfhry_ai_model');
           if (saved && models.some(function (m) { return m.id === saved; })) modelSel.value = saved;
           else if (data.defaultModel) modelSel.value = data.defaultModel;
