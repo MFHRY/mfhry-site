@@ -18,9 +18,9 @@
 //     event: error     data: {error, detail}
 // GET  /api/chat  -> 返回可用模型列表（供前端切换）
 
-const MAX_MESSAGES = 30;
+const MAX_MESSAGES = 10;
 const MAX_MESSAGE_LEN = 4000;
-const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。';
+const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。严格只回答用户当前这一条问题，不要受之前对话历史或无关搜索结果干扰；如果搜索结果与问题无关，就忽略搜索结果，用自己的知识回答，并如实说不知道。不要编造信息。';
 const SEARCH_RESULTS = 5;
 
 // 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
