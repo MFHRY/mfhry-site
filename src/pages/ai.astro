@@ -74,8 +74,8 @@ import Base from '../layouts/Base.astro';
       padding: 9px 10px; border-radius: 10px; cursor: pointer;
       font-size: 13.5px; color: var(--fg, #222); border: 0; background: transparent; text-align: left;
     }
-    .ai-chat-item:hover { background: var(--panel, #f1f3f5); }
-    .ai-chat-item.on { background: var(--panel, #f1f3f5); font-weight: 600; }
+    .ai-chat-item:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+    .ai-chat-item.on { background: color-mix(in srgb, var(--fg) 11%, transparent); font-weight: 600; }
     .ai-chat-item .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .ai-chat-item .x { opacity: 0; color: var(--muted, #999); font-size: 15px; line-height: 1; }
     .ai-chat-item:hover .x { opacity: 1; }
@@ -124,7 +124,7 @@ import Base from '../layouts/Base.astro';
       word-break: break-word; overflow-wrap: anywhere;
     }
     .ai-msg.user .ai-bubble { background: #3b82f6; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-    .ai-msg.assistant .ai-bubble { background: var(--panel, #f4f5f7); color: var(--fg, #222); border-bottom-left-radius: 4px; }
+    .ai-msg.assistant .ai-bubble { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg, #222); border-bottom-left-radius: 4px; }
     .ai-msg.assistant .ai-bubble.thinking { opacity: .75; }
     .ai-bubble pre {
       background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px;
