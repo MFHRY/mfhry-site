@@ -86,34 +86,54 @@ export const onRequestPost = async ({ env, request }: any) => {
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
 
     const started = Date.now();
-    const upstream = await fetch(base + '/chat/completions', {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: 'Bearer ' + env.AI_API_KEY,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'system', content: system }, ...messages],
-        temperature: 0.7,
-        max_tokens: Number(env.AI_MAX_TOKENS || 4096),
-        stream: false,
-      }),
-      signal: AbortSignal.timeout(60000),
+    const payload = JSON.stringify({
+      model,
+      messages: [{ role: 'system', content: system }, ...messages],
+      temperature: 0.7,
+      max_tokens: Number(env.AI_MAX_TOKENS || 4096),
+      stream: false,
     });
 
-    const text = await upstream.text();
-    if (!upstream.ok) {
-      return json({ error: 'AI 服务出错', detail: text.slice(0, 400) }, 502);
+    // 上游转发站偶发 522/超时，自动重试一次（总耗时上限控制在 ~50s 内）
+    let data: any = null;
+    let lastErr = '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remain = 50000 - (Date.now() - started);
+      if (remain <= 3000) break;
+      try {
+        const upstream = await fetch(base + '/chat/completions', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            authorization: 'Bearer ' + env.AI_API_KEY,
+          },
+          body: payload,
+          signal: AbortSignal.timeout(Math.min(45000, remain)),
+        });
+        const text = await upstream.text();
+        if (!upstream.ok) {
+          lastErr = 'HTTP ' + upstream.status + ' ' + text.slice(0, 200);
+          continue; // 5xx / 522 重试
+        }
+        try {
+          data = JSON.parse(text);
+        } catch {
+          lastErr = '返回格式不对';
+          continue;
+        }
+        if (data?.choices?.[0]?.message?.content?.trim()) break;
+        lastErr = '没有返回内容';
+        data = null;
+      } catch (e: any) {
+        lastErr = String(e?.message || e);
+      }
     }
-    let data: any;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      return json({ error: 'AI 返回格式不对' }, 502);
+
+    if (!data) {
+      // 注意：Cloudflare 会把 5xx 响应的 JSON 替换成纯文本 error code，所以用 424 携带真实错误
+      return json({ error: 'AI 服务暂时不可用，请稍后再试', detail: lastErr.slice(0, 300) }, 424);
     }
-    const reply = data?.choices?.[0]?.message?.content?.trim();
-    if (!reply) return json({ error: 'AI 没有返回内容' }, 502);
+    const reply = data.choices[0].message.content.trim();
 
     // 计数 +1
     try {
@@ -128,7 +148,7 @@ export const onRequestPost = async ({ env, request }: any) => {
 
     return json({ ok: true, reply, model, ms: Date.now() - started });
   } catch (e: any) {
-    return json({ error: 'AI 出错了：' + (e?.message || '未知错误') }, 500);
+    return json({ error: 'AI 出错了：' + (e?.message || '未知错误') }, 424);
   }
 };
 
