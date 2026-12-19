@@ -114,7 +114,19 @@ function buildSearchContext(results: SearchResult[]) {
 }
 
 // ---------- 上游流式竞速 ----------
-type Winner = { ok: true; model: string; reader: ReadableStreamDefaultReader<Uint8Array>; first: Uint8Array } | { ok: false; model: string; err: string };
+type Winner = {
+  ok: true;
+  model: string;
+  reader: ReadableStreamDefaultReader<Uint8Array>;
+  /** 赢家在出第一个 content 之前积累的 reasoning 文本 */
+  reasoning: string;
+  /** 赢家已经产出的第一段 content */
+  firstContent: string;
+  /** 赢家剩余 buffer（可能还有同一 chunk 的后续内容） */
+  leftover: string;
+} | { ok: false; model: string; err: string };
+
+type ParsedChunk = { reasoning?: string; content?: string; model?: string };
 
 export const onRequestPost = async ({ env, request }: any) => {
   try {
@@ -195,7 +207,8 @@ export const onRequestPost = async ({ env, request }: any) => {
             send('stage', { stage: 'thinking' });
           }
 
-          // 2) 并发打开三个模型的流，谁先产出第一个有效 chunk 就用谁
+          // 2) 并发打开三个模型的流，谁先产出第一段正文（content delta）就用谁；
+          //    思考过程（reasoning）先缓存，赢家确定后一并发送。
           const fullMessages = [{ role: 'system', content: sysPrompt }, ...messages];
           let settled = false;
 
@@ -211,7 +224,7 @@ export const onRequestPost = async ({ env, request }: any) => {
                     method: 'POST',
                     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.AI_API_KEY },
                     body: JSON.stringify({ model: m, messages: fullMessages, temperature: 0.7, max_tokens: maxTokens, stream: true }),
-                    signal: AbortSignal.any([AbortSignal.timeout(45000), ctrl.signal]),
+                    signal: AbortSignal.any([AbortSignal.timeout(50000), ctrl.signal]),
                   });
                   if (!upstream.ok || !upstream.body) {
                     failed++;
@@ -219,13 +232,35 @@ export const onRequestPost = async ({ env, request }: any) => {
                     return;
                   }
                   const reader = upstream.body.getReader();
-                  const first = await reader.read();
-                  if (first.done) {
-                    failed++;
-                    if (failed === order.length) finish({ ok: false, model: m, err: 'empty' });
-                    return;
+                  const dec = new TextDecoder();
+                  let buf = '';
+                  let reasoning = '';
+                  for (;;) {
+                    const { done, value } = await reader.read();
+                    if (done) {
+                      failed++;
+                      if (failed === order.length) finish({ ok: false, model: m, err: 'no-content' });
+                      return;
+                    }
+                    buf += dec.decode(value, { stream: true });
+                    let idx;
+                    while ((idx = buf.indexOf('\n')) >= 0) {
+                      const line = buf.slice(0, idx).trim();
+                      buf = buf.slice(idx + 1);
+                      if (!line.startsWith('data:')) continue;
+                      const payload = line.slice(5).trim();
+                      if (payload === '[DONE]') continue;
+                      try {
+                        const j = JSON.parse(payload);
+                        const delta = j?.choices?.[0]?.delta || {};
+                        if (delta.reasoning_content) reasoning += delta.reasoning_content;
+                        if (delta.content) {
+                          finish({ ok: true, model: m, reader, reasoning, firstContent: delta.content, leftover: buf });
+                          return;
+                        }
+                      } catch { /* 忽略解析失败的行 */ }
+                    }
                   }
-                  finish({ ok: true, model: m, reader, first: first.value });
                 } catch (e: any) {
                   failed++;
                   if (failed === order.length) finish({ ok: false, model: m, err: String(e?.message || e) });
@@ -245,16 +280,19 @@ export const onRequestPost = async ({ env, request }: any) => {
             if (m !== winner.model) { try { c.abort(); } catch {} }
           }
 
+          // 先把赢家积累的思考过程发出去，再发第一段正文
+          if (winner.reasoning) send('reasoning', { text: winner.reasoning });
+          let reply = winner.firstContent;
+          send('delta', { text: winner.firstContent });
+          let usedModel = winner.model;
+
           // 读取 winner 的 SSE 流并转发
           const reader = winner.reader;
           const dec = new TextDecoder();
-          let buf = '';
+          let buf = winner.leftover || '';
           const consume = (chunk: Uint8Array | undefined) => {
             if (chunk) buf += dec.decode(chunk, { stream: true });
           };
-          consume(winner.first);
-          let reply = '';
-          let usedModel = winner.model;
 
           const flushLines = () => {
             let idx;
