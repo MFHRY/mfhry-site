@@ -76,9 +76,16 @@ function filterRelevant(query: string, results: SearchResult[]): SearchResult[] 
     .split(/\s+/)
     .filter((w) => w.length >= 2);
   if (!keywords.length) return results;
+  const minMatch = Math.min(2, keywords.length);
   return results.filter((r) => {
     const blob = (r.title + ' ' + r.snippet).toLowerCase();
-    return keywords.some((k) => blob.includes(k.toLowerCase()));
+    let matchCount = 0;
+    let titleMatch = false;
+    for (const k of keywords) {
+      if (blob.includes(k.toLowerCase())) matchCount++;
+      if (r.title.toLowerCase().includes(k.toLowerCase())) titleMatch = true;
+    }
+    return matchCount >= minMatch && titleMatch;
   });
 }
 
