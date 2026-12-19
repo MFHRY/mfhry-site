@@ -61,30 +61,7 @@ function stripTags(s: string) {
 async function webSearch(query: string): Promise<SearchResult[]> {
   const q = encodeURIComponent(query.slice(0, 180));
 
-  // 源 1：Bing RSS（从 Cloudflare 边缘可访问且稳定，返回标准 RSS XML）
-  try {
-    const res = await fetch('https://www.bing.com/search?q=' + q + '&format=rss', {
-      headers: { 'user-agent': 'Mozilla/5.0', accept: 'application/rss+xml, application/xml, text/xml' },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (res.ok) {
-      const xml = await res.text();
-      const out: SearchResult[] = [];
-      const items = xml.split(/<item>/).slice(1);
-      for (const it of items) {
-        const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
-        const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
-        const desc = stripTags((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '').slice(0, 300);
-        if (title && /^https?:\/\//.test(link)) out.push({ title, url: link, snippet: desc });
-        if (out.length >= SEARCH_RESULTS) break;
-      }
-      if (out.length) return out;
-    }
-  } catch {
-    /* try next source */
-  }
-
-  // 源 2：DuckDuckGo HTML
+  // 源 1：DuckDuckGo HTML（对自然语言长查询效果更好）
   try {
     const res = await fetch('https://html.duckduckgo.com/html/?q=' + q, {
       headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36', accept: 'text/html' },
@@ -108,8 +85,32 @@ async function webSearch(query: string): Promise<SearchResult[]> {
       if (out.length) return out;
     }
   } catch {
-    /* ignore */
+    /* try next source */
   }
+
+  // 源 2：Bing RSS（从 Cloudflare 边缘可访问，返回标准 RSS XML；对短查询效果好）
+  try {
+    const res = await fetch('https://www.bing.com/search?q=' + q + '&format=rss', {
+      headers: { 'user-agent': 'Mozilla/5.0', accept: 'application/rss+xml, application/xml, text/xml' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) {
+      const xml = await res.text();
+      const out: SearchResult[] = [];
+      const items = xml.split(/<item>/).slice(1);
+      for (const it of items) {
+        const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+        const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
+        const desc = stripTags((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '').slice(0, 300);
+        if (title && /^https?:\/\//.test(link)) out.push({ title, url: link, snippet: desc });
+        if (out.length >= SEARCH_RESULTS) break;
+      }
+      if (out.length) return out;
+    }
+  } catch {
+    /* try next source */
+  }
+
   return [];
 }
 
