@@ -175,7 +175,7 @@ import Base from '../layouts/Base.astro';
       border-top-color: #6366f1; animation: aispin .8s linear infinite;
     }
     @keyframes aispin { to { transform: rotate(360deg); } }
-    .ai-search-results { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .ai-search-results { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 300px; overflow-y: auto; }
     .ai-search-item {
       padding: 8px 10px; border-radius: 10px; font-size: 12.5px; line-height: 1.5;
       background: color-mix(in srgb, var(--fg) 5%, transparent);

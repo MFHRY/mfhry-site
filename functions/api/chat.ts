@@ -21,7 +21,7 @@
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE_LEN = 4000;
 const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。严格只回答用户当前这一条问题，不要受之前对话历史或无关搜索结果干扰；如果搜索结果与问题无关，就忽略搜索结果，用自己的知识回答，并如实说不知道。不要编造信息。';
-const SEARCH_RESULTS = 5;
+const SEARCH_RESULTS = 45;
 
 // 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
 const MODELS = [
@@ -91,48 +91,170 @@ function filterRelevant(query: string, results: SearchResult[]): SearchResult[] 
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
 
-async function bingRss(q: string): Promise<SearchResult[]> {
-  const tries = 3;
-  let last: any;
-  for (let i = 0; i < tries; i++) {
-    try {
-      const res = await fetch('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&format=rss', {
-        headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' },
-        signal: AbortSignal.timeout(8000),
-      });
-      if (!res.ok) { last = 'HTTP ' + res.status; await sleep(1200); continue; }
-      const xml = await res.text();
-      const out: SearchResult[] = [];
-      const items = xml.split(/<item>/).slice(1);
-      for (const it of items) {
-        const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
-        const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
-        const desc = stripTags((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '').slice(0, 300);
-        if (title && /^https?:\/\//.test(link)) out.push({ title, url: link, snippet: desc });
-        if (out.length >= SEARCH_RESULTS) break;
-      }
-      if (out.length) return out;
-      last = 'empty';
-    } catch (e: any) {
-      last = String(e?.message || e);
+// ---------- 搜索源（多源并发竞速，单个源不可用时其余源兜底） ----------
+
+// 源 1/2：Bing RSS（两个地区参数，从 CF 边缘可访问但会间歇限流；first 翻页）
+async function bingRss(q: string, mkt: string, first: number): Promise<SearchResult[]> {
+  try {
+    const page = first > 1 ? '&first=' + first : '';
+    const res = await fetch('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&format=rss' + mkt + page, {
+      headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    const out: SearchResult[] = [];
+    const items = xml.split(/<item>/).slice(1);
+    for (const it of items) {
+      const title = decodeEntities((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').replace(/<!\[CDATA\[|\]\]>/g, '').trim();
+      const link = decodeEntities((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1] || '').trim();
+      const desc = stripTags((it.match(/<description>([\s\S]*?)<\/description>/) || [])[1] || '').slice(0, 300);
+      if (title && /^https?:\/\//.test(link)) out.push({ title, url: link, snippet: desc });
+      if (out.length >= SEARCH_RESULTS) break;
     }
-    await sleep(1200);
+    return out;
+  } catch {
+    return [];
   }
-  return [];
 }
 
-function sleep(ms: number) { return new Promise((r) => setTimeout(r, ms)); }
+// DDG 链接还原（html/lite 版的链接多为 /l/?uddg=<urlencode> 跳转）
+function ddgDecodeUrl(href: string) {
+  let u = decodeEntities(href.trim());
+  if (u.startsWith('//')) u = 'https:' + u;
+  const m = u.match(/[?&]uddg=([^&]+)/);
+  if (m) { try { u = decodeURIComponent(m[1]); } catch { /* keep */ } }
+  return u;
+}
 
-async function webSearch(query: string): Promise<SearchResult[]> {
-  // 先用精简后的关键词搜；不够就退回原句
-  const keys = toSearchQuery(query);
-  if (keys && keys !== query.trim()) {
-    const r = filterRelevant(query, await bingRss(keys));
-    if (r.length >= 3) return r;
-    const r2 = filterRelevant(query, await bingRss(query.trim().slice(0, 80)));
-    return r2.length ? r2 : r;
+// 源 3：DuckDuckGo HTML 版（s 参数翻页）
+async function ddgHtml(q: string, s: number): Promise<SearchResult[]> {
+  try {
+    const page = s > 0 ? '&s=' + s : '';
+    const res = await fetch('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q) + page, {
+      headers: { 'user-agent': UA, accept: 'text/html' },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const out: SearchResult[] = [];
+    const re = /<a\s([^>]*class=["'][^"']*result__a[^"']*["'][^>]*)>([\s\S]*?)<\/a>/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html)) && out.length < SEARCH_RESULTS) {
+      const href = (m[1].match(/href="([^"]+)"/) || [])[1] || '';
+      const url = ddgDecodeUrl(href);
+      if (!/^https?:\/\//.test(url) || /(^|\.)duckduckgo\.com/.test(url)) continue;
+      const title = stripTags(m[2]);
+      if (!title) continue;
+      const rest = html.slice(re.lastIndex, re.lastIndex + 1500);
+      const sn = rest.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>/);
+      const snippet = sn ? stripTags(sn[1]).slice(0, 300) : '';
+      out.push({ title, url, snippet });
+    }
+    return out;
+  } catch {
+    return [];
   }
-  return filterRelevant(query, await bingRss(query.trim().slice(0, 80)));
+}
+
+// 源 4：DuckDuckGo Lite 版（表格结构最简单，反爬最少；s 参数翻页）
+async function ddgLite(q: string, s: number): Promise<SearchResult[]> {
+  try {
+    const page = s > 0 ? '&s=' + s : '';
+    const res = await fetch('https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q) + page, {
+      headers: { 'user-agent': UA, accept: 'text/html' },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!res.ok) return [];
+    const html = await res.text();
+    const out: SearchResult[] = [];
+    const re = /<a\s([^>]*class=["']result-link["'][^>]*)>([\s\S]*?)<\/a>/g;
+    const titles: { url: string; title: string }[] = [];
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html)) && titles.length < SEARCH_RESULTS + 3) {
+      const href = (m[1].match(/href="([^"]+)"/) || [])[1] || '';
+      const url = ddgDecodeUrl(href);
+      const title = stripTags(m[2]);
+      if (title && /^https?:\/\//.test(url) && !/(^|\.)duckduckgo\.com/.test(url)) titles.push({ url, title });
+    }
+    const snips: string[] = [];
+    const rs = /<td[^>]*class=["']result-snippet["'][^>]*>([\s\S]*?)<\/td>/g;
+    let s: RegExpExecArray | null;
+    while ((s = rs.exec(html))) snips.push(stripTags(s[1]).slice(0, 300));
+    for (let i = 0; i < titles.length && out.length < SEARCH_RESULTS; i++) {
+      out.push({ title: titles[i].title, url: titles[i].url, snippet: snips[i] || '' });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+// ---------- 搜索结果 D1 缓存（命中后不重复请求搜索源，避免限流） ----------
+const CACHE_TTL_OK = 6 * 3600 * 1000; // 有结果缓存 6 小时
+const CACHE_TTL_EMPTY = 30 * 60 * 1000; // 空结果缓存 30 分钟
+
+async function searchCacheGet(env: any, key: string): Promise<SearchResult[] | null> {
+  if (!env?.DB) return null;
+  try {
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS search_cache (k TEXT PRIMARY KEY, results TEXT, created_at INTEGER)').run();
+    const row: any = await env.DB.prepare('SELECT results, created_at FROM search_cache WHERE k = ?').bind(key).first();
+    if (!row) return null;
+    const age = Date.now() - Number(row.created_at || 0);
+    const parsed = JSON.parse(row.results || '[]');
+    if (Array.isArray(parsed) && (parsed.length ? age < CACHE_TTL_OK : age < CACHE_TTL_EMPTY)) return parsed;
+  } catch { /* D1 不可用就直接搜 */ }
+  return null;
+}
+
+async function searchCachePut(env: any, key: string, results: SearchResult[]) {
+  if (!env?.DB) return;
+  try {
+    await env.DB.prepare('INSERT OR REPLACE INTO search_cache (k, results, created_at) VALUES (?, ?, ?)')
+      .bind(key, JSON.stringify(results), Date.now())
+      .run();
+  } catch { /* ignore */ }
+}
+
+// 主入口：4 源并发 → 相关性过滤取最优 → 都不行就用原始结果兜底 → 写缓存
+async function webSearch(env: any, query: string): Promise<SearchResult[]> {
+  const q = toSearchQuery(query) || query.trim().slice(0, 80);
+  if (!q) return [];
+  const cacheKey = 'q:' + q.toLowerCase();
+  const cached = await searchCacheGet(env, cacheKey);
+  if (cached) return cached;
+
+  // 4 源 × 前 2 页 = 8 路并发，合并去重后最多取 45 条
+  const [b1, b2, dh1, dl1, b1p2, b2p2, dh2, dl2] = await Promise.all([
+    bingRss(q, '', 1),
+    bingRss(q, '&mkt=zh-CN&setlang=zh-CN', 1),
+    ddgHtml(q, 0),
+    ddgLite(q, 0),
+    bingRss(q, '', 11),
+    bingRss(q, '&mkt=zh-CN&setlang=zh-CN', 11),
+    ddgHtml(q, 30),
+    ddgLite(q, 30),
+  ]);
+  const merged: SearchResult[] = [];
+  const seen = new Set<string>();
+  for (const r of [...b1, ...b1p2, ...b2, ...b2p2, ...dh1, ...dh2, ...dl1, ...dl2]) {
+    const k = r.url.replace(/\/+$/, '').toLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    merged.push(r);
+  }
+
+  // 相关性过滤后最多取 45 条
+  const rel = filterRelevant(query, merged);
+  let out: SearchResult[];
+  if (rel.length >= 2) {
+    out = rel.slice(0, SEARCH_RESULTS);
+  } else {
+    // 全被过滤：宁可返回空（模型会如实说没搜到），也不把垃圾结果喂给模型
+    out = [];
+  }
+  await searchCachePut(env, cacheKey, out);
+  return out;
 }
 
 function buildSearchContext(results: SearchResult[]) {
@@ -220,7 +342,7 @@ export const onRequestPost = async ({ env, request }: any) => {
               const lastUser = [...messages].reverse().find((m) => m.role === 'user');
               const q = (lastUser?.content || '').trim();
               if (q) {
-                const results = await webSearch(q);
+                const results = await webSearch(env, q);
                 if (results.length) {
                   sysPrompt += '\n\n' + buildSearchContext(results);
                   send('stage', { stage: 'thinking', results, count: results.length });
