@@ -70,23 +70,42 @@ function toSearchQuery(text: string) {
   return s.slice(0, 60);
 }
 
-// 过滤掉与问题无关的结果（避免 Bing RSS 把天气问题搜到 UPS 运单等无关结果）
-function filterRelevant(query: string, results: SearchResult[]): SearchResult[] {
-  const keywords = toSearchQuery(query)
-    .split(/\s+/)
-    .filter((w) => w.length >= 2);
-  if (!keywords.length) return results;
-  const minMatch = Math.min(2, keywords.length);
-  return results.filter((r) => {
-    const blob = (r.title + ' ' + r.snippet).toLowerCase();
-    let matchCount = 0;
-    let titleMatch = false;
-    for (const k of keywords) {
-      if (blob.includes(k.toLowerCase())) matchCount++;
-      if (r.title.toLowerCase().includes(k.toLowerCase())) titleMatch = true;
+// 生成匹配关键词：拉丁词按空格拆；中文整词 + 相邻二字组合（bigram）
+function queryKeywords(query: string): string[] {
+  const kws: string[] = [];
+  for (const w of toSearchQuery(query).split(/\s+/)) {
+    if (!w) continue;
+    if (/[\u4e00-\u9fff]/.test(w)) {
+      if (w.length >= 2 && !kws.includes(w)) kws.push(w);
+      for (let i = 0; i + 2 <= w.length; i++) {
+        const bg = w.slice(i, i + 2);
+        if (!kws.includes(bg)) kws.push(bg);
+      }
+    } else if (w.length >= 2) {
+      kws.push(w.toLowerCase());
     }
-    return matchCount >= minMatch && titleMatch;
-  });
+  }
+  return kws;
+}
+
+// 过滤掉与问题无关的结果，并按关键词命中数从高到低排序
+function filterRelevant(query: string, results: SearchResult[]): SearchResult[] {
+  const kws = queryKeywords(query);
+  if (!kws.length) return results;
+  const scored: { r: SearchResult; score: number }[] = [];
+  for (const r of results) {
+    const title = r.title.toLowerCase();
+    const blob = (r.title + ' ' + r.snippet).toLowerCase();
+    let score = 0;
+    let titleHit = false;
+    for (const k of kws) {
+      if (blob.includes(k)) score++;
+      if (title.includes(k)) titleHit = true;
+    }
+    if (titleHit && score >= 1) scored.push({ r, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map((x) => x.r);
 }
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
@@ -221,7 +240,7 @@ let lastSearchDebug: any = null;
 async function webSearch(env: any, query: string): Promise<SearchResult[]> {
   const q = toSearchQuery(query) || query.trim().slice(0, 80);
   if (!q) return [];
-  const cacheKey = 'q:' + q.toLowerCase();
+  const cacheKey = 'v2:q:' + q.toLowerCase();
   const cached = await searchCacheGet(env, cacheKey);
   if (cached) return cached;
 
@@ -349,7 +368,7 @@ export const onRequestPost = async ({ env, request }: any) => {
                   sysPrompt += '\n\n' + buildSearchContext(results);
                   send('stage', { stage: 'thinking', results, count: results.length, debug: lastSearchDebug });
                 } else {
-                  send('stage', { stage: 'thinking', results: [] });
+                  send('stage', { stage: 'thinking', results: [], debug: lastSearchDebug });
                 }
               } else {
                 send('stage', { stage: 'thinking' });
