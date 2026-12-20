@@ -495,7 +495,7 @@ window.MFHRY_SONGS = [
       { label: 'TIKI TIKI (Slowed)', r2: '/api/r2?key=music%2Ftrack-2496808.mp3', cover: '/api/r2?key=music%2Ftrack-2496808-cover.jpg', q: 'TIKI TIKI (Slowed) QMIIR/SALIMA CHICA', artist: 'QMIIR/SALIMA CHICA', nc: 3324587852 },
       { label: 'stay with me（jdm）', r2: '/api/r2?key=music%2Ftrack-2003032.mp3', cover: '/api/r2?key=music%2Ftrack-2003032-cover.jpg', q: 'stay with me（jdm） 后厂痴情组', artist: '后厂痴情组', nc: 1969307374 },
       { label: 'SEM NADA', r2: '/api/r2?key=music%2Ftrack-2663101.mp3', cover: '/api/r2?key=music%2Ftrack-2663101-cover.jpg', q: 'SEM NADA Ogryzek/F!xmexed/LeoTHM', artist: 'Ogryzek/F!xmexed/LeoTHM', nc: 2747697745 },
-      { label: 'I WANNA BE YOUR SLAVE', q: 'I WANNA BE YOUR SLAVE Måneskin', artist: 'Måneskin', nc: 1824599691 },
+      { label: 'I WANNA BE YOUR SLAVE', r2: '/api/r2?key=music%2Ftrack-1579765.mp3', cover: '/api/r2?key=music%2Ftrack-1579765-cover.jpg', q: 'I WANNA BE YOUR SLAVE Måneskin', artist: 'Måneskin', nc: 1824599691 },
       { label: 'Believer', r2: '/api/r2?key=music%2Ftrack-1020275.mp3', cover: '/api/r2?key=music%2Ftrack-1020275-cover.jpg', q: 'Believer Imagine Dragons/Lil Wayne', artist: 'Imagine Dragons/Lil Wayne', nc: 1338149101 },
       { label: 'Ghost Train', r2: '/api/r2?key=music%2Ftrack-2669562.mp3', cover: '/api/r2?key=music%2Ftrack-2669562-cover.jpg', q: 'Ghost Train TRAP CHICK', artist: 'TRAP CHICK', nc: 3468974187 },
       { label: 'Bones', r2: '/api/r2?key=music%2Ftrack-1804838.mp3', cover: '/api/r2?key=music%2Ftrack-1804838-cover.jpg', q: 'Bones Imagine Dragons', artist: 'Imagine Dragons', nc: 1927389937 },
@@ -820,10 +820,10 @@ window.MFHRY_SONGS = [
       { label: '将棋一番！', artist: 'ゆこぴ / 歌愛ユキ', r2: '/api/r2?key=music/3410708242.mp3', cover: '/api/r2?key=music/cover-3410708242.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3410708242.json', nc: 3410708242, immersive: '/api/r2?key=music/immersive-3410708242.jpg&v=1' },
       { label: 'はじまりの曲 (バンドアレンジVer.)', artist: '厚揚げろが。', r2: '/api/r2?key=music/3427387737.flac', cover: '/api/r2?key=music/cover-3427387737.jpg&v=2', zh: '开始之歌（乐队改编版）', nc: 3427387737, immersive: '/api/r2?key=music/immersive-3427387737.jpg&v=1' },
       { label: 'サインはB -盆踊りVer.-（instrumental）', q: 'サインはB 盆踊り Ver instrumental 推しの子', artist: '伊駒ゆりえ/潘めぐみ/大久保瑠美', nc: 2746773714 },
-      { label: 'My Songs Know What You Did In The Dark (Light Em Up)', q: 'my songs know what you did in the dark fall out boy', artist: 'Fall Out Boy', nc: 26199446 },
+      { label: 'My Songs Know What You Did In The Dark (Light Em Up)', r2: '/api/r2?key=music%2Ftrack-2311990.mp3', cover: '/api/r2?key=music%2Ftrack-2311990-cover.jpg', q: 'my songs know what you did in the dark fall out boy', artist: 'Fall Out Boy', nc: 26199446 },
       { label: 'This Is It', q: 'this is it oh the larceny', artist: 'Oh The Larceny', nc: 1342157440, r2: '/api/r2?key=music%2Ftrack-2654788.mp3', cover: '/api/r2?key=music%2Ftrack-2654788-cover.jpg' },
-      { label: 'That Girl', q: 'that girl olly murs', artist: 'Olly Murs', nc: 440208476 },
-      { label: 'Yunomi--インドア系ならトラックメイカー (Fdby Remix)', q: 'intro series trackmaker yunomi nicamoq fdby remix', artist: 'Yunomi/nicamoq/Fdby', nc: 425684779 },
+      { label: 'That Girl', r2: '/api/r2?key=music%2Ftrack-2582759.mp3', q: 'that girl olly murs', artist: 'Olly Murs', nc: 440208476 },
+      { label: 'Yunomi--インドア系ならトラックメイカー (Fdby Remix)', r2: '/api/r2?key=music%2Ftrack-498785.mp3', cover: '/api/r2?key=music%2Ftrack-498785-cover.png', q: 'intro series trackmaker yunomi nicamoq fdby remix', artist: 'Yunomi/nicamoq/Fdby', nc: 425684779 },
     ]
   },
   {
@@ -859,7 +859,7 @@ window.MFHRY_SONGS = [
       { label: '反乌托邦×拼接遗憾×Sinos De Natal', artist: 'Vince丷 / 见过夏天P / Ciyo', r2: '/api/r2?key=music/3398249541.mp3', cover: '/api/r2?key=music/cover-3398249541.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3398249541.json', zh: '反乌托邦×拼接遗憾×圣诞钟声', nc: 3398249541, immersive: '/api/r2?key=music/immersive-3398249541.jpg&v=1' },
       { label: 'MONTAGEM 486 JUMPSTYLE', artist: 'Yilu7i / freezepain / CVRCH / Sin Wecokat', r2: '/api/r2?key=music/3356010532.flac', cover: '/api/r2?key=music/cover-3356010532.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3356010532.json', zh: '混剪·486 跳跃舞曲', nc: 3356010532, immersive: '/api/r2?key=music/immersive-3356010532.jpg&v=1' },
       { label: '486 FUNK', artist: 'Trispect / broken.', r2: '/api/r2?key=music/3412168478.flac', cover: '/api/r2?key=music/cover-3412168478.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3412168478.json', zh: '486 放克', nc: 3412168478, immersive: '/api/r2?key=music/immersive-3412168478.jpg&v=1' },
-      { label: 'FAVELA', q: 'favela mxzi deno', artist: 'MXZI/Deno', nc: 2758317825 },
+      { label: 'FAVELA', r2: '/api/r2?key=music%2Ftrack-2467561.mp3', cover: '/api/r2?key=music%2Ftrack-2467561-cover.jpg', q: 'favela mxzi deno', artist: 'MXZI/Deno', nc: 2758317825 },
     ]
   }
 ];
