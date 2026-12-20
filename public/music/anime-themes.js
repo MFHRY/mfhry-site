@@ -209,7 +209,7 @@ window.MFHRY_ANIMES = {
     trivia: [
       '赤坂アカ × 横槍メンゴ原作，动画工房制作，2023 年首播，第一季共 11 集。',
       'YOASOBI《アイドル》作为片头曲，成为 2023 年现象级热曲，登上日本Billboard榜首。',
-      '第二季 2024 年播出，讲述“2.5 次元舞台”篇。'
+      '第二季 2024 年 7 月播出，讲述“2.5 次元舞台”篇；片头曲为 GEMN（中島健人 × キタニタツヤ）《ファタール - Fatal》。'
     ]
   },
   frieren: {
@@ -933,7 +933,7 @@ window.MFHRY_ANIME_THEMES = [
   /* Girls Band Cry */
   { anime: 'girlsbandcry', labels: ['爆ぜて咲く', '空白とカタルシス', '名もなき何もかも', '視界の隅 朽ちる音', '誰にもなれない私だから', '雑踏、僕らの街', '雑踏、僕らの街 (OP)', 'サヨナラサヨナラサヨナラ', 'ダレモ', 'もう何もいらない未来', 'ETERNAL FLAME', 'ETERNAL FLAME 〜空の箱'] },
   /* 推しの子 */
-  { anime: 'oshi no ko', labels: ['アイドル'] },
+  { anime: 'oshi no ko', labels: ['アイドル', 'ファタール - Fatal'] },
   /* 葬送的芙莉莲 */
   { anime: 'frieren', labels: ['勇者'] },
   /* 四月是你的谎言 */
