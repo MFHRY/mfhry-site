@@ -226,8 +226,8 @@ async function webSearch(env: any, query: string): Promise<SearchResult[]> {
   };
   pages.forEach(addAll);
 
-  // 不足 45 条时给前两个变体补第 2 页（+4 路）
-  if (merged.length < SEARCH_RESULTS && variants.length) {
+  // 第一轮全军覆没（限流/被拦）时才补第 2 页，正常情况补页全是重复结果
+  if (merged.length === 0 && variants.length) {
     const p2 = await Promise.all([
       bingRss(variants[0], '', 11),
       bingRss(variants[0], '&mkt=zh-CN&setlang=zh-CN', 11),
