@@ -176,7 +176,7 @@ async function genSearchQueries(env: any, question: string): Promise<string[]> {
           role: 'user',
           content: '把这个问题改写成 2-3 个适合搜索引擎的关键词查询。去掉口语和疑问词，保留关键实体（地点/人名/事件）。每行一个，只输出查询词本身，不要编号不要解释。\n问题：' + question.slice(0, 300),
         }],
-        max_tokens: 120,
+        max_tokens: 2000,
         temperature: 0.2,
       }),
       signal: AbortSignal.timeout(12000),
