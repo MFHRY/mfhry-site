@@ -192,7 +192,7 @@ window.MFHRY_SONGS = [
       { label: '残響散歌', r2: '/api/r2?key=music/track-2079448.mp3', cover: '/api/r2?key=music/track-2079448-cover.jpg', lyrics: '/music/osu-2079448-lyrics.json', zh: '残响散歌', q: 'zankyou sanka aimer demon slayer' },
       { label: 'Ash 灰烬（《白银之城》灰姑娘印象曲）', q: 'Ash 灰烬（《白银之城》灰姑娘印象曲） 黄龄/Vesper Sound', artist: '黄龄/Vesper Sound', nc: 3473301332 },
       { label: '虚無さん (feat. 宵崎奏&朝比奈まふゆ&東雲絵名&暁山瑞希&鏡音レン)', r2: '/api/r2?key=music%2Ftrack-2379646.ogg', cover: '/api/r2?key=music%2Ftrack-2379646-cover.jpg', q: '虚無さん (feat. 宵崎奏&朝比奈まふゆ&東雲絵名&暁山瑞希&鏡音レン) 25時、ナイトコードで。', artist: '25時、ナイトコードで。', nc: 3355917788 },
-      { label: '光るなら', q: '光るなら Goose house', artist: 'Goose house', nc: 30798034 },
+      { label: '光るなら', r2: '/api/r2?key=music%2Ftrack-2432241.mp3', cover: '/api/r2?key=music%2Ftrack-2432241-cover.png', q: '光るなら Goose house', artist: 'Goose house', nc: 30798034 },
       { label: 'Cruel Angel\'s Thesis (Neon Genesis Evangelion)', r2: '/api/r2?key=music%2Ftrack-21472.mp3', cover: '/api/r2?key=music%2Ftrack-21472-cover.png', q: 'Cruel Angel\'s Thesis (Neon Genesis Evangelion) AmaLee', artist: 'AmaLee', nc: 454261732 },
       { label: 'Monster', r2: '/api/r2?key=music%2Ftrack-1472102.mp3', cover: '/api/r2?key=music%2Ftrack-1472102-cover.jpg', q: 'Monster YOASOBI', artist: 'YOASOBI', nc: 1859401485 },
     ],
@@ -505,7 +505,7 @@ window.MFHRY_SONGS = [
       { label: 'Say What?', r2: '/api/r2?key=music%2Ftrack-2513974.mp3', cover: '/api/r2?key=music%2Ftrack-2513974-cover.png', q: 'Say What? 伊駒ゆりえ/潘めぐみ/大久保瑠美', artist: '伊駒ゆりえ/潘めぐみ/大久保瑠美', nc: 2646914719 },
       { label: 'golden hour (Holiday Version)', r2: '/api/r2?key=music%2Ftrack-1915511.mp3', cover: '/api/r2?key=music%2Ftrack-1915511-cover.jpg', q: 'golden hour (Holiday Version) JVKE', artist: 'JVKE', nc: 2014309073 },
       { label: 'The Other Side Of Paradise', r2: '/api/r2?key=music%2Ftrack-2475636.mp3', cover: '/api/r2?key=music%2Ftrack-2475636-cover.jpg', q: 'The Other Side Of Paradise Glass Animals', artist: 'Glass Animals', nc: 3452991398 },
-      { label: 'ファタール - Fatal (Instrumental)', q: 'ファタール - Fatal (Instrumental) GEMN/中島健人/キタニタツヤ', artist: 'GEMN/中島健人/キタニタツヤ', nc: 2619652069 },
+      { label: 'ファタール - Fatal (Instrumental)', r2: '/api/r2?key=music%2Ftrack-2426185.mp3', cover: '/api/r2?key=music%2Ftrack-2426185-cover.png', q: 'ファタール - Fatal (Instrumental) GEMN/中島健人/キタニタツヤ', artist: 'GEMN/中島健人/キタニタツヤ', nc: 2619652069 },
       { label: 'ぴえヨンブートダンス', r2: '/api/r2?key=music%2Ftrack-2012658.mp3', cover: '/api/r2?key=music%2Ftrack-2012658-cover.png', q: 'ぴえヨンブートダンス 村田太志', artist: '村田太志', nc: 2061966819 },
       { label: 'サインはB -アイ Solo Ver.-', r2: '/api/r2?key=music%2Ftrack-2094024.mp3', cover: '/api/r2?key=music%2Ftrack-2094024-cover.jpg', q: 'サインはB -アイ Solo Ver.- 高橋李依', artist: '高橋李依', nc: 2061964537 },
       { label: 'メフィスト', r2: '/api/r2?key=music%2Ftrack-1979581.mp3', cover: '/api/r2?key=music%2Ftrack-1979581-cover.jpg', q: 'メフィスト 女王蜂', artist: '女王蜂', nc: 2036803051 },
@@ -513,15 +513,17 @@ window.MFHRY_SONGS = [
       { label: 'ファタール - Fatal', r2: '/api/r2?key=music%2Ftrack-2273220.mp3', cover: '/api/r2?key=music%2Ftrack-2273220-cover.jpg', q: 'ファタール - Fatal GEMN/中島健人/キタニタツヤ', artist: 'GEMN/中島健人/キタニタツヤ', nc: 2619655465 },
       { label: 'Teeth', r2: '/api/r2?key=music%2Ftrack-1036883.mp3', cover: '/api/r2?key=music%2Ftrack-1036883-cover.png', q: 'Teeth 5 Seconds of Summer', artist: '5 Seconds of Summer', nc: 1386002493 },
       { label: 'UNICUBE!', q: 'UNICUBE! Leoseven/Obaka', artist: 'Leoseven/Obaka', nc: 2630455521 },
-      { label: '3 Strikes', q: '3 Strikes Terror Jr', artist: 'Terror Jr', nc: 409647388 },
+      { label: '3 Strikes', r2: '/api/r2?key=music%2Ftrack-457289.mp3', cover: '/api/r2?key=music%2Ftrack-457289-cover.jpg', q: '3 Strikes Terror Jr', artist: 'Terror Jr', nc: 409647388 },
       { label: 'Heartbeat(break)', q: 'Heartbeat(break) delphia!', artist: 'delphia!', nc: 2150327650 },
       { label: '唱 (Jax Jones Remix)', q: '唱 (Jax Jones Remix) Ado/Jax Jones', artist: 'Ado/Jax Jones', nc: 2113268694 },
       { label: '又三郎', r2: '/api/r2?key=music%2Ftrack-2656889.mp3', cover: '/api/r2?key=music%2Ftrack-2656889-cover.jpg', q: '又三郎 ヨルシカ', artist: 'ヨルシカ', nc: 2036445129 },
       { label: 'アドレナ', r2: '/api/r2?key=music%2Ftrack-2570715.ogg', cover: '/api/r2?key=music%2Ftrack-2570715-cover.jpg', q: 'アドレナ YOASOBI', artist: 'YOASOBI', nc: 3329131146 },
       { label: 'Jealousy (Extended Version)', q: 'Jealousy (Extended Version) DJMAX', artist: 'DJMAX', nc: 22831721 },
-      { label: 'Into The Night', q: 'Into The Night YOASOBI', artist: 'YOASOBI', nc: 1851982133 },
+      { label: 'Into The Night', r2: '/api/r2?key=music%2Ftrack-1528039.mp3', cover: '/api/r2?key=music%2Ftrack-1528039-cover.png', q: 'Into The Night YOASOBI', artist: 'YOASOBI', nc: 1851982133 },
       { label: 'I Wanna Go To China', r2: '/api/r2?key=music%2Ftrack-2640769.mp3', cover: '/api/r2?key=music%2Ftrack-2640769-cover.png', q: 'I Wanna Go To China Joost/Chalky Wong', artist: 'Joost/Chalky Wong', nc: 3409913779 },
       { label: 'My jealousy (Original ver.)', q: 'My jealousy (Original ver.) DJMAX', artist: 'DJMAX', nc: 22831636 },
+      { label: 'Butterfly Melody', q: 'butterfly melody kz 原口沙輔 初音ミク', artist: 'kz/原口沙輔/初音ミク/Aoide', nc: 3474207985 },
+      { label: 'Ubiquitous', q: 'ubiquitous r-906 初音ミク', artist: 'r-906/Sheeno Mirin/初音ミク/Aoide', nc: 3474184291, r2: '/api/r2?key=music%2Ftrack-2670863.mp3', cover: '/api/r2?key=music%2Ftrack-2670863-cover.jpg' },
     ]
   },
   {
@@ -816,7 +818,12 @@ window.MFHRY_SONGS = [
       { label: 'ウシロジカン', artist: 'ゆーり(Yuri) / 原口沙輔', r2: '/api/r2?key=music/2665581074.mp3', cover: '/api/r2?key=music/cover-2665581074.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/2665581074.json', zh: '消极时间', nc: 2665581074, immersive: '/api/r2?key=music/immersive-2665581074.jpg&v=1' },
       { label: 'ビジネスバタ', artist: 'ゆーり(Yuri) / 原口沙輔', r2: '/api/r2?key=music/3316734644.mp3', cover: '/api/r2?key=music/cover-3316734644.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3316734644.json', zh: '社畜狂想曲', nc: 3316734644, immersive: '/api/r2?key=music/immersive-3316734644.jpg&v=1' },
       { label: '将棋一番！', artist: 'ゆこぴ / 歌愛ユキ', r2: '/api/r2?key=music/3410708242.mp3', cover: '/api/r2?key=music/cover-3410708242.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3410708242.json', nc: 3410708242, immersive: '/api/r2?key=music/immersive-3410708242.jpg&v=1' },
-      { label: 'はじまりの曲 (バンドアレンジVer.)', artist: '厚揚げろが。', r2: '/api/r2?key=music/3427387737.flac', cover: '/api/r2?key=music/cover-3427387737.jpg&v=2', zh: '开始之歌（乐队改编版）', nc: 3427387737, immersive: '/api/r2?key=music/immersive-3427387737.jpg&v=1' }
+      { label: 'はじまりの曲 (バンドアレンジVer.)', artist: '厚揚げろが。', r2: '/api/r2?key=music/3427387737.flac', cover: '/api/r2?key=music/cover-3427387737.jpg&v=2', zh: '开始之歌（乐队改编版）', nc: 3427387737, immersive: '/api/r2?key=music/immersive-3427387737.jpg&v=1' },
+      { label: 'サインはB -盆踊りVer.-（instrumental）', q: 'サインはB 盆踊り Ver instrumental 推しの子', artist: '伊駒ゆりえ/潘めぐみ/大久保瑠美', nc: 2746773714 },
+      { label: 'My Songs Know What You Did In The Dark (Light Em Up)', q: 'my songs know what you did in the dark fall out boy', artist: 'Fall Out Boy', nc: 26199446 },
+      { label: 'This Is It', q: 'this is it oh the larceny', artist: 'Oh The Larceny', nc: 1342157440, r2: '/api/r2?key=music%2Ftrack-2654788.mp3', cover: '/api/r2?key=music%2Ftrack-2654788-cover.jpg' },
+      { label: 'That Girl', q: 'that girl olly murs', artist: 'Olly Murs', nc: 440208476 },
+      { label: 'Yunomi--インドア系ならトラックメイカー (Fdby Remix)', q: 'intro series trackmaker yunomi nicamoq fdby remix', artist: 'Yunomi/nicamoq/Fdby', nc: 425684779 },
     ]
   },
   {
@@ -852,6 +859,7 @@ window.MFHRY_SONGS = [
       { label: '反乌托邦×拼接遗憾×Sinos De Natal', artist: 'Vince丷 / 见过夏天P / Ciyo', r2: '/api/r2?key=music/3398249541.mp3', cover: '/api/r2?key=music/cover-3398249541.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3398249541.json', zh: '反乌托邦×拼接遗憾×圣诞钟声', nc: 3398249541, immersive: '/api/r2?key=music/immersive-3398249541.jpg&v=1' },
       { label: 'MONTAGEM 486 JUMPSTYLE', artist: 'Yilu7i / freezepain / CVRCH / Sin Wecokat', r2: '/api/r2?key=music/3356010532.flac', cover: '/api/r2?key=music/cover-3356010532.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3356010532.json', zh: '混剪·486 跳跃舞曲', nc: 3356010532, immersive: '/api/r2?key=music/immersive-3356010532.jpg&v=1' },
       { label: '486 FUNK', artist: 'Trispect / broken.', r2: '/api/r2?key=music/3412168478.flac', cover: '/api/r2?key=music/cover-3412168478.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3412168478.json', zh: '486 放克', nc: 3412168478, immersive: '/api/r2?key=music/immersive-3412168478.jpg&v=1' },
+      { label: 'FAVELA', q: 'favela mxzi deno', artist: 'MXZI/Deno', nc: 2758317825 },
     ]
   }
 ];
