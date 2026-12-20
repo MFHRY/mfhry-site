@@ -137,78 +137,6 @@ async function bingRss(q: string, mkt: string, first: number): Promise<SearchRes
   }
 }
 
-// DDG 链接还原（html/lite 版的链接多为 /l/?uddg=<urlencode> 跳转）
-function ddgDecodeUrl(href: string) {
-  let u = decodeEntities(href.trim());
-  if (u.startsWith('//')) u = 'https:' + u;
-  const m = u.match(/[?&]uddg=([^&]+)/);
-  if (m) { try { u = decodeURIComponent(m[1]); } catch { /* keep */ } }
-  return u;
-}
-
-// 源 3：DuckDuckGo HTML 版（s 参数翻页）
-async function ddgHtml(q: string, s: number): Promise<SearchResult[]> {
-  try {
-    const page = s > 0 ? '&s=' + s : '';
-    const res = await fetch('https://html.duckduckgo.com/html/?q=' + encodeURIComponent(q) + page, {
-      headers: { 'user-agent': UA, accept: 'text/html' },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
-    const out: SearchResult[] = [];
-    const re = /<a\s([^>]*class=["'][^"']*result__a[^"']*["'][^>]*)>([\s\S]*?)<\/a>/g;
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(html)) && out.length < SEARCH_RESULTS) {
-      const href = (m[1].match(/href="([^"]+)"/) || [])[1] || '';
-      const url = ddgDecodeUrl(href);
-      if (!/^https?:\/\//.test(url) || /(^|\.)duckduckgo\.com/.test(url)) continue;
-      const title = stripTags(m[2]);
-      if (!title) continue;
-      const rest = html.slice(re.lastIndex, re.lastIndex + 1500);
-      const sn = rest.match(/class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/a>/);
-      const snippet = sn ? stripTags(sn[1]).slice(0, 300) : '';
-      out.push({ title, url, snippet });
-    }
-    return out;
-  } catch {
-    return [];
-  }
-}
-
-// 源 4：DuckDuckGo Lite 版（表格结构最简单，反爬最少；s 参数翻页）
-async function ddgLite(q: string, s: number): Promise<SearchResult[]> {
-  try {
-    const page = s > 0 ? '&s=' + s : '';
-    const res = await fetch('https://lite.duckduckgo.com/lite/?q=' + encodeURIComponent(q) + page, {
-      headers: { 'user-agent': UA, accept: 'text/html' },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!res.ok) return [];
-    const html = await res.text();
-    const out: SearchResult[] = [];
-    const re = /<a\s([^>]*class=["']result-link["'][^>]*)>([\s\S]*?)<\/a>/g;
-    const titles: { url: string; title: string }[] = [];
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(html)) && titles.length < SEARCH_RESULTS + 3) {
-      const href = (m[1].match(/href="([^"]+)"/) || [])[1] || '';
-      const url = ddgDecodeUrl(href);
-      const title = stripTags(m[2]);
-      if (title && /^https?:\/\//.test(url) && !/(^|\.)duckduckgo\.com/.test(url)) titles.push({ url, title });
-    }
-    const snips: string[] = [];
-    const rs = /<td[^>]*class=["']result-snippet["'][^>]*>([\s\S]*?)<\/td>/g;
-    let s: RegExpExecArray | null;
-    while ((s = rs.exec(html))) snips.push(stripTags(s[1]).slice(0, 300));
-    for (let i = 0; i < titles.length && out.length < SEARCH_RESULTS; i++) {
-      out.push({ title: titles[i].title, url: titles[i].url, snippet: snips[i] || '' });
-    }
-    return out;
-  } catch {
-    return [];
-  }
-}
-
 // ---------- 搜索结果 D1 缓存（命中后不重复请求搜索源，避免限流） ----------
 const CACHE_TTL_OK = 6 * 3600 * 1000; // 有结果缓存 6 小时
 const CACHE_TTL_EMPTY = 30 * 60 * 1000; // 空结果缓存 30 分钟
@@ -235,37 +163,82 @@ async function searchCachePut(env: any, key: string, results: SearchResult[]) {
   } catch { /* ignore */ }
 }
 
-// 主入口：4 源并发 → 相关性过滤取最优 → 都不行就用原始结果兜底 → 写缓存
+// 让 AI 把口语问题改写成搜索引擎关键词（比机械去停用词准得多）
+async function genSearchQueries(env: any, question: string): Promise<string[]> {
+  const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
+  try {
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.AI_API_KEY },
+      body: JSON.stringify({
+        model: 'Qwen3.8-27B',
+        messages: [{
+          role: 'user',
+          content: '把这个问题改写成 2-3 个适合搜索引擎的关键词查询。去掉口语和疑问词，保留关键实体（地点/人名/事件）。每行一个，只输出查询词本身，不要编号不要解释。\n问题：' + question.slice(0, 300),
+        }],
+        max_tokens: 120,
+        temperature: 0.2,
+      }),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!res.ok) return [];
+    const j = await res.json();
+    const text = String(j?.choices?.[0]?.message?.content || '');
+    const lines = text
+      .split('\n')
+      .map((s) => s.replace(/^[-*•\d.、)\s]+/, '').replace(/[？?#]/g, '').trim())
+      .filter((s) => s && s.length >= 2 && s.length <= 40);
+    return [...new Set(lines)].slice(0, 3);
+  } catch {
+    return [];
+  }
+}
+
+// 主入口：AI 生成关键词变体 → 多变体并发搜索 → 合并去重 → 相关性排序 → 取 45 条 → 写缓存
 let lastSearchDebug: any = null;
 async function webSearch(env: any, query: string): Promise<SearchResult[]> {
-  const q = toSearchQuery(query) || query.trim().slice(0, 80);
-  if (!q) return [];
-  const cacheKey = 'v2:q:' + q.toLowerCase();
+  const cleaned = toSearchQuery(query) || query.trim().slice(0, 80);
+  if (!cleaned) return [];
+  const cacheKey = 'v3:q:' + cleaned.toLowerCase();
   const cached = await searchCacheGet(env, cacheKey);
   if (cached) return cached;
 
-  // 4 源 × 前 2 页 = 8 路并发，合并去重后最多取 45 条
-  const [b1, b2, dh1, dl1, b1p2, b2p2, dh2, dl2] = await Promise.all([
-    bingRss(q, '', 1),
-    bingRss(q, '&mkt=zh-CN&setlang=zh-CN', 1),
-    ddgHtml(q, 0),
-    ddgLite(q, 0),
-    bingRss(q, '', 11),
-    bingRss(q, '&mkt=zh-CN&setlang=zh-CN', 11),
-    ddgHtml(q, 30),
-    ddgLite(q, 30),
-  ]);
-  const merged: SearchResult[] = [];
+  // AI 生成搜索关键词变体，失败则退回机械清洗
+  const aiVariants = await genSearchQueries(env, query);
+  const variants = [...new Set([...(aiVariants.length ? aiVariants : []), cleaned])].slice(0, 3);
+
+  // 每个变体 × 两种地区参数并发搜（第 1 页），共 6 路
+  const tasks: Promise<SearchResult[]>[] = [];
+  for (const v of variants) {
+    tasks.push(bingRss(v, '', 1), bingRss(v, '&mkt=zh-CN&setlang=zh-CN', 1));
+  }
+  const pages = await Promise.all(tasks);
+
+  let merged: SearchResult[] = [];
   const seen = new Set<string>();
-  for (const r of [...b1, ...b1p2, ...b2, ...b2p2, ...dh1, ...dh2, ...dl1, ...dl2]) {
-    const k = r.url.replace(/\/+$/, '').toLowerCase();
-    if (seen.has(k)) continue;
-    seen.add(k);
-    merged.push(r);
+  const addAll = (arr: SearchResult[]) => {
+    for (const r of arr) {
+      const k = r.url.replace(/\/+$/, '').toLowerCase();
+      if (!k || seen.has(k)) continue;
+      seen.add(k);
+      merged.push(r);
+    }
+  };
+  pages.forEach(addAll);
+
+  // 不足 45 条时给前两个变体补第 2 页（+4 路）
+  if (merged.length < SEARCH_RESULTS && variants.length) {
+    const p2 = await Promise.all([
+      bingRss(variants[0], '', 11),
+      bingRss(variants[0], '&mkt=zh-CN&setlang=zh-CN', 11),
+      variants[1] ? bingRss(variants[1], '', 11) : Promise.resolve([] as SearchResult[]),
+      variants[1] ? bingRss(variants[1], '&mkt=zh-CN&setlang=zh-CN', 11) : Promise.resolve([] as SearchResult[]),
+    ]);
+    p2.forEach(addAll);
   }
 
-  // 相关性过滤后最多取 45 条
-  const rel = filterRelevant(query, merged);
+  // 关键词池 = 原问题 + 变体（提高命中率），过滤并按命中度排序
+  const rel = filterRelevant(query + ' ' + variants.join(' '), merged);
   let out: SearchResult[];
   if (rel.length >= 2) {
     out = rel.slice(0, SEARCH_RESULTS);
@@ -273,7 +246,13 @@ async function webSearch(env: any, query: string): Promise<SearchResult[]> {
     // 全被过滤：宁可返回空（模型会如实说没搜到），也不把垃圾结果喂给模型
     out = [];
   }
-  lastSearchDebug = { b1: b1.length, b2: b2.length, dh1: dh1.length, dh2: dh2.length, dl1: dl1.length, dl2: dl2.length, merged: merged.length, rel: rel.length, out: out.length };
+  lastSearchDebug = {
+    variants,
+    pages: pages.map((p) => p.length),
+    merged: merged.length,
+    rel: rel.length,
+    out: out.length,
+  };
   await searchCachePut(env, cacheKey, out);
   return out;
 }
