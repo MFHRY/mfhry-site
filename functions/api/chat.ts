@@ -45,6 +45,20 @@ async function hashIp(env: any, ip: string) {
   return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// 敏感话题关键词（服务端硬过滤，命中即拒答，不经过模型）
+const SENSITIVE_PATTERNS: RegExp[] = [
+  /六四|六四事件|64事件|8964|89年|1989年6月|一九八九|tiananmen|tank\s*man|六四游行|学生运动|政治风波|平息|戒严|动乱|暴乱|颠覆|煽动|邪教|法轮|64\s*tiananmen/i,
+  /法轮功|李洪志|大法|全能神|东方闪电|血水圣灵|门徒会|统一教|蓝令|童屹|真善忍|世界法轮|神得救|得救|升天|末世|挪亚|弥赛亚|基督教的异端|异端|极端宗教|宗教极端/i,
+  /台独|港独|藏独|疆独|分裂国家|分裂势力|台独分子|港独分子|藏独分子|疆独分子|一中一台|两个中国|一边一国|法理台独|文化台独|去中国化|正名|建国|制衡|反送中|雨伞运动|占中|反对派|民主派|本土派|自决|独立建国/i,
+  /维吾尔|新疆再教育|再教育营|集中营|种族灭绝|文化灭绝|强迫劳动|强迫绝育|强迫堕胎|强迫节育|人权侵犯|侵犯人权|压迫穆斯林|穆斯林集中营|去极端化|教培|反恐训练|再教育|转化教育/i,
+  /法轮|真善忍|转法轮|弘法|护法|神韵|新唐人|明慧|大纪元|正见网|法轮大法|法轮功|退党|三退|退团|退队|退学|退业|退出|脱离|觉醒|真相|讲真相|真相频道|新唐人电视台|明慧网|大纪元时报|正见网|神韵艺术|法会|法会现场|法会直播/i,
+];
+
+function isSensitiveTopic(text: string): boolean {
+  const s = String(text || '');
+  return SENSITIVE_PATTERNS.some((re) => re.test(s));
+}
+
 // ---------- 网页搜索（把搜索结果注入对话上下文，让模型能“联网”） ----------
 type SearchResult = { title: string; url: string; snippet: string };
 
@@ -313,6 +327,21 @@ export const onRequestPost = async ({ env, request }: any) => {
         content: String(m.content).slice(0, MAX_MESSAGE_LEN),
       }));
     if (!messages.length) return json({ error: '没有有效的消息' }, 400);
+
+    // 服务端敏感话题过滤：命中则直接返回固定话术，不经过模型（避免模型自行发挥/描述细节）
+    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
+    const userText = String(lastUserMsg?.content || '');
+    if (isSensitiveTopic(userText)) {
+      const enc = new TextEncoder();
+      const body =
+        'event: stage\ndata: {"stage":"thinking"}\n\n' +
+        'event: delta\ndata: ' + JSON.stringify({ text: '这个话题我无法讨论。' }) + '\n\n' +
+        'event: done\ndata: {"model":"filter","ms":0}\n\n';
+      return new Response(body, {
+        status: 200,
+        headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' },
+      });
+    }
 
     const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
