@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base title="AI 聊天" description="和 MFHRY 网站内置的 AI 助手聊天。支持联网搜索、显示思考过程、多模型并发竞速，密钥只在服务端。">
   <div class="ai-page">
     <aside class="ai-player-col">
-      <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="310" height="430" loading="lazy" title="网易云歌单播放器" src="//music.163.com/outchain/player?type=0&id=12814867546&auto=1&height=430"></iframe>
+      <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="310" height="174" loading="lazy" title="网易云歌单播放器" src="//music.163.com/outchain/player?type=0&id=18750410402&auto=1&height=174"></iframe>
     </aside>
     <aside class="ai-side">
       <button id="newChat" class="ai-new" type="button">
@@ -62,14 +62,14 @@ import Base from '../layouts/Base.astro';
       min-height: 480px;
     }
     .ai-player-col {
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-      background: var(--card, #fff);
-      border: 1px solid var(--border, #e5e8ec);
-      border-radius: 16px;
-      padding: 12px;
-      overflow: hidden;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start;
+      align-self: start;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      overflow: visible;
     }
-    .ai-player-col iframe { display: block; border: 0; border-radius: 10px; }
+    .ai-player-col iframe { display: block; border: 0; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.10); }
     .ai-side {
       display: flex; flex-direction: column; gap: 10px;
       background: var(--card, #fff);
