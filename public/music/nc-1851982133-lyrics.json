@@ -1,0 +1,326 @@
+{
+ "song": "Into The Night",
+ "artist": "YOASOBI",
+ "source": "网易云音乐 + 翻译",
+ "lines": [
+  {
+   "t": 0,
+   "ja": "制作人 : Ayase/Konnie Aoki"
+  },
+  {
+   "t": 1.2,
+   "ja": "Seize a move, you're on me, falling, and we were dissolving",
+   "zh": "就是在你爱上我的那一刻，我们正在沉溺融化啊"
+  },
+  {
+   "t": 8.55,
+   "ja": "You and me, skies above and wide, it brings on the true night on me",
+   "zh": "在只有你和我的广阔天空之下，奔向黑夜"
+  },
+  {
+   "t": 31.41,
+   "ja": "All I could feel was a goodbye",
+   "zh": "我能感觉到的是一场告别"
+  },
+  {
+   "t": 33.88,
+   "ja": "Those only words you wrote, it's plenty to understand ya",
+   "zh": "你写的只言片语就足以让我明白一切"
+  },
+  {
+   "t": 37.61,
+   "ja": "The sun is going down, the sky behind and visions of you would stand",
+   "zh": "日落时分的天空与你站立的倒影"
+  },
+  {
+   "t": 41.81,
+   "ja": "Overlapping with you and the fence beyond",
+   "zh": "与栅栏边缘相互交叠"
+  },
+  {
+   "t": 45.86,
+   "ja": "Remember the night that we met up",
+   "zh": "还记得我们相遇的那个夜晚吗"
+  },
+  {
+   "t": 48.68,
+   "ja": "Broke into me and taken everything left in my heart",
+   "zh": "你闯入我夺走我内心的一切"
+  },
+  {
+   "t": 52.2,
+   "ja": "So fragile is that air, it always keeps on revolving near and wide",
+   "zh": "被缥缈烟缊缠绕的你"
+  },
+  {
+   "t": 56.58,
+   "ja": "Loneliness envelops deep in your eyes",
+   "zh": "眼神中却有如此深沉的寂寞"
+  },
+  {
+   "t": 60.25,
+   "ja": "It's stuck in tick-and-tocking mode",
+   "zh": "在时钟不停转动的世界中"
+  },
+  {
+   "t": 62.25,
+   "ja": "Never refraining shamble, block of sound",
+   "zh": "抛开声音永不停歇地摇晃"
+  },
+  {
+   "t": 63.85,
+   "ja": "Too many terrible noises around",
+   "zh": "周围残酷的噪音太刺耳"
+  },
+  {
+   "t": 65.25,
+   "ja": "And the voice ringing in me gets louder",
+   "zh": "触动我内心之声时"
+  },
+  {
+   "t": 67.15,
+   "ja": "With tears about to fall",
+   "zh": "就快要潸然泪下了啊"
+  },
+  {
+   "t": 68.44,
+   "ja": "I need to find me an average happy tiptoe",
+   "zh": "我想找到平凡愉快的一点点"
+  },
+  {
+   "t": 71.63,
+   "ja": "Locating, never tough when I'm with you",
+   "zh": "只当我和你在一起的时候"
+  },
+  {
+   "t": 74.96,
+   "ja": "Saw what got seen hid beneath, and louder nights keep beating",
+   "zh": "看到跳动着的被藏匿的响彻夜晚了吗"
+  },
+  {
+   "t": 78.75,
+   "ja": "I'm going to you, and giving brighter shiny tomorrows",
+   "zh": "我要奔向你啊，为你献上一切光明的闪耀明天"
+  },
+  {
+   "t": 82.5,
+   "ja": "What can \"night\" for you mean, infinite? You could run with me",
+   "zh": "夜对于你意味着无限吗？你可以和我一起跑啊"
+  },
+  {
+   "t": 86.08,
+   "ja": "Place your hand in mine, you gotta stay, hold up",
+   "zh": "抓住我的手吧，和我一起留下来吧"
+  },
+  {
+   "t": 89.35,
+   "ja": "Want to leave it behind, dark cruel days, in deep, you may have hid before",
+   "zh": "把你躲藏的黑暗残酷的日子抛之脑后"
+  },
+  {
+   "t": 93.38,
+   "ja": "I'm embracing you until more heat dissolve what is caught up",
+   "zh": "让我拥抱你的热量将它融化"
+  },
+  {
+   "t": 97.28,
+   "ja": "Sun will soon rise up into a day you're no more too afraid",
+   "zh": "黎明很快就要降临啦，别再害怕啦"
+  },
+  {
+   "t": 101.65,
+   "ja": "Keep all of me in you",
+   "zh": "紧紧相依吧"
+  },
+  {
+   "t": 118.07,
+   "ja": "Only perceiving through your eyes",
+   "zh": "只能通过你的眼睛感知"
+  },
+  {
+   "t": 120.49,
+   "ja": "I see nothing, I'll soon hate you, keep me out, I'm crying out",
+   "zh": "讨厌我所不能看见的一切"
+  },
+  {
+   "t": 124.22,
+   "ja": "You're falling into deeper fascination, giving away your love",
+   "zh": "讨厌看见的你坠入爱河一般"
+  },
+  {
+   "t": 128.55,
+   "ja": "That expression has got me crying out",
+   "zh": "令我哭泣的表情啊"
+  },
+  {
+   "t": 132.35,
+   "ja": "She's gonna try to me, she's gonna lie",
+   "zh": "她尝试倾诉她的谎言"
+  },
+  {
+   "t": 134.05,
+   "ja": "Got to force a belief and trust to keep on",
+   "zh": "必须强迫自己信任才能继续下去"
+  },
+  {
+   "t": 135.94,
+   "ja": "Every time it happens, heap of attack, and now I'm back in",
+   "zh": "每次就这样重蹈覆辙"
+  },
+  {
+   "t": 138.27,
+   "ja": "I got to cry, then who knows?",
+   "zh": "然后在不为人知的地方哭出来了"
+  },
+  {
+   "t": 139.82,
+   "ja": "So we gotta keep on",
+   "zh": "不过我们要继续下去啊"
+  },
+  {
+   "t": 140.77,
+   "ja": "If you gotta keep on",
+   "zh": "如果你还想要继续下去的话"
+  },
+  {
+   "t": 141.67,
+   "ja": "Then we're gonna keep on",
+   "zh": "我们就会继续下去啊"
+  },
+  {
+   "t": 142.52,
+   "ja": "One day, we will understand, I'm believing in you",
+   "zh": "即便如此，我依然坚信，总有一天我们会心意相通"
+  },
+  {
+   "t": 160.57,
+   "ja": "\"No, wanna stop it, you got me tired of walking\"",
+   "zh": "“不，我疲惫了啊”，你说着"
+  },
+  {
+   "t": 163.12,
+   "ja": "As I show my needs, I reach to get back on, still not fit in",
+   "zh": "每当我不适应地表达着对你的需要，伸出手想要与你上路"
+  },
+  {
+   "t": 166.79,
+   "ja": "You free my hand, then leave it",
+   "zh": "你却将我即将再次拥有你的手甩开"
+  },
+  {
+   "t": 168.01,
+   "ja": "\"No, wanna stop it, you got me tired of walking\"",
+   "zh": "“不，我疲惫了啊”这种话"
+  },
+  {
+   "t": 170.27,
+   "ja": "Never told you the truth, I'm feeling that inside",
+   "zh": "其实我也想要这样说啊"
+  },
+  {
+   "t": 174.73,
+   "ja": "Back for another \"tick-and-tocking\" mode",
+   "zh": "回到另个一时钟不停转动的世界中"
+  },
+  {
+   "t": 176.42,
+   "ja": "Never refraining shamble, block of sound",
+   "zh": "抛开声音永不停歇地摇晃"
+  },
+  {
+   "t": 178.28,
+   "ja": "Killing, oh, too many words that I gathered around",
+   "zh": "完了，想要说的有好多好多"
+  },
+  {
+   "t": 180.31,
+   "ja": "Won't let me go to your mind",
+   "zh": "却没有一句能传达给你"
+  },
+  {
+   "t": 181.64,
+   "ja": "\"I want it to be done\" is what went out",
+   "zh": "“想要结束了”这句话脱口而出"
+  },
+  {
+   "t": 183.74,
+   "ja": "It found a way to finally leak out of me",
+   "zh": "我还是言不由衷地说出来了"
+  },
+  {
+   "t": 185.55,
+   "ja": "And for once, I could make you let out a smile",
+   "zh": "你绽放了这些日子中的第一次笑容"
+  },
+  {
+   "t": 191.16,
+   "ja": "Saw what got seen hid beneath, and louder nights are keeping me down",
+   "zh": "看到的跳动着的被藏匿的响彻夜晚令我沉沦"
+  },
+  {
+   "t": 195.05,
+   "ja": "My new images of you, now, appear heavenly now",
+   "zh": "你的笑容第一次让我如至天堂"
+  },
+  {
+   "t": 198.71,
+   "ja": "What can \"night\" for you mean when fallen seas of tears are gone",
+   "zh": "当眼泪如泉涌般夺眶而出，能告诉我夜对于你意味着什么吗？"
+  },
+  {
+   "t": 202.4,
+   "ja": "They dissolve into the peace inside of you",
+   "zh": "它们也会因为你的笑容而消散的啊"
+  },
+  {
+   "t": 207.9,
+   "ja": "Calling to life, hit beneath, crying days in the eternal",
+   "zh": "呼唤光明，沉沦至底，在永恒中哭泣的日子里"
+  },
+  {
+   "t": 211.66,
+   "ja": "Give me what I saw in you, oh, what an end to stop all",
+   "zh": "给我想要的你吧，这样才能结束一切啊"
+  },
+  {
+   "t": 215.55,
+   "ja": "Seize a move, you're on me, falling and we were dissolving",
+   "zh": "就是在你爱上我的那一刻，我们正在沉溺融化啊"
+  },
+  {
+   "t": 219.1,
+   "ja": "See me to it, fog is leaving, bright air move",
+   "zh": "让我去吧，一切雾霾都消散，一切都要趋向光明"
+  },
+  {
+   "t": 222.75,
+   "ja": "Want to leave it behind, tucked all days away, forget, and hid beneath",
+   "zh": "想将那些日子抛之脑后，藏匿起来"
+  },
+  {
+   "t": 226.42,
+   "ja": "Hand in hand, extend to me, that let me know beyond falls",
+   "zh": "紧紧握住我的手，让我们不断坠落"
+  },
+  {
+   "t": 230.22,
+   "ja": "Through the seas of beyond, so loud and blows you afloat in the sky",
+   "zh": "通过漂浮在空中的超越之海"
+  },
+  {
+   "t": 234.55,
+   "ja": "New wind moving into you",
+   "zh": "澄明的风吹拂而过"
+  },
+  {
+   "t": 237,
+   "ja": "Tonight, don't ever lose sight of me and let go",
+   "zh": "今夜，就这样看着我，不要松开紧握的双手哦"
+  },
+  {
+   "t": 240.45,
+   "ja": "You and me are running through the night in dark, I'll take you",
+   "zh": "让我来带你奔向黑夜"
+  }
+ ]
+}

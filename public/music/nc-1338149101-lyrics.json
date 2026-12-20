@@ -1,0 +1,332 @@
+{
+ "song": "Believer",
+ "artist": "Imagine Dragons/Lil Wayne",
+ "source": "网易云音乐 + 翻译",
+ "lines": [
+  {
+   "t": 7.83,
+   "ja": "First things first",
+   "zh": "首先 我要告诉你"
+  },
+  {
+   "t": 9.2,
+   "ja": "I'ma say all the words inside my head",
+   "zh": "我会将脑海中的想法吐露出来"
+  },
+  {
+   "t": 12.18,
+   "ja": "I'm fired up and tired of the way that things have been, oh-ooh",
+   "zh": "我犹如被点燃的火团 我厌倦了守旧之事"
+  },
+  {
+   "t": 18.19,
+   "ja": "The way that things have been, oh-ooh",
+   "zh": "厌倦了繁文缛节"
+  },
+  {
+   "t": 22.99,
+   "ja": "Second thing second",
+   "zh": "其次 我要给你讲"
+  },
+  {
+   "t": 24.58,
+   "ja": "Don't you tell me what you think that I could be",
+   "zh": "我不需要让你界定我的底线"
+  },
+  {
+   "t": 27.49,
+   "ja": "I'm the one at the sail, I'm the master of my sea, oh-ooh",
+   "zh": "我的人生由我掌舵"
+  },
+  {
+   "t": 33.59,
+   "ja": "The master of my sea, oh-ooh",
+   "zh": "我将主导我的命运之海"
+  },
+  {
+   "t": 38.33,
+   "ja": "I was broken from a young age",
+   "zh": "自幼时起 我便支离破碎"
+  },
+  {
+   "t": 40.02,
+   "ja": "Taking my sulkin' to the masses",
+   "zh": "我被教导麻木隐忍地随波逐流"
+  },
+  {
+   "t": 42,
+   "ja": "Writing my poems for the few",
+   "zh": "也曾经为少数人写过颂歌"
+  },
+  {
+   "t": 43.79,
+   "ja": "That look at me, took to me, shook to me, feelin' me",
+   "zh": "那些关注着我 默默支持我的人"
+  },
+  {
+   "t": 45.65,
+   "ja": "Singing from heartache from the pain",
+   "zh": "自苦痛和心碎中奋起高歌"
+  },
+  {
+   "t": 47.66,
+   "ja": "Taking my message from the veins",
+   "zh": "将所有讯息传入血液之中"
+  },
+  {
+   "t": 49.61,
+   "ja": "Speaking my lesson from the brain",
+   "zh": "唱出脑海中留下的教训"
+  },
+  {
+   "t": 51.45,
+   "ja": "Seeing the beauty through the...",
+   "zh": "看见一丝美好的曙光"
+  },
+  {
+   "t": 54.88,
+   "ja": "Pain! You made me a, you made me a believer, believer",
+   "zh": "从痛苦之中求生！是你让我成为一名信徒！"
+  },
+  {
+   "t": 62.53,
+   "ja": "Pain! You break me down and build me up, believer, believer",
+   "zh": "从痛苦之中求生！ 是你让我历经炼狱 涅槃般重生为信徒"
+  },
+  {
+   "t": 69.3,
+   "ja": "Pain! Oh, let the bullets fly, oh, let them rain",
+   "zh": "从痛苦之中求生！让子弹飞 接受所有苦痛"
+  },
+  {
+   "t": 74.71,
+   "ja": "My life, my love, my drive, it came from...",
+   "zh": "我的生活 我的挚爱 我的驱力 来自于..."
+  },
+  {
+   "t": 77.95,
+   "ja": "Pain! You made me a, you made me a believer, believer",
+   "zh": "痛苦之中！是你让我成为一名信徒！"
+  },
+  {
+   "t": 84.74,
+   "ja": "First things first",
+   "zh": "首先 我要告诉你"
+  },
+  {
+   "t": 86.07,
+   "ja": "Can you imagine what's about to happen?",
+   "zh": "你能想象到会发生什么吗？"
+  },
+  {
+   "t": 87.81,
+   "ja": "It's Weezy the Dragon, I link with the Dragons",
+   "zh": "我是Lil Wayne 我传承龙的灵魂【双关 和Imagine Dragons合作之意】"
+  },
+  {
+   "t": 89.83,
+   "ja": "And we gon' get ratchet, no need for imaginin'",
+   "zh": "我们会愤起而发【ratchet=wretched 愤怒之意】无需想象【Imagine与上句唱词的Dragons呼应】"
+  },
+  {
+   "t": 91.87,
+   "ja": "This is what's happenin'",
+   "zh": "这就是要发生的事"
+  },
+  {
+   "t": 92.76,
+   "ja": "Second thing second, I reckon immaculate",
+   "zh": "其次 我向往完美的事物"
+  },
+  {
+   "t": 94.76,
+   "ja": "Sound about accurate",
+   "zh": "高歌完美的理想"
+  },
+  {
+   "t": 95.79,
+   "ja": "I know that strength, it don't come without strategy",
+   "zh": "我理解了那股力量来自于狡猾奸诈"
+  },
+  {
+   "t": 97.67,
+   "ja": "I know the sweet, it don't come without cavities",
+   "zh": "我明白了那成果来自于漏洞的填补"
+  },
+  {
+   "t": 99.51,
+   "ja": "I know the passages come with some traffic",
+   "zh": "我明觉了进步来自于一次次挫败"
+  },
+  {
+   "t": 101.3,
+   "ja": "I start from the basement, end up in the attic",
+   "zh": "我从最底层冲撞出来 最终站在了食物链的顶端"
+  },
+  {
+   "t": 103.4,
+   "ja": "And third thing third",
+   "zh": "还有 我要对你讲"
+  },
+  {
+   "t": 104.2,
+   "ja": "Whoever call me out, they simply can't count",
+   "zh": "不管谁叫我出来 他们都算不上数"
+  },
+  {
+   "t": 106.01,
+   "ja": "Let's get mathematic, I'm up in this",
+   "zh": "因为是我"
+  },
+  {
+   "t": 107.99,
+   "ja": "Are you a believer?",
+   "zh": "你是一位信徒吗？"
+  },
+  {
+   "t": 109.02,
+   "ja": "I get a unicorn out of a zebra",
+   "zh": "斑马到独角兽的蜕变"
+  },
+  {
+   "t": 111.07,
+   "ja": "I wear my uniform like a tuxedo",
+   "zh": "我把制服穿得像西服一样整洁干净"
+  },
+  {
+   "t": 112.77,
+   "ja": "This dragon don't hold his breath, don't need no breather",
+   "zh": "龙炎无需屏气 就像我说唱无需换气一般"
+  },
+  {
+   "t": 114.96,
+   "ja": "Love you Miss Cita, the son of a leader",
+   "zh": "我爱你 我的妈妈【Lil Wayne的母亲叫Jacida】 你是我的引路人"
+  },
+  {
+   "t": 116.8,
+   "ja": "I know the bloomin' don't come without rain",
+   "zh": "我明白含苞待放离不开风雨磨砺"
+  },
+  {
+   "t": 118.66,
+   "ja": "I know the losin' don't come without shame",
+   "zh": "我明白挫折失败来自于羞愧难当"
+  },
+  {
+   "t": 120.54,
+   "ja": "I know the beauty don't come without hurt",
+   "zh": "我明白悲剧之美来自于心碎无比"
+  },
+  {
+   "t": 122.45,
+   "ja": "Hold up, hold up, last thing last",
+   "zh": "等下 坚持住 最后"
+  },
+  {
+   "t": 124.38,
+   "ja": "I know that Tunechi don't come without Wayne",
+   "zh": "我明白自己经历的不易【Tunechi是Lil Wayne的别名】"
+  },
+  {
+   "t": 126.39,
+   "ja": "I know that losin' don't come without gain",
+   "zh": "我明白没有获得 就没有失去"
+  },
+  {
+   "t": 128.26,
+   "ja": "I know that beauty don't come without",
+   "zh": "我明白光辉荣耀全部来自于..."
+  },
+  {
+   "t": 130.13,
+   "ja": "Don't come without...",
+   "zh": "来自于..."
+  },
+  {
+   "t": 131.64,
+   "ja": "Pain! You made me a, you made me a believer, believer",
+   "zh": "苦痛之中！是你让我成为一名信徒！"
+  },
+  {
+   "t": 139.34,
+   "ja": "Pain! You break me down and build me up, believer, believer",
+   "zh": "从痛苦之中求生！ 是你让我历经炼狱 涅槃般重生为信徒"
+  },
+  {
+   "t": 146.06,
+   "ja": "Pain! Oh, let the bullets fly, oh, let them rain",
+   "zh": "从痛苦之中求生！让子弹飞 接受所有苦痛"
+  },
+  {
+   "t": 151.47,
+   "ja": "My life, my love, my drive, it came from...",
+   "zh": "我的生活 我的挚爱 我的驱力 来自于..."
+  },
+  {
+   "t": 154.59,
+   "ja": "Pain! You made me a, you made me a believer, believer",
+   "zh": "痛苦之中！是你让我成为一名信徒！"
+  },
+  {
+   "t": 161.46,
+   "ja": "Last things last",
+   "zh": "最后 我要告诉你"
+  },
+  {
+   "t": 162.87,
+   "ja": "By the grace of the fire and the flames",
+   "zh": "在火焰与光芒的照耀下"
+  },
+  {
+   "t": 165.78,
+   "ja": "You're the face of the future, the blood in my veins, oh-ooh",
+   "zh": "你是未来的希望 这股热血存留在我的血管中"
+  },
+  {
+   "t": 171.7,
+   "ja": "The blood in my veins, oh-ooh",
+   "zh": "这股热血存留在我的血管中"
+  },
+  {
+   "t": 176.53,
+   "ja": "But they never did, ever lived, ebbin' and flowin'",
+   "zh": "但他们从未真正活过 感受过 体验过"
+  },
+  {
+   "t": 178.72,
+   "ja": "Inhibited, limited till it broke open and rained down",
+   "zh": "被束缚 被受限 直至分崩离析"
+  },
+  {
+   "t": 181.69,
+   "ja": "It rained down, like...",
+   "zh": "一切终将降临 就像..."
+  },
+  {
+   "t": 185.35,
+   "ja": "Pain! You made me a, you made me a believer, believer",
+   "zh": "苦痛！是你让我成为一名信徒！"
+  },
+  {
+   "t": 193.03,
+   "ja": "Pain! You break me down and build me up, believer, believer",
+   "zh": "从痛苦之中求生！ 是你让我历经炼狱 涅槃般重生为信徒"
+  },
+  {
+   "t": 199.82,
+   "ja": "Pain! Oh, let the bullets fly, oh, let them rain",
+   "zh": "从痛苦之中求生！让子弹飞 接受所有苦痛"
+  },
+  {
+   "t": 205.41,
+   "ja": "My life, my love, my drive, it came from...",
+   "zh": "我的生活 我的挚爱 我的驱力 来自于..."
+  },
+  {
+   "t": 208.36,
+   "ja": "Pain! You made me a, you made me a believer, believer",
+   "zh": "痛苦之中！是你让我成为一名虔诚的信徒！"
+  }
+ ]
+}

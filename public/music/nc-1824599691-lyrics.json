@@ -1,0 +1,377 @@
+{
+ "song": "I WANNA BE YOUR SLAVE",
+ "artist": "Måneskin",
+ "source": "网易云音乐 + 翻译",
+ "lines": [
+  {
+   "t": 0.58,
+   "ja": "I wanna be your slave",
+   "zh": "我想做你的**"
+  },
+  {
+   "t": 1.93,
+   "ja": "I wanna be your master",
+   "zh": "也想做你的主人"
+  },
+  {
+   "t": 3.97,
+   "ja": "I wanna make your heart beat",
+   "zh": "我想令你怦然心动"
+  },
+  {
+   "t": 5.94,
+   "ja": "Run like rollercoasters",
+   "zh": "乘过山车似的忐忑"
+  },
+  {
+   "t": 7.78,
+   "ja": "I wanna be a good boy",
+   "zh": "我想做个好男孩"
+  },
+  {
+   "t": 9.67,
+   "ja": "I wanna be a gangster",
+   "zh": "也想做个恶棍"
+  },
+  {
+   "t": 11.42,
+   "ja": "'Cause you could be the beauty",
+   "zh": "既然你美得脱俗"
+  },
+  {
+   "t": 13.27,
+   "ja": "And I could be the monster",
+   "zh": "那我就做个怪物"
+  },
+  {
+   "t": 15.06,
+   "ja": "I love you since this morning",
+   "zh": "我从今早开始爱你"
+  },
+  {
+   "t": 16.86,
+   "ja": "Not just for aesthetic",
+   "zh": "不止是欣赏而已"
+  },
+  {
+   "t": 18.71,
+   "ja": "I wanna touch your body",
+   "zh": "我渴求你的身体"
+  },
+  {
+   "t": 20.26,
+   "ja": "So ****ing electric",
+   "zh": "如触电一般着迷"
+  },
+  {
+   "t": 22.7,
+   "ja": "I know you scared of me",
+   "zh": "我知道你惧怕着我"
+  },
+  {
+   "t": 24.5,
+   "ja": "You said that I'm too eccentric",
+   "zh": "说我过于古怪稀奇"
+  },
+  {
+   "t": 26.02,
+   "ja": "I'm crying all my tears",
+   "zh": "我为此痛哭一场"
+  },
+  {
+   "t": 27.47,
+   "ja": "And that's ****ing pathetic",
+   "zh": "为这该死的悲愁"
+  },
+  {
+   "t": 29.63,
+   "ja": "I wanna make you hungry",
+   "zh": "我想让你感到饥渴"
+  },
+  {
+   "t": 31.48,
+   "ja": "Then I wanna feed ya",
+   "zh": "而我会令你满足"
+  },
+  {
+   "t": 33.91,
+   "ja": "I wanna paint your face",
+   "zh": "我想描绘你的面孔"
+  },
+  {
+   "t": 34.95,
+   "ja": "Like you're my Mona Lisa",
+   "zh": "让你做我的蒙娜丽莎"
+  },
+  {
+   "t": 36.77,
+   "ja": "I wanna be a champion",
+   "zh": "我想要胜者为王"
+  },
+  {
+   "t": 38.55,
+   "ja": "I wanna be a loser",
+   "zh": "但是失败也无妨"
+  },
+  {
+   "t": 40.49,
+   "ja": "I'll even be a clown",
+   "zh": "我甚至想做个小丑"
+  },
+  {
+   "t": 42.17,
+   "ja": "Cause I just wanna amuse ya",
+   "zh": "能逗你发笑就好"
+  },
+  {
+   "t": 43.98,
+   "ja": "I wanna be your sex toy",
+   "zh": "我想做你的情趣玩具"
+  },
+  {
+   "t": 45.62,
+   "ja": "I wanna be your teacher",
+   "zh": "想做你的“启蒙教师”"
+  },
+  {
+   "t": 47.69,
+   "ja": "I wanna be your sinner",
+   "zh": "我想做你的罪孽"
+  },
+  {
+   "t": 49.01,
+   "ja": "I wanna be a preacher",
+   "zh": "也想做一位牧师"
+  },
+  {
+   "t": 51.3,
+   "ja": "I wanna make you love me",
+   "zh": "我想带你坠入爱河"
+  },
+  {
+   "t": 53.08,
+   "ja": "Then I wanna leave ya",
+   "zh": "然后便潇洒离去"
+  },
+  {
+   "t": 54.92,
+   "ja": "'Cause baby, I'm your David",
+   "zh": "亲爱的我只是想做大卫"
+  },
+  {
+   "t": 56.72,
+   "ja": "And you're my Goliath uh-huh mmm my heart",
+   "zh": "而你是我的歌莉娅，我的心脏"
+  },
+  {
+   "t": 65.85,
+   "ja": "Because I'm the devil",
+   "zh": "因为我就是个恶魔"
+  },
+  {
+   "t": 67.51,
+   "ja": "Who's searching for redemption",
+   "zh": "寻求着我的救赎"
+  },
+  {
+   "t": 69.25,
+   "ja": "And I'm a lawyer",
+   "zh": "我也是一名律师"
+  },
+  {
+   "t": 71.01,
+   "ja": "Who's searching for redemption",
+   "zh": "寻找赎罪的道路"
+  },
+  {
+   "t": 72.92,
+   "ja": "And I'm a killer",
+   "zh": "我是一名杀手"
+  },
+  {
+   "t": 74.61,
+   "ja": "Who's searching for redemption",
+   "zh": "祈求罪孽被消除"
+  },
+  {
+   "t": 76.47,
+   "ja": "I'm a mother****ing monster",
+   "zh": "我是穷凶极恶的混球"
+  },
+  {
+   "t": 78.2,
+   "ja": "Who's searching for redemption",
+   "zh": "企盼能得到拯救"
+  },
+  {
+   "t": 80.25,
+   "ja": "And I'm a bad guy",
+   "zh": "我就是个烂人"
+  },
+  {
+   "t": 81.77,
+   "ja": "Who's searching for redemption",
+   "zh": "寻求着我的救赎"
+  },
+  {
+   "t": 83.69,
+   "ja": "And I'm a blonde girl",
+   "zh": "也是个金发女郎"
+  },
+  {
+   "t": 85.49,
+   "ja": "Who's searching for redemption",
+   "zh": "寻找赎罪的道路"
+  },
+  {
+   "t": 87.35,
+   "ja": "And I'm a freak that",
+   "zh": "我是狂热的怪胎"
+  },
+  {
+   "t": 88.96,
+   "ja": "Who's searching for redemption",
+   "zh": "祈求罪孽被消除"
+  },
+  {
+   "t": 90.9,
+   "ja": "I'm a mother****ing monster",
+   "zh": "我是穷凶极恶的混球"
+  },
+  {
+   "t": 92.52,
+   "ja": "Who's searching for redemption",
+   "zh": "企盼能得到拯救"
+  },
+  {
+   "t": 109.19,
+   "ja": "I wanna be your slave",
+   "zh": "我想做你的**"
+  },
+  {
+   "t": 110.43,
+   "ja": "I wanna be your master",
+   "zh": "也想做你的主人"
+  },
+  {
+   "t": 112.6,
+   "ja": "I wanna make your heart beat",
+   "zh": "我想令你怦然心动"
+  },
+  {
+   "t": 114.38,
+   "ja": "Run like rollercoasters",
+   "zh": "乘过山车似的忐忑"
+  },
+  {
+   "t": 116.27,
+   "ja": "I wanna be a good boy",
+   "zh": "我想做个好男孩"
+  },
+  {
+   "t": 118.02,
+   "ja": "I wanna be a gangster",
+   "zh": "也想做个恶棍"
+  },
+  {
+   "t": 119.87,
+   "ja": "Cause you can be the beauty",
+   "zh": "既然你美得脱俗"
+  },
+  {
+   "t": 121.5,
+   "ja": "And I could be the monster",
+   "zh": "那我就做个怪物"
+  },
+  {
+   "t": 123.65,
+   "ja": "I wanna make you quiet",
+   "zh": "我想你心灵安宁"
+  },
+  {
+   "t": 125.35,
+   "ja": "I wanna make you nervous",
+   "zh": "也想你焦虑惶恐"
+  },
+  {
+   "t": 127.7,
+   "ja": "I wanna set you free",
+   "zh": "我想给予你自由"
+  },
+  {
+   "t": 128.6,
+   "ja": "But I'm too ****ing jealous",
+   "zh": "但又燃起嫉妒的烈火"
+  },
+  {
+   "t": 130.9,
+   "ja": "I wanna pull your strings",
+   "zh": "我想为你上紧弦"
+  },
+  {
+   "t": 132.47,
+   "ja": "Like you're my telecaster",
+   "zh": "就像拨弄我的电吉他"
+  },
+  {
+   "t": 134.48,
+   "ja": "And if you want to use me",
+   "zh": "如果你**控我"
+  },
+  {
+   "t": 138.27,
+   "ja": "I could be your puppet",
+   "zh": "我就做你的提线木偶"
+  },
+  {
+   "t": 139.22,
+   "ja": "Cause I'm the devil",
+   "zh": "因为我就是个恶魔"
+  },
+  {
+   "t": 140.05,
+   "ja": "Who's searching for redemption",
+   "zh": "寻求着我的救赎"
+  },
+  {
+   "t": 141.58,
+   "ja": "And I'm a lawyer",
+   "zh": "我也是一名律师"
+  },
+  {
+   "t": 143.17,
+   "ja": "Who's searching for redemption",
+   "zh": "寻找赎罪的道路"
+  },
+  {
+   "t": 145.16,
+   "ja": "And I'm a killer",
+   "zh": "我是一名杀手"
+  },
+  {
+   "t": 146.8,
+   "ja": "Who's searching for redemption",
+   "zh": "祈求罪孽被消除"
+  },
+  {
+   "t": 148.65,
+   "ja": "I'm a mother****ing monster",
+   "zh": "我是穷凶极恶的混球"
+  },
+  {
+   "t": 150.49,
+   "ja": "Who's searching for redemption",
+   "zh": "企盼能得到拯救"
+  },
+  {
+   "t": 167.31,
+   "ja": "I wanna be your slave",
+   "zh": "我想做你的**"
+  },
+  {
+   "t": 168.43,
+   "ja": "I wanna be your master",
+   "zh": "也想做你的主人"
+  }
+ ]
+}

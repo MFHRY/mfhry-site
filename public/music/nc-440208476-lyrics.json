@@ -1,0 +1,351 @@
+{
+ "song": "That Girl",
+ "artist": "Olly Murs",
+ "source": "网易云音乐 + 翻译",
+ "lines": [
+  {
+   "t": 0.3,
+   "ja": "There's a girl but I let her get away",
+   "zh": "曾经心爱的女孩 我却让她擦肩而过"
+  },
+  {
+   "t": 5.4,
+   "ja": "It's all my fault cause pride got in the way",
+   "zh": "自尊心作祟 一切都是我的错"
+  },
+  {
+   "t": 11.4,
+   "ja": "And I'd be lying if I said I was ok",
+   "zh": "若说无事 其实只是谎言未戳破"
+  },
+  {
+   "t": 16,
+   "ja": "About that girl the one I let get away",
+   "zh": "那个女孩 我们曾擦肩而过"
+  },
+  {
+   "t": 21,
+   "ja": "I keep saying no",
+   "zh": "我一直否认"
+  },
+  {
+   "t": 23,
+   "ja": "This can't be the way it was supposed to be",
+   "zh": "这不该是我们的结果"
+  },
+  {
+   "t": 26,
+   "ja": "I keep saying no",
+   "zh": "我一直否认"
+  },
+  {
+   "t": 29,
+   "ja": "There's gotta be a way to get you close to me",
+   "zh": "一定还有办法让我们重新来过"
+  },
+  {
+   "t": 31,
+   "ja": "Now I know you gotta",
+   "zh": "到现在我才明白"
+  },
+  {
+   "t": 33.49,
+   "ja": "Speak up if you want somebody",
+   "zh": "要对所爱之人大声诉说"
+  },
+  {
+   "t": 36.49,
+   "ja": "Can't let them get away, oh no",
+   "zh": "别让她们错过"
+  },
+  {
+   "t": 38.49,
+   "ja": "You don't wanna end up sorry",
+   "zh": "你不愿后悔无措"
+  },
+  {
+   "t": 41.49,
+   "ja": "The way that I'm feeling everyday",
+   "zh": "不要像我这样 终日在悔恨中度过"
+  },
+  {
+   "t": 43.49,
+   "ja": "(Don't you know)",
+   "zh": "（你是否知晓）"
+  },
+  {
+   "t": 44,
+   "ja": "No no no no",
+   "zh": "不，不，不，不"
+  },
+  {
+   "t": 46.49,
+   "ja": "There's no home for the broken heart",
+   "zh": "破碎的心 无家可归"
+  },
+  {
+   "t": 50,
+   "ja": "No no no no",
+   "zh": "不要像我这样"
+  },
+  {
+   "t": 50.49,
+   "ja": "(Don't you know)",
+   "zh": "（你是否知晓）"
+  },
+  {
+   "t": 52.49,
+   "ja": "There's no home for the broken",
+   "zh": "破碎的心 无家可归"
+  },
+  {
+   "t": 53.49,
+   "ja": "There's a girl but I let her get away",
+   "zh": "曾经心爱的女孩 我却让她擦肩而过"
+  },
+  {
+   "t": 59.49,
+   "ja": "It's my fault cause I said I needed space",
+   "zh": "全都因为我说需要空间 都是我的错"
+  },
+  {
+   "t": 64.49,
+   "ja": "I've been torturing myself night and day",
+   "zh": "我不断地折磨着自己 从日升到日落"
+  },
+  {
+   "t": 70.49,
+   "ja": "About that girl, the one I let get away",
+   "zh": "那个女孩 我们曾擦肩而过"
+  },
+  {
+   "t": 75.49,
+   "ja": "I keep saying no",
+   "zh": "我一直否认"
+  },
+  {
+   "t": 77.49,
+   "ja": "This can't be the way it was supposed to be",
+   "zh": "这不该是我们的结果"
+  },
+  {
+   "t": 80.49,
+   "ja": "I keep saying no",
+   "zh": "我一直否认"
+  },
+  {
+   "t": 83.49,
+   "ja": "There's gotta be a way to get you",
+   "zh": "应该还有办法"
+  },
+  {
+   "t": 84.49,
+   "ja": "Gotta be a way to get you close to me",
+   "zh": "一定还有办法"
+  },
+  {
+   "t": 86.49,
+   "ja": "You gotta"
+  },
+  {
+   "t": 87.49,
+   "ja": "Speak up if you want somebody",
+   "zh": "要对所爱之人大声诉说"
+  },
+  {
+   "t": 90.49,
+   "ja": "Can't let them get away, oh no",
+   "zh": "别让他错过"
+  },
+  {
+   "t": 92.49,
+   "ja": "You don't wanna end up sorry",
+   "zh": "你不愿后悔无措"
+  },
+  {
+   "t": 95.49,
+   "ja": "The way that I'm feeling everyday",
+   "zh": "不要像我 终日在悔恨中度过"
+  },
+  {
+   "t": 97.49,
+   "ja": "(Don't you know)",
+   "zh": "（你是否知晓）"
+  },
+  {
+   "t": 98.49,
+   "ja": "No no no no",
+   "zh": "不要像我这样"
+  },
+  {
+   "t": 100.49,
+   "ja": "There's no home for the broken heart",
+   "zh": "破碎的心 无家可归"
+  },
+  {
+   "t": 102.49,
+   "ja": "(Don't you know)",
+   "zh": "（你是否知晓）"
+  },
+  {
+   "t": 103.49,
+   "ja": "No no no no",
+   "zh": "不要像我这样"
+  },
+  {
+   "t": 105.49,
+   "ja": "There's no home for the broken",
+   "zh": "破碎的心 无家可归"
+  },
+  {
+   "t": 108.49,
+   "ja": "No home for me",
+   "zh": "无处可去"
+  },
+  {
+   "t": 111.49,
+   "ja": "No home cause I'm broken",
+   "zh": "无家可归 失魂落魄"
+  },
+  {
+   "t": 113.49,
+   "ja": "No room to breathe",
+   "zh": "无法呼吸"
+  },
+  {
+   "t": 115.49,
+   "ja": "And I got no one to bla-ame",
+   "zh": "一切只能怪我自己"
+  },
+  {
+   "t": 119.49,
+   "ja": "No home for me",
+   "zh": "无处可去"
+  },
+  {
+   "t": 122.49,
+   "ja": "No home cause I'm broken",
+   "zh": "无家可归 失魂落魄"
+  },
+  {
+   "t": 123.49,
+   "ja": "About that girl",
+   "zh": "关于那个女孩"
+  },
+  {
+   "t": 125.49,
+   "ja": "The one I let get away",
+   "zh": "我们曾擦肩而过"
+  },
+  {
+   "t": 129.49,
+   "ja": "So you better",
+   "zh": "你最好"
+  },
+  {
+   "t": 130.49,
+   "ja": "Speak up if you want somebody",
+   "zh": "对所爱之人大声诉说"
+  },
+  {
+   "t": 133.49,
+   "ja": "You can't let them get away oh no",
+   "zh": "别让他错过"
+  },
+  {
+   "t": 136.49,
+   "ja": "You don't wanna end up sorry",
+   "zh": "你不愿后悔无措"
+  },
+  {
+   "t": 138.49,
+   "ja": "The way that I'm feeling everyday",
+   "zh": "不要像我 终日在悔恨中度过"
+  },
+  {
+   "t": 140.49,
+   "ja": "(Don't you know)",
+   "zh": "（你是否知晓）"
+  },
+  {
+   "t": 141.49,
+   "ja": "No no no no",
+   "zh": "不要像我这样"
+  },
+  {
+   "t": 143.49,
+   "ja": "There's no home for the broken heart",
+   "zh": "破碎的心 无家可归"
+  },
+  {
+   "t": 146,
+   "ja": "(Don't you know)",
+   "zh": "（你是否知晓）"
+  },
+  {
+   "t": 146.49,
+   "ja": "No no no no",
+   "zh": "不要像我这样"
+  },
+  {
+   "t": 149,
+   "ja": "There's no home for the broken",
+   "zh": "破碎的心 无家可归"
+  },
+  {
+   "t": 151.49,
+   "ja": "Oh",
+   "zh": "哦"
+  },
+  {
+   "t": 152.49,
+   "ja": "You don't wanna lose at love",
+   "zh": "不想失去所爱之人"
+  },
+  {
+   "t": 154.49,
+   "ja": "It's only gonna hurt too much",
+   "zh": "唯有伤痛愈来愈深"
+  },
+  {
+   "t": 157,
+   "ja": "I'm telling you",
+   "zh": "告诉你"
+  },
+  {
+   "t": 157.49,
+   "ja": "You don't wanna lose that love",
+   "zh": "不想失去所爱之人"
+  },
+  {
+   "t": 160,
+   "ja": "It's only gonna hurt too much",
+   "zh": "唯有伤痛愈来愈深"
+  },
+  {
+   "t": 162.49,
+   "ja": "I'm telling you",
+   "zh": "告诉你"
+  },
+  {
+   "t": 163.49,
+   "ja": "You don't wanna lose that love",
+   "zh": "不想失去所爱之人"
+  },
+  {
+   "t": 165.49,
+   "ja": "Cause There's no home for the broken",
+   "zh": "心碎之人 无家可归"
+  },
+  {
+   "t": 167.49,
+   "ja": "About that girl",
+   "zh": "关于那个女孩"
+  },
+  {
+   "t": 169.49,
+   "ja": "The one I let get away",
+   "zh": "我们曾擦肩而过"
+  }
+ ]
+}

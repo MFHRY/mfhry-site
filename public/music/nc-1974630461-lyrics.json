@@ -1,0 +1,277 @@
+{
+ "song": "Die For You",
+ "artist": "VALORANT/Grabbitz",
+ "source": "网易云音乐 + 翻译",
+ "lines": [
+  {
+   "t": 6.89,
+   "ja": "Time slows down when it can get no worse",
+   "zh": "时间沉寂之时局面已然失控"
+  },
+  {
+   "t": 11.84,
+   "ja": "I can feel it running out on me",
+   "zh": "模糊的意识正在逐渐远去"
+  },
+  {
+   "t": 16.76,
+   "ja": "I don't want these to be my last words",
+   "zh": "我不会让这些成为我的墓志铭"
+  },
+  {
+   "t": 21.84,
+   "ja": "All forgotten 'cause that's all they'll be",
+   "zh": "被一忘皆空是他们本应有的结局"
+  },
+  {
+   "t": 26.86,
+   "ja": "Now there's only one thing I can do",
+   "zh": "这是我唯一能做到的事情"
+  },
+  {
+   "t": 31.89,
+   "ja": "Fight until the end like I promised to",
+   "zh": "遵从曾立下的誓言战至终章"
+  },
+  {
+   "t": 37.03,
+   "ja": "Wishing there was something left to lose",
+   "zh": "回首祈望仍有所剩之物可以抛弃"
+  },
+  {
+   "t": 42.13,
+   "ja": "This could be the day I die for you",
+   "zh": "今或为你献身之日"
+  },
+  {
+   "t": 46.99,
+   "ja": "What do you see before it's over",
+   "zh": "你在消逝前都看到了什么？"
+  },
+  {
+   "t": 52.3,
+   "ja": "Blinding flashes getting closer",
+   "zh": "靠近的光芒让我逐渐张不开双眼"
+  },
+  {
+   "t": 57.27,
+   "ja": "Wish that I had something left to lose",
+   "zh": "还有什么是我能抛弃的吗？"
+  },
+  {
+   "t": 62.35,
+   "ja": "This could be the day I die for you",
+   "zh": "这将是我为你献身之日"
+  },
+  {
+   "t": 67.33,
+   "ja": "This could be the day I die for you",
+   "zh": "这将是我为你献身之日"
+  },
+  {
+   "t": 77.53,
+   "ja": "This could be the day I die for you",
+   "zh": "这将是我为你献身之日"
+  },
+  {
+   "t": 87.55,
+   "ja": "This could be the day",
+   "zh": "这将成为......"
+  },
+  {
+   "t": 91.4,
+   "ja": "Everything I know",
+   "zh": "我所知道的一切"
+  },
+  {
+   "t": 92.37,
+   "ja": "Everything I hold tight",
+   "zh": "我所能抓住的一切"
+  },
+  {
+   "t": 93.99,
+   "ja": "When to let it go",
+   "zh": "当我让他们离开之时"
+  },
+  {
+   "t": 94.87,
+   "ja": "When to make em all fight",
+   "zh": "当我让他们奋战之时"
+  },
+  {
+   "t": 96.42,
+   "ja": "When I'm in control",
+   "zh": "当我仍能掌控自己"
+  },
+  {
+   "t": 97.42,
+   "ja": "When I'm out of my mind",
+   "zh": "当我失去理智之时"
+  },
+  {
+   "t": 98.9,
+   "ja": "When I gotta live",
+   "zh": "当我苟活于世"
+  },
+  {
+   "t": 99.88,
+   "ja": "When I gotta die gotta die",
+   "zh": "当我献身而死"
+  },
+  {
+   "t": 101.58,
+   "ja": "Everything I know",
+   "zh": "我所理解的一切"
+  },
+  {
+   "t": 102.38,
+   "ja": "Everything I hold tight",
+   "zh": "我所掌控的一切"
+  },
+  {
+   "t": 104.06,
+   "ja": "When to let it go",
+   "zh": "当我让他们离开之时"
+  },
+  {
+   "t": 104.9,
+   "ja": "When to make em all fight",
+   "zh": "当我让他们奋战之时"
+  },
+  {
+   "t": 106.47,
+   "ja": "When I'm in control",
+   "zh": "当我尚存理智"
+  },
+  {
+   "t": 107.5,
+   "ja": "When I'm out of my mind",
+   "zh": "当我彻底失控"
+  },
+  {
+   "t": 109.01,
+   "ja": "When I gotta live",
+   "zh": "当我挣扎而活"
+  },
+  {
+   "t": 110.04,
+   "ja": "When I gotta die",
+   "zh": "当我不屈而死"
+  },
+  {
+   "t": 118.08,
+   "ja": "This could be the day I die for you",
+   "zh": "这将是我为你献身之日"
+  },
+  {
+   "t": 121.87,
+   "ja": "Everything I know Everything I hold tight",
+   "zh": "我所知道的一切"
+  },
+  {
+   "t": 124.07,
+   "ja": "When to let it go When to make em all fight",
+   "zh": "当我放手一搏"
+  },
+  {
+   "t": 126.65,
+   "ja": "When I'm in control When I'm out of my mind",
+   "zh": "当我仍能掌控自己"
+  },
+  {
+   "t": 129.13,
+   "ja": "When I gotta live When I gotta die",
+   "zh": "当我顽强而活"
+  },
+  {
+   "t": 144.6,
+   "ja": "Feeling like there's nothing I can do",
+   "zh": "这一刻貌似已然无能为力"
+  },
+  {
+   "t": 149.46,
+   "ja": "This could be the end it's mine to choose",
+   "zh": "但我仍能决定结束的方式"
+  },
+  {
+   "t": 154.35,
+   "ja": "It's taken me my lifetime just to prove",
+   "zh": "我穷尽一生只为证明"
+  },
+  {
+   "t": 159.54,
+   "ja": "This could be the day I die for you",
+   "zh": "这或是我为你献身之日？"
+  },
+  {
+   "t": 164.38,
+   "ja": "Don't let it be the day",
+   "zh": "不要让这天来到"
+  },
+  {
+   "t": 172.21,
+   "ja": "What do you see before it's over",
+   "zh": "在消逝前你都看见了什么？"
+  },
+  {
+   "t": 177.37,
+   "ja": "Blinding flashes getting closer",
+   "zh": "靠近的光芒让我逐渐张不开双眼"
+  },
+  {
+   "t": 182.26,
+   "ja": "Sacrificing everything I knew",
+   "zh": "我知道我将牺牲一切"
+  },
+  {
+   "t": 187.37,
+   "ja": "This could be the day I die for you",
+   "zh": "这将是我为你献身之日"
+  },
+  {
+   "t": 197.45,
+   "ja": "This could be the day I die for you",
+   "zh": "这将是我为你献身之日"
+  },
+  {
+   "t": 201.42,
+   "ja": "Everything I know",
+   "zh": "我所理解的一切"
+  },
+  {
+   "t": 202.33,
+   "ja": "Everything I hold tight",
+   "zh": "我所掌控的一切"
+  },
+  {
+   "t": 203.81,
+   "ja": "When to let it go",
+   "zh": "当我放手一搏"
+  },
+  {
+   "t": 204.7,
+   "ja": "When to make em all fight",
+   "zh": "当我奋战到底"
+  },
+  {
+   "t": 206.29,
+   "ja": "When I'm in control",
+   "zh": "当我仍能掌控自己"
+  },
+  {
+   "t": 207.25,
+   "ja": "When I'm out of my mind",
+   "zh": "当我彻底失去理智"
+  },
+  {
+   "t": 208.74,
+   "ja": "When I gotta live",
+   "zh": "当我苟活于世"
+  },
+  {
+   "t": 209.89,
+   "ja": "When I gotta die",
+   "zh": "当我不屈而死"
+  }
+ ]
+}
