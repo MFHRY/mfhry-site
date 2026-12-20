@@ -217,6 +217,7 @@ async function searchCachePut(env: any, key: string, results: SearchResult[]) {
 }
 
 // 主入口：4 源并发 → 相关性过滤取最优 → 都不行就用原始结果兜底 → 写缓存
+let lastSearchDebug: any = null;
 async function webSearch(env: any, query: string): Promise<SearchResult[]> {
   const q = toSearchQuery(query) || query.trim().slice(0, 80);
   if (!q) return [];
@@ -253,6 +254,7 @@ async function webSearch(env: any, query: string): Promise<SearchResult[]> {
     // 全被过滤：宁可返回空（模型会如实说没搜到），也不把垃圾结果喂给模型
     out = [];
   }
+  lastSearchDebug = { b1: b1.length, b2: b2.length, dh1: dh1.length, dh2: dh2.length, dl1: dl1.length, dl2: dl2.length, merged: merged.length, rel: rel.length, out: out.length };
   await searchCachePut(env, cacheKey, out);
   return out;
 }
@@ -345,7 +347,7 @@ export const onRequestPost = async ({ env, request }: any) => {
                 const results = await webSearch(env, q);
                 if (results.length) {
                   sysPrompt += '\n\n' + buildSearchContext(results);
-                  send('stage', { stage: 'thinking', results, count: results.length });
+                  send('stage', { stage: 'thinking', results, count: results.length, debug: lastSearchDebug });
                 } else {
                   send('stage', { stage: 'thinking', results: [] });
                 }
