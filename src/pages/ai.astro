@@ -191,6 +191,12 @@ import Base from '../layouts/Base.astro';
       white-space: pre-wrap; word-break: break-word;
       max-height: 220px; overflow-y: auto;
     }
+    .ai-tr-toggle {
+      margin: 0 12px 10px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+      color: #6366f1; background: color-mix(in srgb, #6366f1 10%, transparent);
+      border: 1px solid color-mix(in srgb, #6366f1 25%, transparent); border-radius: 7px;
+    }
+    .ai-tr-toggle:hover { background: color-mix(in srgb, #6366f1 18%, transparent); }
     .cursor-blink { display: inline-block; width: 8px; height: 15px; background: #6366f1; vertical-align: -2px; margin-left: 2px; border-radius: 1px; animation: aiblink 1s steps(2) infinite; }
     @keyframes aiblink { 50% { opacity: 0; } }
 
@@ -363,6 +369,25 @@ import Base from '../layouts/Base.astro';
         logEl.scrollTop = logEl.scrollHeight;
       }
 
+      // 自动翻译思考过程（走 /api/translate，结果缓存到 D1，重复内容秒回）
+      function translateReasoning(m) {
+        if (!m || m.reasoningZh || m.reasoningTranslateState === 'loading' || !m.reasoning) return;
+        var text = m.reasoning;
+        // 基本是中文就不翻
+        var cjk = (text.match(/[一-鿿]/g) || []).length;
+        if (cjk > text.length * 0.3) { m.reasoningZh = text; return; }
+        m.reasoningTranslateState = 'loading';
+        render();
+        fetch('/api/translate?text=' + encodeURIComponent(text.slice(0, 1500)) + '&tl=zh-CN')
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            if (j && j.text) { m.reasoningZh = j.text; m.reasoningTranslateState = 'done'; }
+            else { m.reasoningTranslateState = 'error'; }
+            render(); save();
+          })
+          .catch(function () { m.reasoningTranslateState = 'error'; render(); });
+      }
+
       function renderAssistant(m) {
         var html = '';
         // 搜索阶段
@@ -376,9 +401,26 @@ import Base from '../layouts/Base.astro';
                 (r.snippet ? '<span class="s">' + esc(r.snippet) + '</span>' : '') + '</div>';
             }).join('') + '</div></details>';
         }
-        // 思考过程
+        // 思考过程（自动翻译：默认显示中文，可展开看原文）
         if (m.reasoning) {
-          html += '<details class="ai-think"' + (m.thinking ? ' open' : '') + '><summary>' + (m.thinking ? '🧠 正在思考…' : '🧠 思考过程') + '</summary><div class="body">' + esc(m.reasoning) + '</div></details>';
+          var translated = m.reasoningZh || '';
+          var showZh = m.showReasoningZh !== false && translated;
+          var summary = m.thinking ? '🧠 正在思考…' : (showZh ? '🧠 思考过程（中文）' : '🧠 思考过程');
+          var bodyHtml = '';
+          if (showZh) {
+            bodyHtml += '<div class="body">' + esc(translated) + '</div>';
+          } else {
+            bodyHtml += '<div class="body">' + esc(m.reasoning) + '</div>';
+          }
+          if (!m.thinking) {
+            if (translated) {
+              bodyHtml += '<button class="ai-tr-toggle" data-tr="' + esc(m._rid || '') + '" type="button">' + (showZh ? '查看原文' : '显示译文') + '</button>';
+            }
+            if (!translated && m.reasoningTranslateState === 'loading') {
+              bodyHtml += '<div class="body" style="opacity:.7">⏳ 正在翻译…</div>';
+            }
+          }
+          html += '<details class="ai-think"' + (m.thinking ? ' open' : '') + '><summary>' + summary + '</summary>' + bodyHtml + '</details>';
         }
         // 阶段提示（还没出内容时）
         if (!m.content && (m.stage === 'thinking' || m.thinking)) {
@@ -467,7 +509,7 @@ import Base from '../layouts/Base.astro';
         }
         input.value = '';
         input.style.height = 'auto';
-        var am = { role: 'assistant', content: '', reasoning: '', webResults: null, stage: '', streaming: true, thinking: false };
+        var am = { role: 'assistant', content: '', reasoning: '', reasoningZh: '', _rid: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), webResults: null, stage: '', streaming: true, thinking: false };
         msgs.push(am);
         setBusy(true);
         render(); save(); renderSide();
@@ -507,6 +549,7 @@ import Base from '../layouts/Base.astro';
           setBusy(false);
           input.focus();
           render(); save(); renderSide();
+          if (am.reasoning) translateReasoning(am);
         }
       }
 
@@ -518,6 +561,21 @@ import Base from '../layouts/Base.astro';
       input.addEventListener('input', function () {
         input.style.height = 'auto';
         input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+      });
+
+      logEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.ai-tr-toggle');
+        if (!btn) return;
+        var rid = btn.getAttribute('data-tr');
+        if (!rid) return;
+        var msgs = chatArray();
+        for (var i = 0; i < msgs.length; i++) {
+          if (msgs[i]._rid === rid) {
+            msgs[i].showReasoningZh = msgs[i].showReasoningZh === false ? true : false;
+            render(); save();
+            return;
+          }
+        }
       });
 
       newBtn.addEventListener('click', function () {
@@ -569,6 +627,14 @@ import Base from '../layouts/Base.astro';
       if (!curId) ensureChat();
       renderSide(); render(); loadModels();
       input.focus();
+      // 历史对话里未翻译的思考过程，补一次翻译
+      (function translateHistory() {
+        var msgs = chatArray();
+        for (var i = 0; i < msgs.length; i++) {
+          var m = msgs[i];
+          if (m.reasoning && !m.reasoningZh && m.reasoningTranslateState !== 'loading') translateReasoning(m);
+        }
+      })();
     })();
   </script>
 </Base>
