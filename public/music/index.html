@@ -1578,7 +1578,11 @@ body.pg-anime-open{ overflow:hidden; }
     resolving[key] = true;
     showToast('正在从镜像取音频…');
     try {
-      var got = await APEngine.loadTrack(t, function (msg) { showToast(msg); });
+      /* 90s 总闸：镜像限流/超慢时不再无限转圈，直接报错让用户重试 */
+      var got = await Promise.race([
+        APEngine.loadTrack(t, function (msg) { showToast(msg); }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('镜像响应超时，请稍后重试')) }, 90000); }),
+      ]);
       queue[index] = Object.assign({}, t, got.item, { src: got.url, setId: got.item.setId });
       if (got.bgUrl) queue[index].cover = got.bgUrl;
       player.tracks = queue;

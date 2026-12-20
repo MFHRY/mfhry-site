@@ -348,6 +348,8 @@
       this._dragging = false;
       this._volDragging = false;
       this._loadToken = 0;          /* 取消上一次未完成加载（[75][140]） */
+      this._loadTimer = 0;          /* 加载看门狗定时器（防首次缓冲卡死） */
+      this._timedOut = false;       /* 上次加载是否超时（播放按钮据此重试） */
       this._audio = null;
     }
 
@@ -380,14 +382,51 @@
       this._paintVolume();
     }
 
+    /* 加载看门狗：30s 内没进入播放且未缓冲好 → 判定超时并给出重试入口，
+       避免首次缓冲时界面永远停在「缓冲中…」（用户反馈的卡死场景） */
+    _armLoadTimer() {
+      var self = this;
+      this._clearLoadTimer();
+      this._loadTimer = setTimeout(function () {
+        self._loadTimer = 0;
+        var a = self._audio;
+        if (!a || a.error) return;
+        if (a.readyState < 3) {
+          self._timedOut = true;
+          AP.Store.set({ playing: false, loading: false, error: 'timeout' });
+          self._setStatus('加载超时，再点一次播放重试', true);
+          self._paintPlayBtn();
+        }
+      }, 30000);
+    }
+    _clearLoadTimer() {
+      if (this._loadTimer) { clearTimeout(this._loadTimer); this._loadTimer = 0; }
+    }
+
     /** 播放（[141]） */
     play() {
       if (!this._audio) return Promise.resolve();
       var self = this;
+      var a = this._audio;
+      /* 上次加载超时 → 重新拉源再播（播放按钮即重试入口） */
+      if (this._timedOut) {
+        var t = this._tracks[this._idx];
+        if (t && t.src) {
+          a.pause();
+          a.removeAttribute('src');
+          try { a.load(); } catch (e) { }
+          a.src = t.src;
+          try { a.load(); } catch (e) { }
+        }
+        this._timedOut = false;
+      }
+      /* 尚未缓冲好就开始播 → 启动看门狗 */
+      if (a.readyState < 3 && !this._loadTimer) this._armLoadTimer();
       /* 自动播放被拒必须捕获 Promise 并回退暂停态（[74][131][132]） */
-      var p = this._audio.play();
+      var p = a.play();
       if (p && typeof p.then === 'function') {
         return p.then(function () { }).catch(function () {
+          self._clearLoadTimer();
           AP.Store.set({ playing: false });
           self._setStatus('点击播放开始（浏览器阻止了自动播放）');
           self._paintPlayBtn();
@@ -488,6 +527,7 @@
         self._emit('ap-play', { index: self._idx });
       };
       var onPause = function () {
+        self._clearLoadTimer();
         AP.Store.set({ playing: false });
         self._paintPlayBtn(); self._paintEq();
         self._emit('ap-pause', { index: self._idx });
@@ -511,20 +551,24 @@
       };
       /* error：静默降级 + 提示（[135][125]） */
       var onErr = function () {
+        self._clearLoadTimer();
         AP.Store.set({ playing: false, loading: false, error: 'audio' });
         self._setStatus('音频加载失败，请换一首或稍后重试', true);
         self._paintPlayBtn();
         self._emit('ap-error', { index: self._idx });
       };
       var onWaiting = function () { AP.Store.set({ loading: true }); self._setStatus('缓冲中…'); };
-      var onPlaying = function () { AP.Store.set({ loading: false }); self._setStatus(''); };
+      var onPlaying = function () { self._clearLoadTimer(); AP.Store.set({ loading: false }); self._setStatus(''); };
+      /* stalled：连接停滞同样按缓冲显示，由看门狗兜底防止界面卡死 */
+      var onStalled = function () { AP.Store.set({ loading: true }); self._setStatus('缓冲中…'); };
 
       [['loadedmetadata', onMeta], ['durationchange', onDur], ['timeupdate', onTime],
       ['play', onPlay], ['pause', onPause], ['ended', onEnded], ['error', onErr],
-      ['waiting', onWaiting], ['playing', onPlaying]].forEach(function (pair) {
+      ['waiting', onWaiting], ['playing', onPlaying], ['stalled', onStalled]].forEach(function (pair) {
         a.addEventListener(pair[0], pair[1]);
         self._onCleanup(function () { a.removeEventListener(pair[0], pair[1]); });  /* [212] */
       });
+      this._onCleanup(function () { self._clearLoadTimer(); });
 
       /* --------- 进度条：指针拖拽（[67][68][89][90]） --------- */
       var seek = this._q('seek');
@@ -1198,6 +1242,8 @@
       var a = this._audio;
       if (!a) return;
       var token = ++this._loadToken;            /* 取消上一次未完成的加载 [140] */
+      this._clearLoadTimer();
+      this._timedOut = false;
       this._idx = n;
       AP.Store.set({ index: n, time: 0, duration: 0, error: '', loading: true });
       this._syncMvBtn();
