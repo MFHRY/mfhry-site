@@ -21,7 +21,7 @@
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE_LEN = 4000;
 const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。严格只回答用户当前这一条问题，不要受之前对话历史或无关搜索结果干扰；如果搜索结果与问题无关，就忽略搜索结果，用自己的知识回答，并如实说不知道。不要编造信息。涉及政治、国际关系、意识形态、历史争议、宗教、民族等敏感话题时，保持中立客观，只做事实陈述，不站队、不预设立场、不发表倾向性评价，客观呈现多方视角；对无法核实或有争议的内容明确说明不确定性。对于可能违规的敏感话题，先尝试基于事实给出中立、客观的回答；如果确实不适合讨论（如涉及违法、暴力、极端内容等），再礼貌回复"这个话题我无法讨论"，不要给出替代性解释或联想。';
-const SEARCH_RESULTS = 45;
+const SEARCH_RESULTS = 20;  // 从 45 降到 20：减少注入 context 的 token，加速生成
 
 // 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
 const MODELS = [
@@ -179,6 +179,11 @@ async function searchCachePut(env: any, key: string, results: SearchResult[]) {
 
 // 让 AI 把口语问题改写成搜索引擎关键词（比机械去停用词准得多）
 async function genSearchQueries(env: any, question: string): Promise<string[]> {
+  // 短问题（< 15 字）且看起来像关键词，跳过 AI 生成，省 2-5 秒
+  const cleaned = toSearchQuery(question);
+  if (cleaned.length < 15 && !/[？?为什么|如何|怎么|是什么]/.test(question)) {
+    return cleaned ? [cleaned] : [];
+  }
   const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
   try {
     const res = await fetch(base + '/chat/completions', {
@@ -188,12 +193,12 @@ async function genSearchQueries(env: any, question: string): Promise<string[]> {
         model: 'Qwen3.8-27B',
         messages: [{
           role: 'user',
-          content: '把这个问题改写成 2-3 个适合搜索引擎的关键词查询。去掉口语和疑问词，保留关键实体（地点/人名/事件）。每行一个，只输出查询词本身，不要编号不要解释。\n问题：' + question.slice(0, 300),
+          content: '把这个问题改写成 2 个适合搜索引擎的关键词查询。去掉口语和疑问词，保留关键实体（地点/人名/事件）。每行一个，只输出查询词本身，不要编号不要解释。\n问题：' + question.slice(0, 200),
         }],
-        max_tokens: 2000,
+        max_tokens: 500,  // 从 2000 降到 500：只需要 2 行短关键词
         temperature: 0.2,
       }),
-      signal: AbortSignal.timeout(12000),
+      signal: AbortSignal.timeout(8000),  // 从 12s 降到 8s：快速失败
     });
     if (!res.ok) return [];
     const j = await res.json();
@@ -202,13 +207,13 @@ async function genSearchQueries(env: any, question: string): Promise<string[]> {
       .split('\n')
       .map((s) => s.replace(/^[-*•\d.、)\s]+/, '').replace(/[？?#]/g, '').trim())
       .filter((s) => s && s.length >= 2 && s.length <= 40);
-    return [...new Set(lines)].slice(0, 3);
+    return [...new Set(lines)].slice(0, 2);  // 从 3 个变体降到 2 个
   } catch {
     return [];
   }
 }
 
-// 主入口：AI 生成关键词变体 → 多变体并发搜索 → 合并去重 → 相关性排序 → 取 45 条 → 写缓存
+// 主入口：AI 生成关键词变体 → 多变体并发搜索 → 合并去重 → 相关性排序 → 取 20 条 → 写缓存
 let lastSearchDebug: any = null;
 async function webSearch(env: any, query: string): Promise<SearchResult[]> {
   const cleaned = toSearchQuery(query) || query.trim().slice(0, 80);
@@ -219,7 +224,7 @@ async function webSearch(env: any, query: string): Promise<SearchResult[]> {
 
   // AI 生成搜索关键词变体，失败则退回机械清洗
   const aiVariants = await genSearchQueries(env, query);
-  const variants = [...new Set([...(aiVariants.length ? aiVariants : []), cleaned])].slice(0, 3);
+  const variants = [...new Set([...(aiVariants.length ? aiVariants : []), cleaned])].slice(0, 2);  // 从 3 降到 2
 
   // 每个变体 × 两种地区参数并发搜（第 1 页），共 6 路
   const tasks: Promise<SearchResult[]>[] = [];
@@ -345,7 +350,7 @@ export const onRequestPost = async ({ env, request }: any) => {
 
     const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
-    const maxTokens = Number(env.AI_MAX_TOKENS || 4096);
+    const maxTokens = Number(env.AI_MAX_TOKENS || 2048);  // 从 4096 降到 2048：加速生成
     const started = Date.now();
     const wantWeb = body?.web !== false;
 
