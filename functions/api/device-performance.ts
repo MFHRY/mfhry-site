@@ -24,7 +24,7 @@ let schemaReady = false;
 async function ensureSchema(env: Env) {
   if (!env.DB) throw new Error('D1 unavailable');
   if (!schemaReady) {
-    await env.DB.exec(SCHEMA);
+    await env.DB.prepare(SCHEMA).run();
     schemaReady = true;
   }
 }
