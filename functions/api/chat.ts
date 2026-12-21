@@ -20,14 +20,14 @@
 
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE_LEN = 4000;
-const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。严格只回答用户当前这一条问题，不要受之前对话历史或无关搜索结果干扰；如果搜索结果与问题无关，就忽略搜索结果，用自己的知识回答，并如实说不知道。不要编造信息。涉及政治、国际关系、意识形态、历史争议、宗教、民族等敏感话题时，保持中立客观，只做事实陈述，不站队、不预设立场、不发表倾向性评价，客观呈现多方视角；对无法核实或有争议的内容明确说明不确定性。对于可能违规的敏感话题，先尝试基于事实给出中立、客观的回答；如果确实不适合讨论（如涉及违法、暴力、极端内容等），再礼貌回复"这个话题我无法讨论"，不要给出替代性解释或联想。';
+const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手「小 M」。简洁友好，默认中文。只回答当前问题，忽略无关搜索结果，不编造。政治/宗教/民族等敏感话题保持中立客观，呈现多方视角，不站队。违规话题回复"这个话题我无法讨论"。';
 const SEARCH_RESULTS = 20;  // 从 45 降到 20：减少注入 context 的 token，加速生成
 
 // 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
+// 从 3 个减到 2 个：减少并发请求，加速竞速
 const MODELS = [
   { id: 'Qwen3.8-27B', label: '快速 · Qwen3.8-27B' },
   { id: 'qwen4-35b-a3b', label: '均衡 · qwen4-35b-a3b' },
-  { id: 'Qwen3.6-35B-A3B', label: '详细 · Qwen3.6-35B-A3B' },
 ];
 
 const json = (data: any, status = 200) =>
@@ -132,7 +132,7 @@ async function bingRss(q: string, mkt: string, first: number): Promise<SearchRes
     const page = first > 1 ? '&first=' + first : '';
     const res = await fetch('https://www.bing.com/search?q=' + encodeURIComponent(q) + '&format=rss' + mkt + page, {
       headers: { 'user-agent': UA, accept: 'application/rss+xml, application/xml, text/xml' },
-      signal: AbortSignal.timeout(7000),
+      signal: AbortSignal.timeout(5000),  // 从 7s 降到 5s：快速失败
     });
     if (!res.ok) return [];
     const xml = await res.text();
@@ -410,7 +410,7 @@ export const onRequestPost = async ({ env, request }: any) => {
                     method: 'POST',
                     headers: { 'content-type': 'application/json', authorization: 'Bearer ' + env.AI_API_KEY },
                     body: JSON.stringify({ model: m, messages: fullMessages, temperature: 0.7, max_tokens: maxTokens, stream: true }),
-                    signal: AbortSignal.any([AbortSignal.timeout(50000), ctrl.signal]),
+                    signal: AbortSignal.any([AbortSignal.timeout(30000), ctrl.signal]),  // 从 50s 降到 30s：快速失败
                   });
                   if (!upstream.ok || !upstream.body) {
                     failed++;
