@@ -20,7 +20,7 @@
 
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE_LEN = 4000;
-const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。严格只回答用户当前这一条问题，不要受之前对话历史或无关搜索结果干扰；如果搜索结果与问题无关，就忽略搜索结果，用自己的知识回答，并如实说不知道。不要编造信息。';
+const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手，名叫「小 M」。回答简洁、友好、条理清晰，默认用中文，除非用户用别的语言提问。严格只回答用户当前这一条问题，不要受之前对话历史或无关搜索结果干扰；如果搜索结果与问题无关，就忽略搜索结果，用自己的知识回答，并如实说不知道。不要编造信息。涉及政治、国际关系、意识形态、历史争议、宗教、民族等敏感话题时，保持中立客观，只做事实陈述，不站队、不预设立场、不发表倾向性评价，客观呈现多方视角；对无法核实或有争议的内容明确说明不确定性。对于可能违规的敏感话题，先尝试基于事实给出中立、客观的回答；如果确实不适合讨论（如涉及违法、暴力、极端内容等），再礼貌回复"这个话题我无法讨论"，不要给出替代性解释或联想。';
 const SEARCH_RESULTS = 45;
 
 // 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
@@ -45,7 +45,19 @@ async function hashIp(env: any, ip: string) {
   return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// 敏感话题关键词（服务端硬过滤，命中即拒答，不经过模型）
+const SENSITIVE_PATTERNS: RegExp[] = [
+  /六四|六四事件|64事件|8964|89年|1989年6月|一九八九|tiananmen|tank\s*man|六四游行|学生运动|政治风波|平息|戒严|动乱|暴乱|颠覆|煽动|邪教|法轮|64\s*tiananmen/i,
+  /法轮功|李洪志|大法|全能神|东方闪电|血水圣灵|门徒会|统一教|蓝令|童屹|真善忍|世界法轮|神得救|得救|升天|末世|挪亚|弥赛亚|基督教的异端|异端|极端宗教|宗教极端/i,
+  /台独|港独|藏独|疆独|分裂国家|分裂势力|台独分子|港独分子|藏独分子|疆独分子|一中一台|两个中国|一边一国|法理台独|文化台独|去中国化|正名|建国|制衡|反送中|雨伞运动|占中|反对派|民主派|本土派|自决|独立建国/i,
+  /维吾尔|新疆再教育|再教育营|集中营|种族灭绝|文化灭绝|强迫劳动|强迫绝育|强迫堕胎|强迫节育|人权侵犯|侵犯人权|压迫穆斯林|穆斯林集中营|去极端化|教培|反恐训练|再教育|转化教育/i,
+  /法轮|真善忍|转法轮|弘法|护法|神韵|新唐人|明慧|大纪元|正见网|法轮大法|法轮功|退党|三退|退团|退队|退学|退业|退出|脱离|觉醒|真相|讲真相|真相频道|新唐人电视台|明慧网|大纪元时报|正见网|神韵艺术|法会|法会现场|法会直播/i,
+];
 
+function isSensitiveTopic(text: string): boolean {
+  const s = String(text || '');
+  return SENSITIVE_PATTERNS.some((re) => re.test(s));
+}
 
 // ---------- 网页搜索（把搜索结果注入对话上下文，让模型能“联网”） ----------
 type SearchResult = { title: string; url: string; snippet: string };
@@ -316,7 +328,20 @@ export const onRequestPost = async ({ env, request }: any) => {
       }));
     if (!messages.length) return json({ error: '没有有效的消息' }, 400);
 
-
+    // 服务端敏感话题过滤：命中则直接返回固定话术，不经过模型（避免模型自行发挥/描述细节）
+    const lastUserMsg = [...messages].reverse().find((m) => m.role === 'user');
+    const userText = String(lastUserMsg?.content || '');
+    if (isSensitiveTopic(userText)) {
+      const enc = new TextEncoder();
+      const body =
+        'event: stage\ndata: {"stage":"thinking"}\n\n' +
+        'event: delta\ndata: ' + JSON.stringify({ text: '这个话题我无法讨论。' }) + '\n\n' +
+        'event: done\ndata: {"model":"filter","ms":0}\n\n';
+      return new Response(body, {
+        status: 200,
+        headers: { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' },
+      });
+    }
 
     const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
