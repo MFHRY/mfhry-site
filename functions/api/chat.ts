@@ -1,4 +1,4 @@
-﻿// AI 聊天代理（流式 + 联网搜索 + 思考过程）：浏览器不直连 AI 服务商，所有请求经服务端中转。
+// AI 聊天代理（流式 + 联网搜索 + 思考过程）：浏览器不直连 AI 服务商，所有请求经服务端中转。
 // API Key 只存 Cloudflare Pages 环境变量（AI_API_KEY）里，绝不返回给前端。
 //
 // 环境变量：
@@ -215,7 +215,8 @@ async function genSearchQueries(env: any, question: string): Promise<string[]> {
 
 // 主入口：AI 生成关键词变体 → 多变体并发搜索 → 合并去重 → 相关性排序 → 取 20 条 → 写缓存
 let lastSearchDebug: any = null;
-async function webSearch(env: any, query: string): Promise<SearchResult[]> {
+// think: low = 快速（少思考、少搜索） | mid = 均衡 | high = 深度（多结果、长回答）
+async function webSearch(env: any, query: string, searchLimit = SEARCH_RESULTS): Promise<SearchResult[]> {
   const cleaned = toSearchQuery(query) || query.trim().slice(0, 80);
   if (!cleaned) return [];
   const cacheKey = 'v3:q:' + cleaned.toLowerCase();
@@ -260,7 +261,7 @@ async function webSearch(env: any, query: string): Promise<SearchResult[]> {
   const rel = filterRelevant(query + ' ' + variants.join(' '), merged);
   let out: SearchResult[];
   if (rel.length >= 2) {
-    out = rel.slice(0, SEARCH_RESULTS);
+    out = rel.slice(0, searchLimit);
   } else {
     // 全被过滤：宁可返回空（模型会如实说没搜到），也不把垃圾结果喂给模型
     out = [];
@@ -350,9 +351,13 @@ export const onRequestPost = async ({ env, request }: any) => {
 
     const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
-    const maxTokens = Number(env.AI_MAX_TOKENS || 2048);  // 从 4096 降到 2048：加速生成
     const started = Date.now();
     const wantWeb = body?.web !== false;
+    // 思考程度：深度推理（更多搜索结果 + 更大上限）vs 快速回答
+    const think = body?.think === 'low' || body?.think === 'high' ? body.think : 'mid';
+    const defaultMax = think === 'low' ? 1024 : think === 'high' ? 4096 : 2048;
+    const maxTokens = Number(env.AI_MAX_TOKENS || defaultMax);
+    const searchLimit = think === 'low' ? 8 : think === 'high' ? 45 : 20;
 
     const chosen = typeof body?.model === 'string' && MODELS.some((m) => m.id === body.model)
       ? body.model
@@ -376,7 +381,7 @@ export const onRequestPost = async ({ env, request }: any) => {
               const lastUser = [...messages].reverse().find((m) => m.role === 'user');
               const q = (lastUser?.content || '').trim();
               if (q) {
-                const results = await webSearch(env, q);
+                const results = await webSearch(env, q, searchLimit);
                 if (results.length) {
                   sysPrompt += '\n\n' + buildSearchContext(results);
                   send('stage', { stage: 'thinking', results, count: results.length, debug: lastSearchDebug });

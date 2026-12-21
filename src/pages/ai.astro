@@ -22,10 +22,6 @@ import Base from '../layouts/Base.astro';
           </div>
         </div>
         <div class="ai-top-right">
-          <label class="ai-web-toggle" title="开启后会先搜索网页，再把结果交给 AI">
-            <input id="webToggle" type="checkbox" checked />
-            <span>🌐 联网</span>
-          </label>
           <label class="ai-model-wrap">
             <span class="ai-model-label">模型</span>
             <select id="modelSel" class="ai-model"></select>
@@ -42,7 +38,24 @@ import Base from '../layouts/Base.astro';
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
           </button>
         </div>
-        <p class="ai-hint">回答由 AI 生成，请自行核实重要信息 · 密钥仅存于服务端</p>
+        <div class="ai-toolbar">
+          <div class="ai-tb-left">
+            <label class="tb-btn tb-web" title="开启后会先搜索网页，再把结果交给 AI">
+              <input id="webToggle" type="checkbox" checked />
+              <span class="tb-ic">🌐</span>
+              <span class="tb-txt">联网</span>
+            </label>
+            <label class="tb-btn tb-think" title="思考程度：深度推理会更慢但更准">
+              <span class="tb-ic">🧠</span>
+              <select id="thinkSel" class="tb-select">
+                <option value="low">快速</option>
+                <option value="mid" selected>均衡</option>
+                <option value="high">深度</option>
+              </select>
+            </label>
+          </div>
+          <p class="ai-hint">回答由 AI 生成，请自行核实重要信息</p>
+        </div>
         <p id="err" class="ai-err" hidden></p>
       </form>
     </section>
@@ -110,6 +123,30 @@ import Base from '../layouts/Base.astro';
     .ai-web-toggle { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--fg, #333); cursor: pointer; user-select: none; }
     .ai-web-toggle input { accent-color: #6366f1; width: 15px; height: 15px; cursor: pointer; }
     .ai-model-wrap { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted, #888); }
+    .ai-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin: 8px 4px 0; padding: 0 4px;
+    }
+    .ai-tb-left { display: flex; align-items: center; gap: 8px; }
+    .tb-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; color: var(--muted, #777);
+      background: transparent; border: 1px solid transparent; border-radius: 999px;
+      padding: 5px 12px; cursor: pointer; user-select: none; position: relative;
+      transition: all .15s;
+    }
+    .tb-btn:hover { background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg, #222); }
+    .tb-btn .tb-ic { font-size: 14px; }
+    .tb-btn .tb-txt { line-height: 1; }
+    .tb-web input { accent-color: #6366f1; width: 14px; height: 14px; cursor: pointer; margin: 0; }
+    .tb-web:has(input:checked) { color: #4f46e5; background: color-mix(in srgb, #6366f1 12%, transparent); border-color: color-mix(in srgb, #6366f1 30%, transparent); }
+    .tb-think { padding-right: 6px; }
+    .tb-select {
+      font: inherit; font-size: 12.5px; font-weight: 600; color: inherit;
+      border: 0; background: transparent; cursor: pointer; outline: none;
+      padding-right: 2px; -webkit-appearance: none; appearance: none;
+    }
+    .tb-hint { font-size: 11px; color: var(--muted, #999); margin-left: 4px; }
     .ai-model {
       font: inherit; font-size: 13px; padding: 7px 10px; border-radius: 9px;
       border: 1px solid var(--border, #e5e8ec); background: var(--bg, #fff); color: var(--fg, #222);
@@ -242,12 +279,13 @@ import Base from '../layouts/Base.astro';
       var modelSel = document.getElementById('modelSel');
       var statusEl = document.getElementById('aiStatus');
       var webToggle = document.getElementById('webToggle');
+      var thinkSel = document.getElementById('thinkSel');
       var KEYS = 'mfhry_ai_chats_v3';
       var curKey = 'mfhry_ai_cur_v3';
       var chats = {};      // { id: { title, messages, ts } }
       var curId = '';
       var busy = false;
-      var fallbackModels = ['Qwen3.8-27B', 'qwen4-35b-a3b', 'Qwen3.6-35B-A3B'];
+      var fallbackModels = ['Qwen3.8-27B', 'qwen4-35b-a3b'];
 
       // ---------- storage ----------
       function load() {
@@ -521,6 +559,7 @@ import Base from '../layouts/Base.astro';
               .map(function (m) { return { role: m.role, content: m.content }; }),
             model: modelSel.value || undefined,
             web: webToggle ? webToggle.checked : true,
+            think: thinkSel ? thinkSel.value : 'mid',
           };
           var res = await fetch('/api/chat', {
             method: 'POST',
@@ -621,6 +660,14 @@ import Base from '../layouts/Base.astro';
       }
       modelSel.addEventListener('change', function () {
         try { localStorage.setItem('mfhry_ai_model', modelSel.value); } catch (e) {}
+      });
+      // 恢复上次选择的思考程度
+      try {
+        var savedThink = localStorage.getItem('mfhry_ai_think');
+        if (savedThink && thinkSel && ['low', 'mid', 'high'].indexOf(savedThink) >= 0) thinkSel.value = savedThink;
+      } catch (e) {}
+      thinkSel.addEventListener('change', function () {
+        try { localStorage.setItem('mfhry_ai_think', thinkSel.value); } catch (e) {}
       });
 
       load();
