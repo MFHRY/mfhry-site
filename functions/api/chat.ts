@@ -1,4 +1,4 @@
-// AI 聊天代理（流式 + 联网搜索 + 思考过程）：浏览器不直连 AI 服务商，所有请求经服务端中转。
+﻿// AI 聊天代理（流式 + 联网搜索 + 思考过程）：浏览器不直连 AI 服务商，所有请求经服务端中转。
 // API Key 只存 Cloudflare Pages 环境变量（AI_API_KEY）里，绝不返回给前端。
 //
 // 环境变量：
@@ -179,9 +179,9 @@ async function searchCachePut(env: any, key: string, results: SearchResult[]) {
 
 // 让 AI 把口语问题改写成搜索引擎关键词（比机械去停用词准得多）
 async function genSearchQueries(env: any, question: string): Promise<string[]> {
-  // 短问题（< 15 字）且看起来像关键词，跳过 AI 生成，省 2-5 秒
+  // 更激进：< 30 字直接用清洗后的查询，跳过 AI 生成（省 2-5 秒）
   const cleaned = toSearchQuery(question);
-  if (cleaned.length < 15 && !/[？?为什么|如何|怎么|是什么]/.test(question)) {
+  if (cleaned.length < 30) {
     return cleaned ? [cleaned] : [];
   }
   const base = String(env.AI_API_BASE || 'https://api.hcnsec.cn/v1').replace(/\/+$/, '');
