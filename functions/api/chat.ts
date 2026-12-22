@@ -23,12 +23,22 @@ const MAX_MESSAGE_LEN = 4000;
 const DEFAULT_SYSTEM = '你是 mfhry.store 的 AI 助手「小 M」。简洁友好，默认中文。只回答当前问题，忽略无关搜索结果，不编造。政治/宗教/民族等敏感话题保持中立客观，呈现多方视角，不站队。违规话题回复"这个话题我无法讨论"。';
 const SEARCH_RESULTS = 20;  // 从 45 降到 20：减少注入 context 的 token，加速生成
 
-// 实测通过、响应速度可接受的模型（按推荐顺序）：Qwen3.8-27B 最快，qwen4-35b-a3b 次之
-// 从 3 个减到 2 个：减少并发请求，加速竞速
+// 实测可用且响应速度可接受的模型（2026-12-22 实测：Q1 黑洞 / Q2 算术 双题）
+// 超时或无通道的已排除：glm-5.3、glm-5.3-flash、kimi-k3.1-pro、MiniMax-M3.1-Flash、
+// step-5、sensenova-u1.6-lite、Qwen3-Embedding-8B（嵌入模型）
+// label 显示简短名（不显示参数量）；tag 是档位提示
 const MODELS = [
-  { id: 'Qwen3.8-27B', label: '快速 · Qwen3.8-27B' },
-  { id: 'qwen4-35b-a3b', label: '均衡 · qwen4-35b-a3b' },
+  { id: 'Qwen3.8-27B', label: 'Qwen3.8', tag: '快' },
+  { id: 'sensenova-6.9-flash', label: 'Sensenova', tag: '快' },
+  { id: 'spark-x2.5', label: 'Spark X2.5', tag: '快' },
+  { id: 'Qwen3.6-35B-A3B', label: 'Qwen3.6', tag: '中' },
+  { id: 'qwen4-35b-a3b', label: 'Qwen4', tag: '细' },
 ];
+// 竞速池：每个档位都参与竞速，谁先出内容就用谁
+// fast（快速）档：3 个最快模型竞速；mid/high 档：2 个（避免并发浪费额度）
+const FAST_POOL = ['Qwen3.8-27B', 'sensenova-6.9-flash', 'spark-x2.5'];
+const MID_POOL = ['Qwen3.8-27B', 'Qwen3.6-35B-A3B'];
+const HIGH_POOL = ['qwen4-35b-a3b', 'Qwen3.8-27B'];
 
 const json = (data: any, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -359,10 +369,15 @@ export const onRequestPost = async ({ env, request }: any) => {
     const maxTokens = Number(env.AI_MAX_TOKENS || defaultMax);
     const searchLimit = think === 'low' ? 8 : think === 'high' ? 45 : 20;
 
+    // 模型选择：用户指定了具体模型 → 只用它（尊重选择，不竞速）；
+    // 未指定（auto）→ 按思考程度选竞速池，谁先出内容用谁
     const chosen = typeof body?.model === 'string' && MODELS.some((m) => m.id === body.model)
       ? body.model
-      : String(env.AI_MODEL || MODELS[0].id);
-    const order = [chosen, ...MODELS.map((m) => m.id).filter((id) => id !== chosen)];
+      : '';
+    const pool = think === 'low' ? FAST_POOL : think === 'high' ? HIGH_POOL : MID_POOL;
+    const order = chosen
+      ? [chosen]
+      : [String(env.AI_MODEL || MODELS[0].id), ...pool.filter((id) => id !== String(env.AI_MODEL || MODELS[0].id))];
 
     const encoder = new TextEncoder();
     const stream = new ReadableStream<Uint8Array>({

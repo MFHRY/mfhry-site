@@ -276,7 +276,7 @@ import Base from '../layouts/Base.astro';
       var chats = {};      // { id: { title, messages, ts } }
       var curId = '';
       var busy = false;
-      var fallbackModels = ['Qwen3.8-27B', 'qwen4-35b-a3b'];
+      var fallbackModels = ['Qwen3.8-27B', 'sensenova-6.9-flash', 'spark-x2.5', 'Qwen3.6-35B-A3B', 'qwen4-35b-a3b'];
 
       // ---------- storage ----------
       function load() {
@@ -634,19 +634,21 @@ import Base from '../layouts/Base.astro';
       });
 
       async function loadModels() {
+        // 顶部固定「自动」选项（value 为空 = 后端按思考程度竞速）
+        var autoOpt = '<option value="">✨ 自动</option>';
         try {
           var res = await fetch('/api/chat');
           var data = await res.json();
           var models = data.models && data.models.length ? data.models : fallbackModels.map(function (id) { return { id: id, label: id }; });
-          modelSel.innerHTML = models.map(function (m) {
+          modelSel.innerHTML = autoOpt + models.map(function (m) {
             return '<option value="' + esc(m.id) + '">' + esc(m.label || m.id) + '</option>';
           }).join('');
           var saved = localStorage.getItem('mfhry_ai_model');
-          if (saved && models.some(function (m) { return m.id === saved; })) modelSel.value = saved;
-          else if (data.defaultModel) modelSel.value = data.defaultModel;
+          if (saved !== null && (saved === '' || models.some(function (m) { return m.id === saved; }))) modelSel.value = saved;
+          else modelSel.value = '';
           if (!data.configured) setErr('服务器还没配置 AI 接口（AI_API_KEY）');
         } catch (e) {
-          modelSel.innerHTML = fallbackModels.map(function (id) { return '<option value="' + id + '">' + id + '</option>'; }).join('');
+          modelSel.innerHTML = autoOpt + fallbackModels.map(function (id) { return '<option value="' + id + '">' + id + '</option>'; }).join('');
         }
       }
       modelSel.addEventListener('change', function () {
