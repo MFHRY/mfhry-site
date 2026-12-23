@@ -357,6 +357,50 @@ import Base from '../layouts/Base.astro';
     .ai-msg .ai-attach-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .ai-msg .ai-attach-meta .ai-chip { font-size: 11px; }
 
+    /* ---- polish ---- */
+    /* 细滚动条（跟随主题） */
+    .ai-log, .ai-chats, details.ai-think .body, .ai-search-results { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ai-fg) 22%, transparent) transparent; }
+    .ai-log::-webkit-scrollbar, .ai-chats::-webkit-scrollbar, .ai-search-results::-webkit-scrollbar { width: 8px; }
+    .ai-log::-webkit-scrollbar-thumb, .ai-chats::-webkit-scrollbar-thumb, .ai-search-results::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--ai-fg) 18%, transparent); border-radius: 999px;
+    }
+    .ai-log::-webkit-scrollbar-thumb:hover, .ai-chats::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ai-fg) 30%, transparent); }
+    .ai-log::-webkit-scrollbar-track, .ai-chats::-webkit-scrollbar-track { background: transparent; }
+
+    /* 主题切换平滑过渡（仅静态容器，避免流式重渲染闪烁） */
+    .ai-app, .ai-side, .ai-main, .ai-top, .ai-composer, .ai-input-wrap, .ai-side-foot {
+      transition: background-color .25s ease, color .25s ease, border-color .25s ease;
+    }
+    /* 占位符 / 选区 */
+    .ai-input-wrap textarea::placeholder { color: var(--ai-muted); opacity: .75; }
+    .ai-app ::selection { background: var(--ai-accent-soft); }
+    /* 可访问性：键盘焦点环 */
+    .ai-app :where(button, select, textarea, input, a):focus-visible {
+      outline: 2px solid var(--ai-accent); outline-offset: 2px; border-radius: 8px;
+    }
+    /* 交互微反馈 */
+    .ai-sug { transition: transform .12s ease, background .15s ease, border-color .15s ease; }
+    .ai-sug:hover { transform: translateY(-1px); }
+    .ai-sug:active { transform: translateY(0); }
+    .ai-chat-item { transition: background .15s ease; }
+    .ai-chat-item.on { box-shadow: inset 2px 0 0 var(--ai-accent); }
+    .ai-new { transition: filter .15s ease, transform .12s ease; }
+    .ai-new:active { transform: scale(.98); }
+    .ai-iconbtn { transition: background .15s ease, color .15s ease; }
+    .tb-btn { transition: background .15s ease, color .15s ease, border-color .15s ease; }
+    /* 欢迎页标题渐变 */
+    .ai-welcome h1 {
+      background: linear-gradient(120deg, var(--ai-fg), color-mix(in srgb, var(--ai-accent) 80%, var(--ai-fg)));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    }
+    /* 减少动效偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      .effort-range { animation: none; }
+      .cursor-blink { animation: none; opacity: .6; }
+      .ai-stage .spin { animation-duration: 1.6s; }
+      .ai-sug:hover, .ai-new:active, .ai-send:hover { transform: none; }
+    }
+
     /* ---- mobile ---- */
     @media (max-width: 860px) {
       .ai-app { height: calc(100vh - 150px); border-radius: 0; border-left: 0; border-right: 0; }
