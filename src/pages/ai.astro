@@ -31,15 +31,13 @@ import Base from '../layouts/Base.astro';
         </div>
         <div class="ai-top-right">
           <button id="themeBtn" class="ai-iconbtn" type="button" aria-label="切换主题" title="切换主题"></button>
-          <label class="ai-model-wrap" title="选择回答你的模型">
-            <select id="modelSel" class="ai-model"></select>
-          </label>
         </div>
       </header>
 
       <div id="chatLog" class="ai-log" aria-live="polite"></div>
 
       <form id="chatForm" class="ai-composer">
+        <div id="attachChips" class="ai-chips" hidden></div>
         <div class="ai-input-wrap">
           <textarea id="ask" rows="1" placeholder="向 MFHRY AI 发送消息…  Enter 发送 · Shift+Enter 换行" maxlength="8000"></textarea>
           <button id="send" class="ai-send" type="submit" aria-label="发送">
@@ -54,13 +52,19 @@ import Base from '../layouts/Base.astro';
               <span class="tb-ic">🌐</span>
               <span class="tb-txt">联网</span>
             </label>
-            <label class="tb-btn tb-think" title="思考程度：深度推理会更慢但更准">
+            <div class="tb-slider" title="思考程度：越往右推理越深、越慢">
               <span class="tb-ic">🧠</span>
-              <select id="thinkSel" class="tb-select">
-                <option value="low">快速</option>
-                <option value="mid" selected>均衡</option>
-                <option value="high">深度</option>
-              </select>
+              <input id="thinkSlider" class="effort-range" type="range" min="0" max="2" step="1" value="1" aria-label="思考程度" />
+              <span id="thinkLabel" class="tb-slider-label">均衡</span>
+            </div>
+            <label class="tb-btn tb-file" title="上传文本文件（会作为上下文）或图片（需视觉模型）">
+              <input id="fileInput" type="file" multiple accept=".txt,.md,.markdown,.json,.csv,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,image/*" hidden />
+              <span class="tb-ic">📎</span>
+              <span class="tb-txt">附件</span>
+            </label>
+            <label class="tb-btn tb-model" title="选择回答你的模型">
+              <span class="tb-ic">🤖</span>
+              <select id="modelSel" class="tb-select"></select>
             </label>
           </div>
           <p class="ai-hint">AI 生成的内容可能存在错误，请核实重要信息</p>
@@ -297,11 +301,61 @@ import Base from '../layouts/Base.astro';
     .tb-web input { accent-color: var(--ai-accent); width: 14px; height: 14px; cursor: pointer; margin: 0; }
     .tb-web:has(input:checked) { color: var(--ai-accent); background: var(--ai-accent-soft); border-color: color-mix(in srgb, var(--ai-accent) 30%, transparent); }
     .tb-select {
-      font: inherit; font-size: 12.5px; font-weight: 600; color: inherit;
+      font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ai-fg);
       border: 0; background: transparent; cursor: pointer; outline: none; -webkit-appearance: none; appearance: none;
+      color-scheme: light dark;
     }
+    /* 模型下拉：明确底色+文字色，避免白底白字 */
+    .tb-model .tb-select {
+      background: color-mix(in srgb, var(--ai-fg) 7%, transparent);
+      border: 1px solid var(--ai-border); border-radius: 8px;
+      padding: 4px 8px; max-width: 150px;
+    }
+    .tb-model .tb-select option { background: var(--ai-bg); color: var(--ai-fg); }
+    /* Codex 风格连续滑块 + 流光 */
+    .tb-slider {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--ai-border); background: color-mix(in srgb, var(--ai-fg) 4%, transparent);
+    }
+    .effort-range {
+      -webkit-appearance: none; appearance: none;
+      width: 110px; height: 6px; border-radius: 999px; outline: none; cursor: pointer;
+      background: linear-gradient(90deg, #22d3ee, #6366f1, #a855f7, #22d3ee);
+      background-size: 300% 100%;
+      animation: effortflow 5s linear infinite;
+    }
+    @keyframes effortflow { to { background-position: 300% 0; } }
+    .effort-range::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 2px solid #6366f1;
+      box-shadow: 0 0 10px rgba(99, 102, 241, .9); cursor: pointer;
+    }
+    .effort-range::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #fff; border: 2px solid #6366f1;
+      box-shadow: 0 0 10px rgba(99, 102, 241, .9); cursor: pointer;
+    }
+    .tb-slider-label { font-size: 12px; font-weight: 700; color: var(--ai-fg); min-width: 2.2em; text-align: center; }
     .ai-hint { margin: 0; font-size: 11px; color: var(--ai-muted); text-align: right; }
     .ai-err { margin: 8px 0 0; font-size: 13px; color: #dc2626; text-align: center; }
+    .ai-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 4px 8px; }
+    .ai-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--ai-fg);
+      background: color-mix(in srgb, var(--ai-accent) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--ai-accent) 25%, transparent);
+      border-radius: 999px; padding: 4px 6px 4px 10px; max-width: 220px;
+    }
+    .ai-chip .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ai-chip button {
+      border: 0; background: transparent; color: var(--ai-muted); cursor: pointer;
+      width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; line-height: 1; padding: 0;
+    }
+    .ai-chip button:hover { background: color-mix(in srgb, var(--ai-fg) 12%, transparent); color: var(--ai-fg); }
+    .ai-msg .ai-attach-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ai-msg .ai-attach-meta .ai-chip { font-size: 11px; }
 
     /* ---- mobile ---- */
     @media (max-width: 860px) {
@@ -334,10 +388,18 @@ import Base from '../layouts/Base.astro';
       var modelSel = document.getElementById('modelSel');
       var statusEl = document.getElementById('aiStatus');
       var webToggle = document.getElementById('webToggle');
-      var thinkSel = document.getElementById('thinkSel');
+      var thinkSlider = document.getElementById('thinkSlider');
+      var thinkLabel = document.getElementById('thinkLabel');
+      var THINK_NAMES = ['快速', '均衡', '深度'];
+      var THINK_VALUES = ['low', 'mid', 'high'];
+      function thinkValue() { return THINK_VALUES[+thinkSlider.value] || 'mid'; }
+      function syncThinkLabel() { thinkLabel.textContent = THINK_NAMES[+thinkSlider.value] || '均衡'; }
       var menuBtn = document.getElementById('menuBtn');
       var backdrop = document.getElementById('aiBackdrop');
       var themeBtn = document.getElementById('themeBtn');
+      var fileInput = document.getElementById('fileInput');
+      var chipsEl = document.getElementById('attachChips');
+      var draftAttachments = [];   // 当前待发送的附件 {name, kind, text?, dataUrl?}
       var KEYS = 'mfhry_ai_chats_v3';
       var curKey = 'mfhry_ai_cur_v3';
       var chats = {};
@@ -371,6 +433,57 @@ import Base from '../layouts/Base.astro';
       // ---------- drawer ----------
       menuBtn.addEventListener('click', function () { app.classList.toggle('side-open'); });
       backdrop.addEventListener('click', function () { app.classList.remove('side-open'); });
+
+      // ---------- 附件（文件上传 / 图片） ----------
+      function readAsText(f) {
+        return new Promise(function (res, rej) {
+          var r = new FileReader();
+          r.onload = function () { res(String(r.result || '')); };
+          r.onerror = function () { rej(new Error('read fail')); };
+          r.readAsText(f);
+        });
+      }
+      function readAsDataURL(f) {
+        return new Promise(function (res, rej) {
+          var r = new FileReader();
+          r.onload = function () { res(String(r.result || '')); };
+          r.onerror = function () { rej(new Error('read fail')); };
+          r.readAsDataURL(f);
+        });
+      }
+      function renderChips() {
+        if (!draftAttachments.length) { chipsEl.hidden = true; chipsEl.innerHTML = ''; return; }
+        chipsEl.hidden = false;
+        chipsEl.innerHTML = draftAttachments.map(function (a, i) {
+          return '<span class="ai-chip">' + (a.kind === 'image' ? '🖼' : '📄') + ' <span class="nm">' + esc(a.name) + '</span>' +
+            '<button data-rmchip="' + i + '" type="button" aria-label="移除">×</button></span>';
+        }).join('');
+      }
+      fileInput.addEventListener('change', async function () {
+        var files = Array.prototype.slice.call(fileInput.files || []).slice(0, 3);
+        setErr('');
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          var isImg = /^image\//.test(f.type || '');
+          try {
+            if (isImg) {
+              if (f.size > 4 * 1024 * 1024) { setErr('图片不能超过 4MB'); continue; }
+              draftAttachments.push({ name: f.name, kind: 'image', dataUrl: await readAsDataURL(f) });
+            } else {
+              if (f.size > 512 * 1024) { setErr('文本文件不能超过 512KB'); continue; }
+              draftAttachments.push({ name: f.name, kind: 'text', text: await readAsText(f) });
+            }
+          } catch (e) { setErr('读取文件失败：' + f.name); }
+        }
+        fileInput.value = '';
+        renderChips();
+      });
+      chipsEl.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-rmchip]');
+        if (!b) return;
+        draftAttachments.splice(+b.getAttribute('data-rmchip'), 1);
+        renderChips();
+      });
 
       // ---------- storage ----------
       function load() {
@@ -471,7 +584,7 @@ import Base from '../layouts/Base.astro';
         }
         logEl.innerHTML = msgs.map(function (m) {
           var ava = m.role === 'user' ? '你' : 'M';
-          var body = m.role === 'user' ? esc(m.content) : renderAssistant(m);
+          var body = m.role === 'user' ? esc(m.content) + renderAttachMeta(m) : renderAssistant(m);
           var copy = (m.role === 'assistant' && m.content && !m.streaming)
             ? '<button class="ai-copy" data-copy="' + esc(m._rid || '') + '" type="button" title="复制"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>'
             : '';
@@ -498,6 +611,13 @@ import Base from '../layouts/Base.astro';
             render(); save();
           })
           .catch(function () { m.reasoningTranslateState = 'error'; render(); });
+      }
+
+      function renderAttachMeta(m) {
+        if (!m.attachments || !m.attachments.length) return '';
+        return '<div class="ai-attach-meta">' + m.attachments.map(function (a) {
+          return '<span class="ai-chip">' + (a.kind === 'image' ? '🖼' : '📄') + ' <span class="nm">' + esc(a.name) + '</span></span>';
+        }).join('') + '</div>';
       }
 
       function renderAssistant(m) {
@@ -602,7 +722,8 @@ import Base from '../layouts/Base.astro';
         ensureChat();
         setErr('');
         var msgs = chats[curId].messages;
-        msgs.push({ role: 'user', content: text });
+        var attMeta = draftAttachments.map(function (a) { return { name: a.name, kind: a.kind }; });
+        msgs.push({ role: 'user', content: text, attachments: attMeta.length ? attMeta : undefined });
         chats[curId].ts = Date.now();
         if (msgs.filter(function (m) { return m.role === 'user'; }).length === 1) {
           chats[curId].title = text.slice(0, 26) + (text.length > 26 ? '…' : '');
@@ -622,8 +743,11 @@ import Base from '../layouts/Base.astro';
               .map(function (m) { return { role: m.role, content: m.content }; }),
             model: modelSel.value || undefined,
             web: webToggle ? webToggle.checked : true,
-            think: thinkSel ? thinkSel.value : 'mid',
+            think: thinkValue(),
+            attachments: draftAttachments.length ? draftAttachments : undefined,
           };
+          draftAttachments = [];
+          renderChips();
           var res = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
@@ -756,10 +880,12 @@ import Base from '../layouts/Base.astro';
       });
       try {
         var savedThink = localStorage.getItem('mfhry_ai_think');
-        if (savedThink && thinkSel && ['low', 'mid', 'high'].indexOf(savedThink) >= 0) thinkSel.value = savedThink;
+        if (savedThink && THINK_VALUES.indexOf(savedThink) >= 0) thinkSlider.value = String(THINK_VALUES.indexOf(savedThink));
       } catch (e) {}
-      thinkSel.addEventListener('change', function () {
-        try { localStorage.setItem('mfhry_ai_think', thinkSel.value); } catch (e) {}
+      syncThinkLabel();
+      thinkSlider.addEventListener('input', function () {
+        syncThinkLabel();
+        try { localStorage.setItem('mfhry_ai_think', thinkValue()); } catch (e) {}
       });
 
       load();

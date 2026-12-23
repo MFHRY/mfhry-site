@@ -342,6 +342,34 @@ export const onRequestPost = async ({ env, request }: any) => {
         role: m.role === 'assistant' ? 'assistant' : 'user',
         content: String(m.content).slice(0, MAX_MESSAGE_LEN),
       }));
+
+    // ---------- 文件附件：文本附件并入最后一条用户消息；图片附件转成 image_url（视觉模型） ----------
+    const attachments = Array.isArray(body?.attachments) ? body.attachments.slice(0, 3) : [];
+    if (attachments.length) {
+      let lastUserIdx = -1;
+      for (let i = messages.length - 1; i >= 0; i--) if (messages[i].role === 'user') { lastUserIdx = i; break; }
+      if (lastUserIdx >= 0) {
+        const texts = attachments.filter((a: any) => a && a.kind === 'text' && typeof a.text === 'string');
+        const imgs = attachments.filter((a: any) => a && a.kind === 'image' && typeof a.dataUrl === 'string');
+        const base = messages[lastUserIdx];
+        let textContent = typeof base.content === 'string' ? base.content : '';
+        for (const t of texts) {
+          textContent += '\n\n[附件文件: ' + String((t as any).name || 'file').slice(0, 80) + ']\n' + String((t as any).text).slice(0, 6000);
+        }
+        if (imgs.length && !env.AI_VISION) {
+          // 当前模型为纯文本，不支持视觉；直接友好提示，不浪费上游额度
+          return json({ error: '当前模型不支持图片理解。请仅上传文本文件，或在服务端设置 AI_VISION 并接入视觉模型后再试。' }, 400);
+        }
+        if (imgs.length) {
+          const parts: any[] = [];
+          if (textContent.trim()) parts.push({ type: 'text', text: textContent });
+          for (const im of imgs) parts.push({ type: 'image_url', image_url: { url: String((im as any).dataUrl).slice(0, 5 * 1024 * 1024) } });
+          messages[lastUserIdx] = { role: 'user', content: parts };
+        } else if (textContent) {
+          messages[lastUserIdx] = { role: 'user', content: textContent };
+        }
+      }
+    }
     if (!messages.length) return json({ error: '没有有效的消息' }, 400);
 
     // 服务端敏感话题过滤：命中则直接返回固定话术，不经过模型（避免模型自行发挥/描述细节）
