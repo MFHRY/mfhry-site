@@ -97,6 +97,7 @@ import Base from '../layouts/Base.astro';
       border-radius: 18px;
       overflow: hidden;
       position: relative;
+      -webkit-tap-highlight-color: transparent;
       box-shadow: 0 8px 30px rgba(0,0,0,.05);
     }
     .ai-app.dark {
@@ -138,7 +139,7 @@ import Base from '../layouts/Base.astro';
     }
     .ai-new:hover { filter: brightness(1.06); }
     .ai-side-label { font-size: 11.5px; color: var(--ai-muted); letter-spacing: .05em; margin: 2px 4px 0; }
-    .ai-chats { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; min-height: 60px; }
+    .ai-chats { display: flex; flex-direction: column; gap: 3px; overflow-y: auto; flex: 1; min-height: 60px; overscroll-behavior: contain; }
     .ai-chat-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 9px 10px; border-radius: 10px; cursor: pointer;
@@ -174,7 +175,7 @@ import Base from '../layouts/Base.astro';
     }
 
     /* ---- log / messages ---- */
-    .ai-log { flex: 1; overflow-y: auto; padding: 26px 20px; display: flex; flex-direction: column; gap: 22px; }
+    .ai-log { flex: 1; overflow-y: auto; padding: 26px 20px; display: flex; flex-direction: column; gap: 22px; overscroll-behavior: contain; }
     .ai-welcome { margin: auto; text-align: center; color: var(--ai-fg); padding: 20px; }
     .ai-wlogo {
       width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 16px;
@@ -401,11 +402,13 @@ import Base from '../layouts/Base.astro';
       .ai-sug:hover, .ai-new:active, .ai-send:hover { transform: none; }
     }
 
-    /* ---- mobile ---- */
+    /* ---- mobile（iPhone / Android）---- */
     @media (max-width: 860px) {
-      .ai-app { height: calc(100vh - 150px); border-radius: 0; border-left: 0; border-right: 0; }
+      /* svh=最小视口：浏览器工具栏不会把输入框挤出屏幕（iOS 上 100vh 会包含工具栏后面，导致底部被遮） */
+      .ai-app { height: calc(100vh - 150px); height: calc(100svh - 150px); min-height: 360px; border-radius: 0; border-left: 0; border-right: 0; }
       .ai-side {
-        position: absolute; inset: 0 auto 0 0; z-index: 30; transform: translateX(-100%);
+        position: absolute; inset: 0 auto 0 0; z-index: 30; width: min(264px, 84vw);
+        transform: translateX(-100%);
         transition: transform .22s ease; box-shadow: 0 0 40px rgba(0,0,0,.25);
       }
       .ai-app.side-open .ai-side { transform: translateX(0); }
@@ -416,6 +419,54 @@ import Base from '../layouts/Base.astro';
       .ai-app.side-open .ai-backdrop { opacity: 1; pointer-events: auto; }
       .ai-model { max-width: 120px; }
       .ai-hint { display: none; }
+      .ai-top { padding: 10px 12px; }
+      .ai-log { padding: 18px 12px; gap: 16px; }
+      .ai-msg { gap: 8px; }
+      .ai-ava { width: 26px; height: 26px; font-size: 11px; }
+      /* 底部避开 iPhone Home 指示条 */
+      .ai-composer { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+      .ai-toolbar { justify-content: flex-start; }
+      .ai-tb-left { flex-wrap: wrap; row-gap: 8px; }
+      /* iOS：输入框字号 <16px 聚焦时会自动放大页面 */
+      .ai-input-wrap textarea { font-size: 16px; }
+      /* 触摸目标加大（≥40px） */
+      .ai-iconbtn { width: 40px; height: 40px; }
+      .ai-send { width: 44px; height: 44px; }
+      .ai-sug { padding: 12px 16px; font-size: 14px; }
+      .ai-chat-item { padding: 11px 10px; font-size: 14px; }
+      .tb-btn { padding: 8px 12px; }
+      /* 工具栏紧凑化：隐藏文字标签，滑块和模型下拉缩小，放不下自动换行 */
+      .tb-txt { display: none; }
+      .effort-range { width: 72px; }
+      .tb-slider { padding: 4px 10px; gap: 6px; }
+      .tb-model .tb-select { max-width: 96px; padding: 6px; }
+      /* 去掉移动端 300ms 双击缩放延迟 */
+      .ai-app :is(button, a, select, label, summary, input, textarea) { touch-action: manipulation; }
+    }
+
+    /* 触屏没有 hover：复制/删除按钮常显，否则永远看不见 */
+    @media (hover: none) {
+      .ai-chat-item .x { opacity: .55; padding: 2px 4px; font-size: 16px; }
+      .ai-msg .ai-copy { opacity: .6; top: -8px; right: -4px; padding: 7px; background: var(--ai-bg); border-radius: 9px; }
+    }
+    /* 粗指针：滑块拇指加大、命中区加高；下拉/输入 16px 防聚焦缩放 */
+    @media (pointer: coarse) {
+      .effort-range { height: 26px; padding: 10px 0; background-clip: content-box; }
+      .effort-range::-webkit-slider-thumb { width: 20px; height: 20px; }
+      .effort-range::-moz-range-thumb { width: 18px; height: 18px; }
+      .tb-select, .ai-model { font-size: 16px; }
+      .tb-web input { width: 16px; height: 16px; }
+    }
+
+    /* 横屏 / 矮屏：再压缩，保证输入框不被顶出屏幕 */
+    @media (max-width: 860px) and (orientation: landscape), (max-height: 560px) {
+      .ai-app { height: calc(100vh - 96px); height: calc(100svh - 96px); min-height: 240px; }
+      .ai-top { padding: 6px 12px; }
+      .ai-log { padding: 12px; gap: 12px; }
+      .ai-composer { padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+      .ai-welcome h1 { font-size: 20px; }
+      .ai-wlogo { width: 44px; height: 44px; font-size: 20px; margin-bottom: 10px; }
+      .ai-welcome p { margin-bottom: 14px; }
     }
   </style>
 
@@ -612,7 +663,9 @@ import Base from '../layouts/Base.astro';
         ['内容创作', '帮我写一段文案'],
         ['创意灵感', '给我一些创意灵感'],
       ];
-      function render() {
+      function render(force) {
+        // 只有本来就在底部（或强制）才自动滚底：流式输出时用户往上翻历史不会被抢回去
+        var stick = force || logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 90;
         var msgs = chatArray();
         if (!msgs.length) {
           logEl.innerHTML =
@@ -637,7 +690,7 @@ import Base from '../layouts/Base.astro';
             '<div class="ai-bubble">' + body + copy + '</div>' +
             '</div>';
         }).join('');
-        logEl.scrollTop = logEl.scrollHeight;
+        if (stick) logEl.scrollTop = logEl.scrollHeight;
       }
 
       function translateReasoning(m) {
@@ -777,7 +830,7 @@ import Base from '../layouts/Base.astro';
         var am = { role: 'assistant', content: '', reasoning: '', reasoningZh: '', _rid: 'r' + Date.now() + Math.random().toString(36).slice(2, 6), webResults: null, stage: '', streaming: true, thinking: false };
         msgs.push(am);
         setBusy(true);
-        render(); save(); renderSide();
+        render(true); save(); renderSide();
 
         abortCtrl = new AbortController();
         try {
@@ -842,6 +895,28 @@ import Base from '../layouts/Base.astro';
         input.style.height = Math.min(input.scrollHeight, 170) + 'px';
       });
 
+      // ---------- 移动端：不自动弹键盘；键盘弹出/收起时保证输入框可见 ----------
+      var isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (isCoarse) {
+        var inputWrap = input.closest ? input.closest('.ai-input-wrap') : null;
+        input.addEventListener('focus', function () {
+          // 等键盘动画结束后把输入框滚进视野（iOS/Android 行为不同，兜底两种写法）
+          setTimeout(function () {
+            try { input.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+            catch (e) { input.scrollIntoView(false); }
+          }, 350);
+        });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', function () {
+            if (document.activeElement !== input || !inputWrap) return;
+            var vv = window.visualViewport;
+            if (inputWrap.getBoundingClientRect().bottom > vv.height + vv.offsetTop + 8) {
+              try { input.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+            }
+          });
+        }
+      }
+
       logEl.addEventListener('click', function (e) {
         var tr = e.target.closest('.ai-tr-toggle');
         if (tr) {
@@ -897,7 +972,7 @@ import Base from '../layouts/Base.astro';
         var item = e.target.closest('.ai-chat-item');
         if (item) {
           curId = item.getAttribute('data-id');
-          save(); renderSide(); render();
+          save(); renderSide(); render(true);
           app.classList.remove('side-open');
         }
       });
@@ -935,7 +1010,7 @@ import Base from '../layouts/Base.astro';
       load();
       if (!curId) ensureChat();
       renderSide(); render(); loadModels();
-      input.focus();
+      if (!isCoarse) input.focus();   // 手机上不自动弹键盘遮住欢迎页
       (function translateHistory() {
         var msgs = chatArray();
         for (var i = 0; i < msgs.length; i++) {
