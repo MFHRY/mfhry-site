@@ -1,10 +1,23 @@
 [
   {
+    "name": "togenashi-togeari-pcb-cards",
+    "desc": "TOGENASHI TOGEARI (Girls Band Cry) 100x60mm ENIG + Color Silkscreen PCB character cards — EasyEDA Pro layers & 8K showcases",
+    "url": "https://github.com/MFHRY/togenashi-togeari-pcb-cards",
+    "homepage": "",
+    "stars": 1,
+    "forks": 0,
+    "lang": null,
+    "topics": [],
+    "license": null,
+    "updated": "2026-12-27T06:40:53Z",
+    "readme": "TOGENASHI TOGEARI · Girls Band Cry PCB Character Cards TOGENASHI TOGEARI（《Girls Band Cry / 少女乐队呐喊》） 全员 5 人双面装饰性 PCB 角色卡（100 × 60 mm，R=4 mm，1.6 mm FR4，沉金 ENIG + 彩色丝印）。 Decorative double-sided 100 × 60 mm (R=4 mm, 1.6 mm FR4) PCB character ca"
+  },
+  {
     "name": "mfhry-site",
     "desc": "mfhry.store 的源码：Astro 静态主页 + Cloudflare Pages Functions。",
     "url": "https://github.com/MFHRY/mfhry-site",
     "homepage": "https://mfhry.store",
-    "stars": 0,
+    "stars": 1,
     "forks": 0,
     "lang": "HTML",
     "topics": [
@@ -14,15 +27,15 @@
       "typescript"
     ],
     "license": null,
-    "updated": "2026-11-02T05:29:31Z",
+    "updated": "2026-12-24T12:53:44Z",
     "readme": "mfhry.store 个人站 极简个人主页 + GitHub 项目展示。纯静态，构建时拉数据，部署在 Cloudflare Pages。 Astro 静态生成 GitHub API：构建时拉公开仓库 → src/data/repos.json Aiven PostgreSQL（可选）：构建时拉文章 → src/data/posts.json Cloudflare Pages：托管 + 自动 HTTPS Cloudflare R2：图片/头像（img.mfhry.store）"
   },
   {
     "name": "mcai",
-    "desc": "在 Minecraft 里和 AI 聊天、让它看你的屏幕。Fabric 1.21.11 / 1.21.1 · Forge 1.20.1 · Forge 26.1 四条版本线。",
+    "desc": "在 Minecraft 里和 AI 聊天、让它看你的屏幕。Fabric 1.21.1 · Forge 1.20.1 · Forge 26.1 三条版本线。",
     "url": "https://github.com/MFHRY/mcai",
     "homepage": "",
-    "stars": 0,
+    "stars": 1,
     "forks": 0,
     "lang": "Java",
     "topics": [
@@ -36,7 +49,7 @@
       "ollama"
     ],
     "license": "CC0-1.0",
-    "updated": "2026-11-02T04:51:53Z",
+    "updated": "2026-11-05T11:19:59Z",
     "readme": "mcAI 在 Minecraft 里和 AI 聊天，还能按键让它看你屏幕。 一个客户端模组：在聊天栏用 !ai 提问、按 H 截取当前画面交给多模态模型识别，并附带思考过程显示、耗时统计和 Token 用量记录。 提供两个加载器版本，功能基本一致： 版本线 Minecraft 加载器 Java 前置 --- --- --- --- --- --- Fabric 版 1.25.x 1.21.1 Fabric Loader 0.19.5+ 21 Fabric API Forge "
   }
 ]
