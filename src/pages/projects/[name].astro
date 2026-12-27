@@ -174,11 +174,17 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
         return { hi: a.getAttribute('data-hi'), label: (c && c.textContent) || (im && im.alt) || '' };
       });
       var cur = 0;
+      var loadToken = 0;
       function show(i) {
         cur = (i + items.length) % items.length;
+        var token = ++loadToken;
+        cap.textContent = items[cur].label + ' · 加载中…';
         img.src = items[cur].hi;
         img.alt = items[cur].label;
-        cap.textContent = items[cur].label + ' · ' + (cur + 1) + ' / ' + items.length;
+        img.onload = function () {
+          if (token !== loadToken) return;   // 快速切换时丢弃过期加载
+          cap.textContent = items[cur].label + ' · ' + (cur + 1) + ' / ' + items.length;
+        };
       }
       function openLb(i) { show(i); lb.hidden = false; document.body.style.overflow = 'hidden'; }
       function closeLb() { lb.hidden = true; img.removeAttribute('src'); document.body.style.overflow = ''; }

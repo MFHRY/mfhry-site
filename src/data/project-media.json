@@ -8,33 +8,33 @@
       {
         "label": "全员套装 · TOGENASHI TOGEARI — FULL SET",
         "src": "/img/projects/pcb/poster.jpg",
-        "hi": "/img/projects/pcb/poster-hi.jpg",
+        "hi": "/img/projects/pcb/8k/poster.png",
         "hero": true
       },
       {
         "label": "安和 昴 · Awa Subaru (486) — DRUMS",
         "src": "/img/projects/pcb/subaru.jpg",
-        "hi": "/img/projects/pcb/subaru-hi.jpg"
+        "hi": "/img/projects/pcb/8k/subaru.png"
       },
       {
         "label": "井芹 仁菜 · Iseri Nina — VOCAL",
         "src": "/img/projects/pcb/nina.jpg",
-        "hi": "/img/projects/pcb/nina-hi.jpg"
+        "hi": "/img/projects/pcb/8k/nina.png"
       },
       {
         "label": "河原木 桃香 · Kawaragi Momoka — GUITAR",
         "src": "/img/projects/pcb/momoka.jpg",
-        "hi": "/img/projects/pcb/momoka-hi.jpg"
+        "hi": "/img/projects/pcb/8k/momoka.png"
       },
       {
         "label": "ルパ · Rupa — BASS",
         "src": "/img/projects/pcb/rupa.jpg",
-        "hi": "/img/projects/pcb/rupa-hi.jpg"
+        "hi": "/img/projects/pcb/8k/rupa.png"
       },
       {
         "label": "海老塚 智 · Ebizuka Tomo — KEYBOARD",
         "src": "/img/projects/pcb/tomo.jpg",
-        "hi": "/img/projects/pcb/tomo-hi.jpg"
+        "hi": "/img/projects/pcb/8k/tomo.png"
       }
     ]
   }
