@@ -1,0 +1,35 @@
+{
+  "togenashi-togeari-pcb-cards": {
+    "title": "TOGENASHI TOGEARI PCB 角色卡",
+    "descZh": "《Girls Band Cry / 少女乐队呐喊》全员 5 人双面装饰性 PCB 角色卡：100 × 60 mm、1.6 mm FR4、沉金 ENIG + 彩色丝印。含 EasyEDA Pro 层图、5 张单人 8K 渲染与全套 Gerber 打板包。",
+    "cover": "/img/projects/pcb/cover.jpg",
+    "coverAlt": "TOGENASHI TOGEARI 全员 5 人 PCB 角色卡套装 8K 渲染",
+    "gallery": [
+      {
+        "label": "安和 昴 · Awa Subaru (486) — DRUMS",
+        "src": "/img/projects/pcb/subaru.jpg",
+        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC486_FINAL_SPLIT6_DUAL_8K_SHOWCASE.png"
+      },
+      {
+        "label": "井芹 仁菜 · Iseri Nina — VOCAL",
+        "src": "/img/projects/pcb/nina.jpg",
+        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_NINA_DUAL_8K_SHOWCASE.png"
+      },
+      {
+        "label": "河原木 桃香 · Kawaragi Momoka — GUITAR",
+        "src": "/img/projects/pcb/momoka.jpg",
+        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_MOMOKA_DUAL_8K_SHOWCASE.png"
+      },
+      {
+        "label": "ルパ · Rupa — BASS",
+        "src": "/img/projects/pcb/rupa.jpg",
+        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_RUPA_DUAL_8K_SHOWCASE.png"
+      },
+      {
+        "label": "海老塚 智 · Ebizuka Tomo — KEYBOARD",
+        "src": "/img/projects/pcb/tomo.jpg",
+        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_TOMO_DUAL_8K_SHOWCASE.png"
+      }
+    ]
+  }
+}

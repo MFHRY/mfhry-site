@@ -220,5 +220,23 @@
         }
       ]
     }
+  ],
+  "togenashi-togeari-pcb-cards": [
+    {
+      "tag": "v1.0.0",
+      "name": "v1.0.0 — TOGENASHI TOGEARI PCB 角色卡全套发行版 (Full 5-Member Set)",
+      "published_at": "2026-12-27T06:26:48Z",
+      "html_url": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/releases/tag/v1.0.0",
+      "prerelease": false,
+      "body": "## 中文简介\r\n\r\n**TOGENASHI TOGEARI（《Girls Band Cry / 少女乐队呐喊》）** 全员 5 人双面装饰性 PCB 角色卡开源发行版 `v1.0.0`。全套图纸已完成嘉立创EDA专业版导入、铜皮与阻焊开窗核对，以及 5 份可打板 Gerber 导出。\r\n\r\n### 包含内容\r\n- **`gerber/`**：5 份已核实命名的 Gerber 生产压缩包（安和 昴 / 486、井芹 仁菜、河原木 桃香、海老塚 智、ルパ），可直接下单打板\r\n- **`pcb_layers/`**：20 张 `3000×1800 px` 生产图层 PNG（正反面彩色丝印 + 沉金铜皮开窗）\r\n- **`renders_8k/`**：5 张 `7680×4320 px` 双面 8K 棚拍渲染展示图\r\n\r\n### 推荐打板参数\r\n- **尺寸**：`100.000 × 60.000 mm`（圆角 `R=4 mm`）\r\n- **板厚**：`1.6 mm` FR4\r\n- **工艺**：**沉金（ENIG）+ 彩色丝印**\r\n- **安全线宽**：外框 `6 px`（`0.20 mm`）、内线 `≥ 4 px`（`0.133 mm`）、圆点 `11 px`（`0.37 mm`）\r\n\r\n### 免责声明\r\n本项目为非商用同人艺术 PCB 设计，所有角色立绘、乐队名与曲名版权均归原权利方所有（Girls Band Cry / Toei Animation / TOGENASHI TOGEARI）。\r\n\r\n---\r\n\r\n## English Overview\r\n\r\nFirst public release (`v1.0.0`) of the **TOGENASHI TOGEARI** (*Girls Band Cry*) double-sided decorative PCB character card set. All 5 member boards are completed, verified in EasyEDA Pro (copper + solder mask openings), and packaged with ready-to-fab Gerber archives.\r\n\r\n### What's Included\r\n- **`gerber/`**: 5 verified EasyEDA Pro Gerber archives ready to order (`Awa Subaru / 486`, `Iseri Nina`, `Kawaragi Momoka`, `Ebizuka Tomo`, `Rupa`)\r\n- **`pcb_layers/`**: 20 production `3000×1800 px` PNG layers (front/back color silkscreen & ENIG gold mask layers)\r\n- **`renders_8k/`**: 5 dual-sided 8K (`7680×4320 px`) showcase renders\r\n\r\n### Recommended PCB Spec\r\n- **Size**: `100.000 × 60.000 mm` (`R=4 mm` rounded corners)\r\n- **Thickness**: `1.6 mm` FR4\r\n- **Surface Finish**: **ENIG (Immersion Gold)** + **Color Silkscreen**\r\n\r\n### Disclaimer\r\nFan-made, non-commercial PCB artwork project. All character artwork, band names, and track titles belong to their respective rights holders (*Girls Band Cry* / Toei Animation / TOGENASHI TOGEARI).",
+      "assets": [
+        {
+          "name": "TOGENASHI_TOGEARI_PCB_Cards_v1.0.0_Gerber_All5_100x60mm.zip",
+          "size": 17835776,
+          "path": "/downloads/togenashi-togeari-pcb-cards/v1.0.0/TOGENASHI_TOGEARI_PCB_Cards_v1.0.0_Gerber_All5_100x60mm.zip",
+          "url": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/releases/download/v1.0.0/TOGENASHI_TOGEARI_PCB_Cards_v1.0.0_Gerber_All5_100x60mm.zip"
+        }
+      ]
+    }
   ]
 }

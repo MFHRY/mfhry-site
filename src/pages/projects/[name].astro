@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import releasesData from '../../data/releases.json';
 import repos from '../../data/repos.json';
+import projectMedia from '../../data/project-media.json';
 
 export function getStaticPaths() {
   return repos.map((repo) => ({ params: { name: repo.name }, props: { repo } }));
@@ -9,6 +10,9 @@ export function getStaticPaths() {
 
 const { repo } = Astro.props;
 const releases = (releasesData[repo.name] ?? []).filter((r: any) => !r.prerelease);
+const media = (projectMedia as Record<string, any>)[repo.name];
+const title = media?.title || repo.name;
+const desc = media?.descZh || repo.desc || '暂无描述';
 
 // 同一个仓库可以有多条版本线（比如 mcai 的 Fabric / Forge 1.20.1 / Forge 26.1）
 const TRACKS: Record<string, { label: string; match: (tag: string) => boolean }[]> = {
@@ -42,8 +46,9 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
 <Base title={repo.name}>
   <p class="crumb"><a href="/projects">← 项目</a></p>
 
-  <h1>{repo.name}</h1>
-  <p class="muted">{repo.desc || '暂无描述'}</p>
+  <h1>{title}</h1>
+  {media?.title && <p class="muted ghname">GitHub · {repo.name}</p>}
+  <p class="muted">{desc}</p>
 
   <div class="facts">
     <span>{repo.lang || 'Other'}</span>
@@ -52,7 +57,7 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
     <span>更新于 {date(repo.updated)}</span>
   </div>
 
-  {repo.readme && <p class="lead">{repo.readme}</p>}
+  {repo.readme && !media?.descZh && <p class="lead">{repo.readme}</p>}
 
   <div class="actions">
     {repo.homepage && (
@@ -64,6 +69,25 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
       在 GitHub 查看源码
     </a>
   </div>
+
+  {media?.gallery && (
+    <section class="block">
+      <div class="block-head">
+        <h2>8K 渲染展示</h2>
+        <span class="muted">双面 · 7680 × 4320 · 点击图片看原图</span>
+      </div>
+      <div class="gallery">
+        {media.gallery.map((g: any) => (
+          <figure>
+            <a href={g.full} target="_blank" rel="noreferrer">
+              <img src={g.src} alt={g.label} loading="lazy" />
+            </a>
+            <figcaption>{g.label}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )}
 
   {tracks.length === 0 && (
     <section class="block">
@@ -125,3 +149,22 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
     );
   })}
 </Base>
+
+<style>
+  .ghname { margin: -4px 0 10px; font-size: 12px; word-break: break-all; }
+  /* 8K 渲染画廊：两列，单出的最后一张通栏 */
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gallery figure { margin: 0; }
+  .gallery figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .gallery a {
+    display: block; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: #101014;
+  }
+  .gallery img { width: 100%; height: auto; display: block; transition: transform 0.3s ease; }
+  .gallery a:hover img { transform: scale(1.03); }
+  .gallery figcaption { margin-top: 6px; font-size: 12.5px; color: var(--muted); text-align: center; }
+  @media (max-width: 640px) { .gallery { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery img, .gallery a:hover img { transition: none; transform: none; }
+  }
+</style>

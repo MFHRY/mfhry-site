@@ -1,5 +1,11 @@
 ---
+import projectMedia from '../data/project-media.json';
+
 const { repo } = Astro.props;
+const media = (projectMedia as Record<string, any>)[repo.name];
+const title = media?.title || repo.name;
+const desc = media?.descZh || repo.desc || '暂无描述';
+const showExcerpt = repo.readme && repo.readme !== repo.desc && !media?.descZh;
 
 const LANG_COLORS = {
   JavaScript: '#f1e05a',
@@ -31,14 +37,43 @@ const color = LANG_COLORS[repo.lang] ?? 'currentColor';
 const updated = repo.updated ? String(repo.updated).slice(0, 10) : '';
 ---
 <a class="card" href={`/projects/${repo.name}`}>
+  {media?.cover && (
+    <div class="cover">
+      <img src={media.cover} alt={media.coverAlt ?? title} loading="lazy" />
+    </div>
+  )}
   <div class="card-head">
-    <h3>{repo.name}</h3>
+    <h3>{title}</h3>
     <span class="stars" title="Stars">★ {repo.stars}</span>
   </div>
-  <p class="desc">{repo.desc || '暂无描述'}</p>
-  {repo.readme && repo.readme !== repo.desc && <p class="excerpt">{repo.readme}</p>}
+  {media?.title && media.title !== repo.name && <p class="ghname">{repo.name}</p>}
+  <p class="desc">{desc}</p>
+  {showExcerpt && <p class="excerpt">{repo.readme}</p>}
   <div class="meta">
     <span class="lang"><i style={{ background: color }}></i>{repo.lang || 'Other'}</span>
     {updated && <span>{updated}</span>}
   </div>
 </a>
+
+<style>
+  /* 项目封面：内嵌圆角缩略图，悬停轻微放大 */
+  .cover {
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    background: #101014;
+  }
+  .cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .card:hover .cover img { transform: scale(1.045); }
+  .ghname { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  @media (prefers-reduced-motion: reduce) {
+    .cover img, .card:hover .cover img { transition: none; transform: none; }
+  }
+</style>
