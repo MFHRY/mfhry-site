@@ -78,7 +78,7 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
       </div>
       <div class="gallery">
         {media.gallery.map((g: any) => (
-          <figure class:list={{ hero: !!g.hero }}>
+          <figure class:list={{ 'span-all': !!g.hero }}>
             <a href={g.hi ?? g.full ?? '#'} data-hi={g.hi ?? ''}>
               <img src={g.src} alt={g.label} loading="lazy" />
             </a>
@@ -149,22 +149,22 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
     );
   })}
 
-  <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="图片查看">
-    <button class="lb-x" type="button" aria-label="关闭">×</button>
-    <button class="lb-prev" type="button" aria-label="上一张">‹</button>
-    <button class="lb-next" type="button" aria-label="下一张">›</button>
+  <div class="imglb" id="imglb" hidden role="dialog" aria-modal="true" aria-label="图片查看">
+    <button class="imglb-x" type="button" aria-label="关闭">×</button>
+    <button class="imglb-prev" type="button" aria-label="上一张">‹</button>
+    <button class="imglb-next" type="button" aria-label="下一张">›</button>
     <figure>
-      <img id="lbImg" alt="" />
-      <figcaption id="lbCap"></figcaption>
+      <img id="imglbImg" alt="" />
+      <figcaption id="imglbCap"></figcaption>
     </figure>
   </div>
 
   <script is:inline>
     (function () {
-      var lb = document.getElementById('lb');
+      var lb = document.getElementById('imglb');
       if (!lb) return;
-      var img = document.getElementById('lbImg');
-      var cap = document.getElementById('lbCap');
+      var img = document.getElementById('imglbImg');
+      var cap = document.getElementById('imglbCap');
       var links = Array.prototype.slice.call(document.querySelectorAll('.gallery a[data-hi]'));
       if (!links.length) return;
       var items = links.map(function (a) {
@@ -191,10 +191,10 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
       links.forEach(function (a, i) {
         a.addEventListener('click', function (e) { e.preventDefault(); openLb(i); });
       });
-      lb.querySelector('.lb-x').addEventListener('click', closeLb);
+      lb.querySelector('.imglb-x').addEventListener('click', closeLb);
       lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
-      lb.querySelector('.lb-prev').addEventListener('click', function () { show(cur - 1); });
-      lb.querySelector('.lb-next').addEventListener('click', function () { show(cur + 1); });
+      lb.querySelector('.imglb-prev').addEventListener('click', function () { show(cur - 1); });
+      lb.querySelector('.imglb-next').addEventListener('click', function () { show(cur + 1); });
       document.addEventListener('keydown', function (e) {
         if (lb.hidden) return;
         if (e.key === 'Escape') closeLb();
@@ -211,8 +211,8 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
   .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .gallery figure { margin: 0; }
   .gallery figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  /* 通栏大图（如全员套装海报）排最前 */
-  .gallery figure.hero { grid-column: 1 / -1; }
+  /* 通栏大图（如全员套装海报）排最前（类名避开 global.css 的 .hero） */
+  .gallery figure.span-all { grid-column: 1 / -1; }
   .gallery a {
     display: block; border-radius: 12px; overflow: hidden;
     border: 1px solid var(--border); background: #101014;
@@ -224,32 +224,33 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
   @media (prefers-reduced-motion: reduce) {
     .gallery img, .gallery a:hover img { transition: none; transform: none; }
   }
-  /* 站内灯箱：点击放大，不跳 GitHub */
-  .lb {
+  /* 站内灯箱：点击放大，不跳 GitHub（类名避开 global.css 的 .lb 按钮样式） */
+  .imglb {
     position: fixed; inset: 0; z-index: 100;
     background: rgba(8, 8, 12, .93);
     display: flex; align-items: center; justify-content: center;
     padding: 30px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
-  .lb figure { margin: 0; max-width: min(1440px, 94vw); }
-  .lb img {
+  .imglb figure { margin: 0; max-width: min(1440px, 94vw); }
+  .imglb img {
     max-width: 100%; max-height: 82vh; display: block; border-radius: 10px;
     box-shadow: 0 24px 90px rgba(0,0,0,.65); background: #101014;
   }
-  .lb figcaption { margin-top: 10px; text-align: center; color: #c9cdd8; font-size: 13px; }
-  .lb button {
-    position: absolute; border: 0; cursor: pointer; color: #fff;
-    background: rgba(255,255,255,.14); width: 42px; height: 42px; border-radius: 50%;
-    font-size: 20px; line-height: 1; display: grid; place-items: center; padding: 0;
+  .imglb figcaption { margin-top: 10px; text-align: center; color: #c9cdd8; font-size: 13px; }
+  .imglb button {
+    position: absolute; cursor: pointer; color: #fff;
+    background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.32);
+    width: 46px; height: 46px; border-radius: 50%;
+    font-size: 21px; line-height: 1; display: grid; place-items: center; padding: 0;
     transition: background .15s ease;
   }
-  .lb button:hover { background: rgba(255,255,255,.28); }
-  .lb-x { top: 18px; right: 18px; }
-  .lb-prev, .lb-next { top: 50%; transform: translateY(-50%); }
-  .lb-prev { left: 14px; }
-  .lb-next { right: 14px; }
+  .imglb button:hover { background: rgba(255,255,255,.34); }
+  .imglb-x { top: 16px; right: 16px; font-size: 24px; }
+  .imglb-prev, .imglb-next { top: 50%; transform: translateY(-50%); }
+  .imglb-prev { left: 14px; }
+  .imglb-next { right: 14px; }
   @media (max-width: 640px) {
-    .lb { padding: 12px; }
-    .lb-prev, .lb-next { display: none; }
+    .imglb { padding: 12px; }
+    .imglb-prev, .imglb-next { display: none; }
   }
 </style>
