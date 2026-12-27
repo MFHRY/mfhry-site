@@ -8,33 +8,33 @@
       {
         "label": "全员套装 · TOGENASHI TOGEARI — FULL SET",
         "src": "/img/projects/pcb/poster.jpg",
-        "hero": true,
-        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/TOGETOGE_ALL5_FAMILY_8K_POSTER.png"
+        "hi": "/img/projects/pcb/poster-hi.jpg",
+        "hero": true
       },
       {
         "label": "安和 昴 · Awa Subaru (486) — DRUMS",
         "src": "/img/projects/pcb/subaru.jpg",
-        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC486_FINAL_SPLIT6_DUAL_8K_SHOWCASE.png"
+        "hi": "/img/projects/pcb/subaru-hi.jpg"
       },
       {
         "label": "井芹 仁菜 · Iseri Nina — VOCAL",
         "src": "/img/projects/pcb/nina.jpg",
-        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_NINA_DUAL_8K_SHOWCASE.png"
+        "hi": "/img/projects/pcb/nina-hi.jpg"
       },
       {
         "label": "河原木 桃香 · Kawaragi Momoka — GUITAR",
         "src": "/img/projects/pcb/momoka.jpg",
-        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_MOMOKA_DUAL_8K_SHOWCASE.png"
+        "hi": "/img/projects/pcb/momoka-hi.jpg"
       },
       {
         "label": "ルパ · Rupa — BASS",
         "src": "/img/projects/pcb/rupa.jpg",
-        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_RUPA_DUAL_8K_SHOWCASE.png"
+        "hi": "/img/projects/pcb/rupa-hi.jpg"
       },
       {
         "label": "海老塚 智 · Ebizuka Tomo — KEYBOARD",
         "src": "/img/projects/pcb/tomo.jpg",
-        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC_TOMO_DUAL_8K_SHOWCASE.png"
+        "hi": "/img/projects/pcb/tomo-hi.jpg"
       }
     ]
   }
