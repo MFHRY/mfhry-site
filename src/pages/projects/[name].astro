@@ -78,7 +78,7 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
       </div>
       <div class="gallery">
         {media.gallery.map((g: any) => (
-          <figure>
+          <figure class:list={{ hero: !!g.hero }}>
             <a href={g.full} target="_blank" rel="noreferrer">
               <img src={g.src} alt={g.label} loading="lazy" />
             </a>
@@ -156,6 +156,8 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
   .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .gallery figure { margin: 0; }
   .gallery figure:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  /* 通栏大图（如全员套装海报）排最前 */
+  .gallery figure.hero { grid-column: 1 / -1; }
   .gallery a {
     display: block; border-radius: 12px; overflow: hidden;
     border: 1px solid var(--border); background: #101014;

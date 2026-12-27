@@ -6,6 +6,12 @@
     "coverAlt": "TOGENASHI TOGEARI 全员 5 人 PCB 角色卡套装 8K 渲染",
     "gallery": [
       {
+        "label": "全员套装 · TOGENASHI TOGEARI — FULL SET",
+        "src": "/img/projects/pcb/poster.jpg",
+        "hero": true,
+        "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/TOGETOGE_ALL5_FAMILY_8K_POSTER.png"
+      },
+      {
         "label": "安和 昴 · Awa Subaru (486) — DRUMS",
         "src": "/img/projects/pcb/subaru.jpg",
         "full": "https://github.com/MFHRY/togenashi-togeari-pcb-cards/blob/main/renders_8k/GBC486_FINAL_SPLIT6_DUAL_8K_SHOWCASE.png"
