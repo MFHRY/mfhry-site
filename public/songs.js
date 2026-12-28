@@ -203,6 +203,8 @@ window.MFHRY_SONGS = [
       { label: 'ファタール - Fatal (Instrumental)', r2: '/api/r2?key=music%2Ftrack-2426185.mp3', cover: '/api/r2?key=music%2Ftrack-2426185-cover.png', q: 'ファタール - Fatal (Instrumental) GEMN/中島健人/キタニタツヤ', artist: 'GEMN/中島健人/キタニタツヤ', nc: 2619652069, lyrics: '/music/nc-2619652069-lyrics.json' },
       { label: 'ファタール - Fatal', r2: '/api/r2?key=music%2Ftrack-2273220.mp3', cover: '/api/r2?key=music%2Ftrack-2273220-cover.jpg', q: 'ファタール - Fatal GEMN/中島健人/キタニタツヤ', artist: 'GEMN/中島健人/キタニタツヤ', nc: 2603092020, lyrics: '/music/nc-2603092020-lyrics.json' },
       { label: 'ファタール - Fatal', r2: '/api/r2?key=music%2Ftrack-2273220.mp3', cover: '/api/r2?key=music%2Ftrack-2273220-cover.jpg', q: 'ファタール - Fatal GEMN/中島健人/キタニタツヤ', artist: 'GEMN/中島健人/キタニタツヤ', nc: 2619655465, lyrics: '/music/nc-2619655465-lyrics.json' },
+      { label: 'AIZO（呪術廻戦 死滅回游 前編 OP）', zh: 'AIZO', artist: 'King Gnu', q: 'aizo king gnu', r2: '/api/r2?key=music/aizo-op.mp3', cover: '/api/r2?key=music/cover-aizo.jpg&v=2', lyrics: '/music/aizo-op-lyrics.json', nc: 3337367763, immersive: '/api/r2?key=music/immersive-3337367763.jpg&v=1' },
+    
     ],
   },
   {
@@ -465,7 +467,8 @@ window.MFHRY_SONGS = [
       { label: 'おどりゃんせ', artist: 'ユリイ・カノン / GUMI / 初音ミク', r2: '/api/r2?key=music/1335373476.flac', cover: '/api/r2?key=music/cover-1335373476.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/1335373476.json', zh: '来起舞吧', nc: 1335373476, immersive: '/api/r2?key=music/immersive-1335373476.jpg&v=1' },
       { label: '愛の詩', artist: 'ラマーズP / 初音ミク', r2: '/api/r2?key=music/32192205.mp3', cover: '/api/r2?key=music/cover-32192205.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/32192205.json', zh: '爱之诗', nc: 32192205, immersive: '/api/r2?key=music/immersive-32192205.jpg&v=1' },
       { label: 'ループザルーム (feat. 初音ミク)', artist: 'ルシノ / 初音ミク', r2: '/api/r2?key=music/3322691810.mp3', cover: '/api/r2?key=music/cover-3322691810.jpg&v=2', lyrics: '/api/r2?key=music/lyrics/3322691810.json', zh: '循环之室', nc: 3322691810, immersive: '/api/r2?key=music/immersive-3322691810.jpg&v=1' },
-      { label: '脳漿炸裂ガール', artist: 'れるりり / 初音ミク / GUMI', r2: '/api/r2?key=music/26136782.mp3', cover: '/api/r2?key=music/cover-26136782.jpg&v=2', zh: '脑浆炸裂少女', nc: 26136782, lyrics: '/music/nc-26136782-lyrics.json', immersive: '/api/r2?key=music/immersive-26136782.jpg&v=1' },
+      { label: '脳漿炸裂ガール', artist: 'れるりり / 初音ミク / GUMI', r2: '/api/r2?key=music/26136782.mp3', cover: '/api/r2?key=music/cover-26136782.jpg&v=2', zh: '脑浆炸裂少女', nc: 26136782, lyrics: '/music/nc-26136782-lyrics.json', immersive: '/api/r2?key=music/immersive-26136782.jpg&v=1' }
+,
       { label: '我愛メイデン', r2: '/api/r2?key=music%2Ftrack-2323722.mp3', q: '我愛メイデン 羽生まゐご', artist: '羽生まゐご', nc: 2670078743, cover: '/api/r2?key=music%2Fcover-nc2670078743.jpg', lyrics: '/music/nc-2670078743-lyrics.json' },
       { label: 'I＋イデア', r2: '/api/r2?key=music%2Ftrack-2527253.mp3', cover: '/api/r2?key=music%2Ftrack-2527253-cover.jpg', q: 'I＋イデア なるみや', artist: 'なるみや', nc: 3356081252, lyrics: '/music/nc-3356081252-lyrics.json' },
       { label: 'Deep Dependance', r2: '/api/r2?key=music%2Ftrack-2259168.mp3', cover: '/api/r2?key=music%2Ftrack-2259168-cover.jpg', q: 'Deep Dependance すばる', artist: 'すばる', nc: 1464190137, lyrics: '/music/nc-1464190137-lyrics.json' },
