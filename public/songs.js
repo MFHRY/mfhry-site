@@ -870,4 +870,23 @@ window.MFHRY_SONGS = [
       { label: 'FAVELA', r2: '/api/r2?key=music%2Ftrack-2467561.mp3', cover: '/api/r2?key=music%2Ftrack-2467561-cover.jpg', q: 'favela mxzi deno', artist: 'MXZI/Deno', nc: 2758317825, lyrics: '/music/nc-2758317825-lyrics.json' },
     ]
   }
+,
+  {
+    title: 'DECO*27 · GHOST (CD 抓轨)',
+    items: [
+      { label: 'ゴーストルール', zh: '幽灵法则', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-01.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-01-lyrics.json', nc: 432486470 },
+      { label: 'リバーシブル・キャンペーン（Reversible·Campaign）', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-02.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-02-lyrics.json', nc: 432486471 },
+      { label: 'ラブドール（Love Doll）', zh: '爱doll', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-03.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-03-lyrics.json', nc: 432486472 },
+      { label: '散散駄目調子', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-04.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-04-lyrics.json', nc: 432486473 },
+      { label: '妄想感傷代償連盟', zh: '妄想感伤代偿联盟', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-05.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-05-lyrics.json', nc: 432486474 },
+      { label: 'いいや', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-06.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-06-lyrics.json', nc: 432486475 },
+      { label: '正義のタレット', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-07.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-07-lyrics.json', nc: 432486476 },
+      { label: 'ライアーダンス（Liar Dance）', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-08.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-08-lyrics.json', nc: 432486477 },
+      { label: 'Find The Light', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-09.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-09-lyrics.json', nc: 432486478 },
+      { label: '生心病', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-10.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-10-lyrics.json', nc: 432486479 },
+      { label: '針鼠', zh: '针鼠', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-11.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-11-lyrics.json', nc: 432486480 },
+      { label: 'Sprite Girl', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-12.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-12-lyrics.json', nc: 432486481 },
+      { label: 'at', artist: 'DECO*27', r2: '/api/r2?key=music/cd-ghost-13.mp3', cover: '/api/r2?key=music/cover-cd-ghost.jpg', lyrics: '/music/cd-ghost-13-lyrics.json', nc: 432486482 },
+    ]
+  }
 ];

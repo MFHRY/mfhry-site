@@ -924,16 +924,16 @@ body.pg-anime-open{ overflow:hidden; }
     </article>
   </div>
 
-<script src="/songs.js?v=31"></script>
+<script src="/songs.js?v=32"></script>
 <script src="/music/engine.js?v=3"></script>
 <!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
 <script src="/music/movie-themes.js?v=5"></script>
 <script src="/music/anime-themes.js?v=1"></script>
-<script src="/music/ap-player.js?v=18"></script>
+<script src="/music/ap-player.js?v=19"></script>
 <script src="/music/ap-lyrics.js?v=6"></script>
-<script src="/music/ap-comments.js?v=4"></script>
-<script src="/music/ap-mv.js?v=5"></script>
+<script src="/music/ap-comments.js?v=5"></script>
+<script src="/music/ap-mv.js?v=6"></script>
 <script src="/music/ap-search.js?v=3"></script>
 <script>
 /* ============================================================================
@@ -1520,6 +1520,7 @@ body.pg-anime-open{ overflow:hidden; }
     var bootTrack = AP.Store.track();
     if (bootTrack && bootTrack.cover) setTint(bootTrack.cover);
   } catch (e) { }
+  syncMvAvailability();                       /* 首屏同步 MV 模块可见性 */
 
   /* 播放卡片里的 MV 按钮 → 切到 MV 模块并直接起播 */
   player.addEventListener('ap-mv-open', function () {
@@ -1543,6 +1544,7 @@ body.pg-anime-open{ overflow:hidden; }
   var lastSrc = '';
   player.addEventListener('ap-change', function (ev) {
     var t = ev.detail.track, i = ev.detail.index;
+    syncMvAvailability();                     /* 切歌后同步 MV 模块/按钮可见性 */
     /* 需要在线取音频的条目：交给引擎（原「取音频」能力完整保留） */
     if (t && !t.src && t.setId && String(t.setId).indexOf('r2:') !== 0) {
       resolveOnline(t, i);
@@ -1626,8 +1628,26 @@ body.pg-anime-open{ overflow:hidden; }
 
   function isWide() { return window.matchMedia('(min-width:1100px)').matches; }
 
+  /* MV 有没有得看：没有 MV 时非全屏整体隐藏 MV 模块/标签/按钮（用户要求） */
+  function mvHasContent() {
+    var t = AP.Store.track();
+    return !!(t && t.mv && t.mv.length);
+  }
+  function syncMvAvailability() {
+    var has = mvHasContent();
+    var tab = $('tab-mv');
+    if (tab) tab.hidden = !has;
+    if (typeof panels === 'undefined' || !panels) return;   /* 模块导航初始化前调用时安全退出 */
+    if (!has && activeMod === 'mv') { setMod('lyrics'); return; }
+    var panel = panels.mv;
+    if (!panel) return;
+    if (has) { if (isWide() || activeMod === 'mv') panel.removeAttribute('hidden'); }
+    else panel.setAttribute('hidden', '');
+  }
+
   function setMod(mod, focusTab) {
     var prev = activeMod;
+    if (mod === 'mv' && !mvHasContent()) mod = 'lyrics';
     if (prev && panels[prev]) scrollMemo[prev] = window.scrollY;
     activeMod = mod;
     modEl(mod);
@@ -1641,7 +1661,7 @@ body.pg-anime-open{ overflow:hidden; }
     });
     Object.keys(panels).forEach(function (k) {
       if (!panels[k]) return;
-      var show = isWide() || k === mod;
+      var show = (isWide() && (k !== 'mv' || mvHasContent())) || k === mod;
       /* 宽屏并列时全部显示 [135] */
       if (show) panels[k].removeAttribute('hidden');
       else panels[k].setAttribute('hidden', '');
@@ -1649,6 +1669,7 @@ body.pg-anime-open{ overflow:hidden; }
     /* 宽屏标签栏隐藏、三个模块并列，因此必须一次性全部挂载 */
     if (isWide()) { ['lyrics', 'comments', 'mv'].forEach(modEl); }
     syncMvFs();                                  /* 进/出 MV 时同步沉浸布局 */
+    syncMvAvailability();
     /* 恢复该模块上次的滚动位置（[183]） */
     if (scrollMemo[mod] != null && !isWide()) {
       window.scrollTo({ top: scrollMemo[mod], behavior: 'auto' });
