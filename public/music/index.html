@@ -1,17 +1,19 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" id="themeColor" content="#0b0b10" />
-<title>闊充箰 路 mfhry.store</title>
-<meta name="description" content="浜屾鍏冩洸搴?路 Apple 椋庢牸鎾斁鍣? />
+<title>音乐 · mfhry.store</title>
+<meta name="description" content="二次元曲库 · Apple 风格播放器" />
 <link rel="canonical" href="https://mfhry.store/music/" />
 <style>
   /* ---------------------------------------------------------------------------
-     椤甸潰澶栧３鏍峰紡锛氬彧浣滅敤浜庢湰椤?.pg-* 鍏冪礌锛屼笉淇敼 html/body锛堢害鏉?2锛夈€?     妯″潡鍐呴儴鏍峰紡鍏ㄩ儴鍦ㄥ悇鑷?Shadow DOM 涓紝涓庤繖閲屽畬鍏ㄩ殧绂伙紙绾︽潫 1/10锛夈€?     --------------------------------------------------------------------------- */
-  /* 鏈〉鏄嫭绔嬮潤鎬侀〉锛屾病鏈夊叏绔?reset锛氬繀椤昏嚜宸辨竻鎺?body 榛樿 8px 澶栬竟璺濓紝
-     鍚﹀垯娣辫壊椤甸潰鍥涘懆浼氶湶鍑轰竴鍦堢櫧杈?*/
+     页面外壳样式：只作用于本页 .pg-* 元素，不修改 html/body（约束 2）。
+     模块内部样式全部在各自 Shadow DOM 中，与这里完全隔离（约束 1/10）。
+     --------------------------------------------------------------------------- */
+  /* 本页是独立静态页，没有全站 reset：必须自己清掉 body 默认 8px 外边距，
+     否则深色页面四周会露出一圈白边 */
   html,body{ margin:0; padding:0; }
   html,body{ background:#f5f5f7; }
   @media (prefers-color-scheme:dark){ html,body{ background:#0b0b10; } }
@@ -19,15 +21,15 @@
   html.dark,body.dark{ background:#0b0b10; }
   html[data-theme="light"],body[data-theme="light"],
   html.light,body.light{ background:#f5f5f7; }
-  /* 鍏ㄥ睆鍚瓕鏃惰繛鐘舵€佹爮/鍥炲脊鍖轰竴璧峰帇鏆楋紝閬垮厤椤堕儴闇插嚭涓€鏉℃祬鑹?*/
+  /* 全屏听歌时连状态栏/回弹区一起压暗，避免顶部露出一条浅色 */
   html.pg-fs-active, html.pg-fs-active body{ background:#0b0b0d; }
 
   .pg-root{
-    --pg-max:1280px;                 /* [191] 椤甸潰鏈€澶у */
-    --pg-tint:10,132,255;            /* 褰撳墠姝屾洸灏侀潰涓昏壊锛堝師鑹诧級 */
-    --pg-tint-lit:96,160,255;        /* 鎻愪寒鐗堬紝鐢ㄤ簬閾烘弧鏁撮〉鐨勮儗鏅?*/
-    --pg-pad:28px;                   /* [191] 宸﹀彸 padding */
-    --pg-gap:24px;                   /* [30][195] 妯″潡闂磋窛 16鈥?4 */
+    --pg-max:1280px;                 /* [191] 页面最大宽 */
+    --pg-tint:10,132,255;            /* 当前歌曲封面主色（原色） */
+    --pg-tint-lit:96,160,255;        /* 提亮版，用于铺满整页的背景 */
+    --pg-pad:28px;                   /* [191] 左右 padding */
+    --pg-gap:24px;                   /* [30][195] 模块间距 16–24 */
     --pg-text:#1d1d1f;               /* [19] */
     --pg-text-2:#86868b;
     --pg-divider:rgba(0,0,0,0.07);   /* [20] */
@@ -35,13 +37,13 @@
     color:var(--pg-text);
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;  /* [5] */
     -webkit-font-smoothing:antialiased;  /* [48] */
-    letter-spacing:-0.01em;              /* [44] 姝ｆ枃 */
+    letter-spacing:-0.01em;              /* [44] 正文 */
     box-sizing:border-box;
     padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); /* [27] */
     position:relative;
-    background:#f5f5f7;              /* [192] 娴呰壊椤甸潰搴?*/
+    background:#f5f5f7;              /* [192] 浅色页面底 */
   }
-  /* 娣辫壊椤甸潰搴曪紙[192] #000锛沎13] 涓夌骇涓婚瑙ｆ瀽锛?*/
+  /* 深色页面底（[192] #000；[13] 三级主题解析） */
   @media (prefers-color-scheme:dark){
     .pg-root:not([data-theme="light"]){ --pg-text:#f5f5f7; --pg-text-2:#98989d;
       --pg-divider:rgba(255,255,255,0.10); background:#0b0b10; }
@@ -51,11 +53,11 @@
   .pg-root[data-theme="light"]{ --pg-text:#1d1d1f; --pg-text-2:#86868b;
     --pg-divider:rgba(0,0,0,0.07); background:#f5f5f7; }
 
-  /* 鏋佹贰鐜鍏夛細鍥哄畾灞備絾 opacity 鈮?.5銆佷笉鎷︽埅浜や簰锛圼193][3] 鍏佽鐨勪緥澶栵級 */
+  /* 极淡环境光：固定层但 opacity ≤0.5、不拦截交互（[193][3] 允许的例外） */
   .pg-ambient{
     position:fixed; inset:0; z-index:0; pointer-events:none;
     opacity:.9;
-    /* 鍙栬壊鏉ヨ嚜褰撳墠姝屾洸灏侀潰锛?-pg-tint 鏄?"r,g,b"锛?*/
+    /* 取色来自当前歌曲封面（--pg-tint 是 "r,g,b"） */
     background:
       radial-gradient(75% 62% at 14% -6%,rgba(var(--pg-tint-lit),.62),transparent 66%),
       radial-gradient(65% 58% at 92% 2%,rgba(var(--pg-tint-lit),.44),transparent 70%),
@@ -63,13 +65,13 @@
       linear-gradient(180deg,rgba(var(--pg-tint-lit),.10),transparent 42%);
     transition:background 900ms cubic-bezier(.4,0,.2,1);
   }
-  /* 娣辫壊涓婚鍒妸鍏夋檿鍘嬫病锛氫繚鎸?0.9锛岃鍙栬壊鐪熸閾烘弧椤甸潰 */
+  /* 深色主题别把光晕压没：保持 0.9，让取色真正铺满页面 */
   .pg-root[data-theme="dark"] .pg-ambient{ opacity:.9; }
 
   .pg-wrap{ position:relative; z-index:1; max-width:var(--pg-max); margin:0 auto;
     padding:calc(24px + env(safe-area-inset-top,0px)) var(--pg-pad) 40px; }
 
-  /* 椤堕儴瀵艰埅 */
+  /* 顶部导航 */
   .pg-bar{ display:flex; align-items:center; gap:16px; flex-wrap:wrap;
     padding-bottom:16px; border-bottom:1px solid var(--pg-divider); margin-bottom:24px; }
   .pg-brand{ display:flex; align-items:baseline; gap:10px; min-width:0; }
@@ -92,7 +94,7 @@
     background:rgba(255,255,255,.78); box-shadow:0 1px 2px rgba(0,0,0,.06); }
   .pg-root[data-theme="dark"] .pg-nav a[aria-current="page"]{ background:rgba(255,255,255,.11); }
 
-  /* 涓绘爡鏍硷細宸︿晶鎾斁鍣ㄥ惛椤讹紝鍙充晶姝岃瘝涓庢洸鍗曞悓琛屾粴鍔?*/
+  /* 主栅格：左侧播放器吸顶，右侧歌词与曲单同行滚动 */
   .pg-grid{ display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr);
     grid-template-areas:"player modules" "player catalog";
     gap:var(--pg-gap); align-items:start; }
@@ -116,7 +118,7 @@
   .pg-sticky{ position:sticky; top:16px; display:flex; flex-direction:column; gap:16px; }
   @media (max-width:900px){ .pg-sticky{ position:static; gap:14px; } }
 
-  /* segmented control锛氭枃瀛楄壊 + 鐭笅鍒掔嚎锛屼笉鐢ㄥ僵搴?[186] */
+  /* segmented control：文字色 + 短下划线，不用彩底 [186] */
   .pg-tabs{ display:flex; gap:2px; padding:2px; border-bottom:1px solid var(--pg-divider);
     overflow-x:auto; scrollbar-width:none; }
   .pg-tabs::-webkit-scrollbar{ display:none; }
@@ -137,24 +139,24 @@
   .pg-tab:focus-visible{ outline:none;
     box-shadow:0 0 0 2px #f5f5f7,0 0 0 4px #0a84ff; }   /* [54] */
 
-  /* 闈㈡澘鍒囨崲鍔ㄧ敾 鈮?00ms锛屾í鍚戞粦鍏ユ垨娣″叆 [182] */
+  /* 面板切换动画 ≤300ms，横向滑入或淡入 [182] */
   .pg-panel{ animation:pg-fade 220ms cubic-bezier(.4,0,.2,1); }
   .pg-panel[hidden]{ display:none; }
   @keyframes pg-fade{ from{ opacity:0; transform:translateX(8px); } to{ opacity:1; transform:none; } }
   @media (prefers-reduced-motion:reduce){ .pg-panel{ animation:none; } }   /* [58] */
 
-  /* 瀹藉睆骞跺垪锛氭瓕璇嶄笌 MV 鍚屾椂鍙 [135] */
+  /* 宽屏并列：歌词与 MV 同时可见 [135] */
   @media (min-width:1100px){
     .pg-tabs{ display:none; }
     .pg-panels{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
       gap:var(--pg-gap); align-items:start; }
-    .pg-panel[hidden]{ display:block; }     /* 瀹藉睆鍏ㄩ儴骞跺垪 */
-    /* 姝岃瘝鏄富妯″潡锛氭暣鍒楅摵婊★紝鍚﹀垯鍙崰鍗婂垪銆佺湅璧锋潵"鍗＄墖鍚戝乏鍋? */
+    .pg-panel[hidden]{ display:block; }     /* 宽屏全部并列 */
+    /* 歌词是主模块：整列铺满，否则只占半列、看起来"卡片向左偏" */
     #panel-lyrics{ grid-column:1 / -1; }
   }
 
 
-  /* 鏇插崟锛氭爣棰樸€佺瓫閫変笌鍒嗙被鎶樺彔 */
+  /* 曲单：标题、筛选与分类折叠 */
   .pg-cathead{ display:flex; align-items:center; gap:10px; margin:0 0 14px; }
   .pg-cathead h2#cat-ttl{ margin:0; color:var(--pg-text); font-size:22px; font-weight:650;
     letter-spacing:-.03em; }
@@ -183,7 +185,7 @@
   .pg-root[data-theme="dark"] .pg-filter-clear{ background:rgba(255,255,255,.11); }
   .pg-filter-clear[hidden]{ display:none; }
 
-  /* 浣滆€呭垎绫绘爣绛?*/
+  /* 作者分类标签 */
   .pg-artists-wrap{ margin:0 0 12px; }
   .pg-artists{ display:flex; flex-wrap:wrap; gap:6px; margin:0; }
   .pg-artists[hidden]{ display:none !important; }
@@ -210,7 +212,7 @@
   .pg-art i{ font-style:normal; font-size:11px; opacity:.62; }
   .pg-art:focus-visible{ outline:none; box-shadow:0 0 0 2px rgba(10,132,255,.55); }
 
-  /* 鏇插崟鍒嗙被锛氭瘡绫讳竴寮犺交鍗＄墖锛岀偣寮€鍐嶉€夋瓕 */
+  /* 曲单分类：每类一张轻卡片，点开再选歌 */
   .pg-catalog{ display:flex; flex-direction:column; gap:8px; }
   .pg-gtitle{ font-size:13px; font-weight:600; letter-spacing:-0.02em;
     color:var(--pg-text-2); margin-top:4px; }
@@ -276,7 +278,7 @@
     .pg-row{ grid-template-columns:minmax(0,1fr); }
   }
 
-  /* 浣滆€呰鎯?*/
+  /* 作者详情 */
   .pg-artist-page{ min-width:0; }
   .pg-artist-head{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:20px;
     margin:0 0 20px; padding-bottom:20px; border-bottom:1px solid var(--pg-divider); }
@@ -355,10 +357,10 @@
     .pg-nav a{ flex:0 0 auto; }
   }
 
-  /* 鍐呰仈 toast锛氬渾瑙?12px锛?s 鑷姩娑堝け [203][204] */
+  /* 内联 toast：圆角 12px，2s 自动消失 [203][204] */
   .pg-toast{
     position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
-    transform:translateX(-50%) translateY(12px); z-index:10;   /* [8] 娴眰 10 */
+    transform:translateX(-50%) translateY(12px); z-index:10;   /* [8] 浮层 10 */
     max-width:min(420px,calc(100vw - 48px));
     padding:10px 16px; border-radius:12px;
     background:rgba(28,28,30,.92); color:#f5f5f7; font-size:13px; letter-spacing:-0.01em;
@@ -369,7 +371,7 @@
   }
   .pg-toast.pg-on{ opacity:1; transform:translateX(-50%) translateY(0); }
 
-  /* 棣栧睆楠ㄦ灦灞?鈮?00ms [197][198] */
+  /* 首屏骨架屏 ≤800ms [197][198] */
   .pg-skel{ display:flex; flex-direction:column; gap:12px; }
   .pg-skel i{ display:block; height:14px; border-radius:7px; background:rgba(0,0,0,.06); }
   .pg-skel i:nth-child(2){ width:70%; }
@@ -378,17 +380,18 @@
 
   .pg-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 
-  /* ---------------- 鍏ㄥ睆锛氬乏鎾斁鍗＄墖 + 鍙虫粴鍔ㄥ瓧骞?---------------- */
-  /* 鐢?fixed 閾烘弧鏁翠釜瑙嗗彛锛歋afari 鍏ㄥ睆鏃?100vh 鍙兘鐣ュ皬浜庡彲鐢ㄩ珮搴︼紝浼氶湶鍑轰竴鍦?*/
+  /* ---------------- 全屏：左播放卡片 + 右滚动字幕 ---------------- */
+  /* 用 fixed 铺满整个视口：Safari 全屏时 100vh 可能略小于可用高度，会露出一圈 */
   .pg-root[data-fs]{
     position:fixed; inset:0; z-index:40; width:100vw; height:100vh; height:100dvh; min-height:0;
     padding:0; overflow:hidden; color:#f5f5f7; background:#0b0b0d; isolation:isolate;
   }
-  /* 鑳屾櫙锛氬綋鍓嶅皝闈㈡斁澶фā绯?+ 鏆楄銆俰nset 鎵╁埌 -28%锛屾妸妯＄硦娣″嚭鐨勮竟缂樻帹鍒板睆骞曞锛?     鍚﹀垯杈圭紭浼氶€忓嚭涓€鍦?娣″寲"鐨勫厜鏅曪紙Safari 涓婂挨鍏舵槑鏄撅級 */
+  /* 背景：当前封面放大模糊 + 暗角。inset 扩到 -28%，把模糊淡出的边缘推到屏幕外，
+     否则边缘会透出一圈"淡化"的光晕（Safari 上尤其明显） */
   .pg-root[data-fs]::before{
     content:''; position:fixed; inset:-28%; z-index:-3; pointer-events:none;
-    background-color:#0b0b0d;               /* 妯＄硦杈圭紭钀藉湪杩欏眰搴曡壊涓婏紝涓嶅啀閫忓嚭椤甸潰 */
-    /* 灏侀潰涓嶅瓨鍦?鍔犺浇澶辫触鏃讹紝鐢ㄥ綋鍓嶆瓕鏇蹭富鑹叉笎鍙樺厹搴曪紝涓嶄細鏄函榛?*/
+    background-color:#0b0b0d;               /* 模糊边缘落在这层底色上，不再透出页面 */
+    /* 封面不存在/加载失败时，用当前歌曲主色渐变兜底，不会是纯黑 */
     background-image:var(--fs-cover, none),
       radial-gradient(70% 60% at 22% 18%, rgba(var(--pg-tint),.55), transparent 72%),
       radial-gradient(70% 60% at 82% 86%, rgba(var(--pg-tint),.38), transparent 74%);
@@ -396,7 +399,7 @@
     filter:blur(64px) saturate(155%) brightness(.60);
     transform:scale(1.12);
   }
-  /* 鎷栧姩灏侀潰鏃剁殑鐩爣鏇茬洰棰勬紨灞傦細鍙傛暟涓庤儗鏅竴鑷达紝鍙崲灏侀潰 */
+  /* 拖动封面时的目标曲目预演层：参数与背景一致，只换封面 */
   .pg-fs-peek{
     position:fixed; inset:-28%; z-index:-2; pointer-events:none; opacity:0;
     background-color:#0b0b0d;
@@ -409,7 +412,7 @@
   .pg-root:not([data-fs]) .pg-fs-peek{ display:none; }
   @media (prefers-reduced-motion:reduce){ .pg-fs-peek{ transition:none; } }
 
-  /* 鏆楄涓庤壊璋冨彔鍔狅紝鏈韩涔熷甫涓嶉€忔槑搴曡壊锛岀‘淇濆洓杈规病鏈夌紳闅?*/
+  /* 暗角与色调叠加，本身也带不透明底色，确保四边没有缝隙 */
   .pg-root[data-fs]::after{
     content:''; position:fixed; inset:0; z-index:-2; pointer-events:none;
     background-color:rgba(0,0,0,.42);
@@ -419,7 +422,7 @@
       linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.72));
   }
   @media (max-width:700px){
-    /* 鎵嬫満涔熺敤妯＄硦鍘嬫殫鐨勫皝闈㈤摵搴曪細鍘熷浘鐩存帴閾烘弧浼氬拰姝岃瘝"鍙?鍦ㄤ竴璧蜂笖杩囦簬鎶㈢溂 */
+    /* 手机也用模糊压暗的封面铺底：原图直接铺满会和歌词"叠"在一起且过于抢眼 */
     .pg-root[data-fs]::before{
       inset:-18%; transform:scale(1.08);
       filter:blur(56px) saturate(140%) brightness(.42);
@@ -437,26 +440,26 @@
       background-image:var(--fs-peek-immersive,var(--fs-peek-cover,none));
     }
   }
-  /* 鍘熺敓鍏ㄥ睆鍏冪礌鍚屾牱閾烘弧锛堝惈 Safari 鍓嶇紑锛?*/
+  /* 原生全屏元素同样铺满（含 Safari 前缀） */
   .pg-root[data-fs]:fullscreen,
   .pg-root[data-fs]:-webkit-full-screen{
     width:100vw; height:100vh; max-width:none; max-height:none;
     margin:0; padding:0; inset:0;
   }
   .pg-root[data-fs] .pg-wrap{ position:relative; z-index:1; }
-  /* 鍏ㄥ睆閲屽崱鐗囩敤鍗婇€忔槑鏉愯川锛岃鑳屾櫙閫忓嚭鏉?*/
+  /* 全屏里卡片用半透明材质，让背景透出来 */
   .pg-root[data-fs] ap-player,
   .pg-root[data-fs] ap-lyrics{ filter:none; }
   .pg-root[data-fs] .pg-ambient{ display:none; }
   .pg-root[data-fs] .pg-bar{ display:none; }
-  /* 瀛楀箷涓庡崱鐗囧叡鐢ㄥ悓涓€鍒楀骞跺眳涓紝瑙嗚涓婂乏鍙冲榻?*/
+  /* 字幕与卡片共用同一列宽并居中，视觉上左右对齐 */
   .pg-root[data-fs]{
-    /* 瀛楀箷涓庡崱鐗囧叡鐢ㄥ悓涓€鍒楀锛氳瑙変笂宸﹀彸涓ユ牸瀵归綈锛屼笉浼氬嚭鐜?瀛楀箷瀹姐€佸崱鐗囩獎" */
+    /* 字幕与卡片共用同一列宽：视觉上左右严格对齐，不会出现"字幕宽、卡片窄" */
     --fs-col:min(880px, calc(100% - 40px));
-    /* 鍗＄墖涓庡瓧骞曞悓瀹斤細涓よ€呭乏鍙宠竟鐣屽繀椤讳弗鏍煎榻愶紙鍚﹀垯浼氭樉寰楀崱鐗?姝?锛?*/
+    /* 卡片与字幕同宽：两者左右边界必须严格对齐（否则会显得卡片"歪"） */
     --fs-card:var(--fs-col);
   }
-  /* 涓婁笅鎺掞細涓婃柟澶у瓧骞曪紝搴曢儴鎾斁鍗＄墖 + 鏈€搴曞緟鎾垪琛?*/
+  /* 上下排：上方大字幕，底部播放卡片 + 最底待播列表 */
   .pg-root[data-fs] .pg-wrap{
     max-width:none; height:100%; box-sizing:border-box;
     padding:calc(clamp(10px,1.6vh,20px) + env(safe-area-inset-top,0px)) clamp(16px,4vw,56px)
@@ -468,37 +471,37 @@
     min-height:0; width:100%; gap:clamp(12px,2.4vh,28px);
   }
   .pg-root[data-fs] .pg-col{ min-height:0; min-width:0; width:100%; gap:0; }
-  /* 姝岃瘝鍖猴細鍗犳嵁鍗＄墖浠ヤ笂鐨勬墍鏈夌┖闂?*/
+  /* 歌词区：占据卡片以上的所有空间 */
   .pg-root[data-fs] #col-modules{
     order:1; display:flex; flex-direction:column; flex:1 1 auto; min-height:0;
     width:var(--fs-col); max-width:var(--fs-col); margin:0 auto; }
   .pg-root[data-fs] #col-modules > div{
     display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
-  /* 鎾斁鍗＄墖锛氬簳閮ㄥ眳涓紝涓庡瓧骞曞悓瀹斤紱闂磋窛鏉ヨ嚜 .pg-grid 鐨?gap */
+  /* 播放卡片：底部居中，与字幕同宽；间距来自 .pg-grid 的 gap */
   .pg-root[data-fs] #col-player{
     order:2; display:flex; flex-direction:column; flex:0 0 auto;
     width:var(--fs-card); max-width:var(--fs-card);
     margin:0 auto;
     align-self:center;
   }
-  /* 鏈€搴曚竴鎺掞細寰呮挱鍒楄〃锛堟í鍚戞粴鍔紝鑵惧嚭绔栧悜绌洪棿缁欏瓧骞曪級 */
+  /* 最底一排：待播列表（横向滚动，腾出竖向空间给字幕） */
   .pg-fs-queue{
     order:3; flex:0 0 auto; width:100%; box-sizing:border-box;
     display:flex; align-items:center; gap:0;
     padding:9px 20px calc(4px + env(safe-area-inset-bottom,0px));
-    border-top:1px solid rgba(255,255,255,.07);   /* 涓庡瓧骞曚箣闂寸殑鍙戜笣绾?*/
+    border-top:1px solid rgba(255,255,255,.07);   /* 与字幕之间的发丝线 */
     overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
     scroll-snap-type:x proximity; scroll-behavior:smooth;
     -webkit-overflow-scrolling:touch;
   }
   .pg-fs-queue::-webkit-scrollbar{ width:0; height:0; display:none; }
   .pg-fs-queue[hidden]{ display:none !important; }
-  /* 宸﹀彸杈圭紭娓愰殣锛屾殫绀哄彲浠ユí鍚戞粦鍔?*/
+  /* 左右边缘渐隐，暗示可以横向滑动 */
   .pg-fs-queue{
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
             mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
   }
-  /* 鏃犺竟妗嗗垏姝屾潯锛氱函鏂囧瓧 + 缁嗙嚎鎸囩ず锛屼笉鍐嶇敤鑳跺泭鍗＄墖 */
+  /* 无边框切歌条：纯文字 + 细线指示，不再用胶囊卡片 */
   .pg-fsq{
     position:relative; display:inline-flex; align-items:baseline; gap:7px; flex:0 0 auto;
     padding:8px 14px; margin:0; border:0; background:none; scroll-snap-align:center;
@@ -510,9 +513,9 @@
     content:''; position:absolute; left:5px; top:50%; width:3px; height:3px; margin-top:-1.5px;
     border-radius:50%; background:rgba(255,255,255,.22);
   }
-  .pg-fsq{ min-height:44px; }                    /* 瑙︽帶鐑尯 鈮?4px */
+  .pg-fsq{ min-height:44px; }                    /* 触控热区 ≥44px */
   .pg-fsq:hover{ color:rgba(255,255,255,.92); }
-  /* 褰撳墠椤规鍦ㄦ挱鏀炬椂鐨勫井鍨嬪潎琛″櫒锛? 鏍硅烦鍔ㄦ潯锛?*/
+  /* 当前项正在播放时的微型均衡器（3 根跳动条） */
   .pg-fsq .eq{ display:none; align-items:flex-end; gap:2px; width:10px; height:12px; flex:0 0 auto; }
   .pg-fsq[aria-current="true"] .eq{ display:inline-flex; }
   .pg-fsq .eq i{
@@ -549,28 +552,28 @@
   }
   .pg-fsq .x:hover{ opacity:1; color:#fff; background:rgba(255,59,48,.34); }
   .pg-fsq:focus-visible{ outline:none; color:#fff; box-shadow:inset 0 -2px 0 0 rgba(10,132,255,.9); }
-  .pg-root[data-fs] #catalogSection{ display:none; }   /* 鐩綍鏇插崟璁╀綅缁欏緟鎾垪琛?*/
+  .pg-root[data-fs] #catalogSection{ display:none; }   /* 目录曲单让位给待播列表 */
   .pg-root[data-fs] .pg-sticky{
     display:flex; flex-direction:column; gap:10px; min-height:0; width:100%; }
-  .pg-root[data-fs] ap-search{ display:none; }                        /* 鍏ㄥ睆涓嶆樉绀烘悳绱?*/
+  .pg-root[data-fs] ap-search{ display:none; }                        /* 全屏不显示搜索 */
   .pg-root[data-fs] ap-player{
     flex:0 0 auto; width:100%;
-    display:flex; justify-content:center;      /* 鍗＄墖鍦ㄥ垪鍐呭眳涓紝涓嶅啀闈犲乏 */
+    display:flex; justify-content:center;      /* 卡片在列内居中，不再靠左 */
   }
   .pg-root[data-fs] .pg-tabs{ display:none; }
-  /* 瀹藉睆鐨?.pg-panels 鏄袱鍒?grid锛屽叏灞忓繀椤绘敼鍥炲崟鍒楋紝鍚﹀垯姝岃瘝鍙崰鍗婂 */
+  /* 宽屏的 .pg-panels 是两列 grid，全屏必须改回单列，否则歌词只占半宽 */
   .pg-root[data-fs] .pg-panels{ display:block; flex:1 1 auto; min-height:0; height:100%; }
   .pg-root[data-fs] .pg-panel{ display:none; }
   .pg-root[data-fs][data-mod="lyrics"] #panel-lyrics{
     display:block; height:100%; min-height:0; overflow:hidden; }
   .pg-root[data-fs][data-mod="lyrics"] #panel-lyrics ap-lyrics{
     display:block; height:100%; min-height:0; }
-  /* 鍏ㄥ睆閲屼篃鑳界湅 MV锛氬垏鍒?MV 妯″潡鏃朵笉閫€鍑哄叏灞?*/
+  /* 全屏里也能看 MV：切到 MV 模块时不退出全屏 */
   .pg-root[data-fs][data-mod="mv"] #panel-mv{
     display:block; height:100%; min-height:0; overflow:hidden; }
   .pg-root[data-fs][data-mod="mv"] #panel-mv ap-mv{
     display:block; height:100%; min-height:0; }
-  /* 鍏ㄥ睆鐪?MV锛氳棰戠嫭鍗犳暣灞忊€斺€旀挱鏀惧崱鐗囷紙鍚繘搴︽潯锛夊拰寰呮挱鏉″叏閮ㄨ浣?*/
+  /* 全屏看 MV：视频独占整屏——播放卡片（含进度条）和待播条全部让位 */
   .pg-root[data-fs][data-mod="mv"] #col-player{ display:none; }
   .pg-root[data-fs][data-mod="mv"] .pg-fs-queue{ display:none; }
   .pg-root[data-fs][data-mod="mv"] .pg-grid{ gap:0; }
@@ -578,7 +581,7 @@
   .pg-root[data-fs][data-mod="mv"] #panel-mv,
   .pg-root[data-fs][data-mod="mv"] #panel-mv ap-mv{ height:100%; min-height:0; }
 
-  /* 鍏ㄥ睆閫€鍑烘寜閽細娴眰鍙充笂瑙掞紝44px 鐑尯 */
+  /* 全屏退出按钮：浮层右上角，44px 热区 */
   .pg-fs-exit{
     position:fixed; top:calc(env(safe-area-inset-top,0px) + 16px);
     right:calc(env(safe-area-inset-right,0px) + 16px); z-index:101;
@@ -592,13 +595,13 @@
   .pg-fs-exit:focus-visible{ outline:none; box-shadow:0 0 0 2px #000,0 0 0 4px #0a84ff; }
   .pg-fs-exit svg{ width:24px; height:24px; display:block; }
   .pg-root[data-fs] .pg-fs-exit{ display:inline-flex; }
-  /* 鍏ㄥ睆鐪?MV 鏃剁殑銆屽洖鍒版瓕璇嶃€嶆寜閽紝浣嶄簬閫€鍑烘寜閽乏渚?*/
+  /* 全屏看 MV 时的「回到歌词」按钮，位于退出按钮左侧 */
   .pg-fs-back{
     right:calc(env(safe-area-inset-right,0px) + 70px);
     width:auto; padding:0 16px; font-size:13px; font-weight:600;
   }
   .pg-root[data-fs][data-mod="mv"] #fsBack{ display:inline-flex; }
-  /* 瑙﹀睆锛氭墍鏈夊彲鐐瑰厓绱犺嚦灏?44px 楂?*/
+  /* 触屏：所有可点元素至少 44px 高 */
   @media (hover:none), (pointer:coarse){
     .pg-chip{ min-height:44px; padding:10px 14px; }
     .pg-tab{ min-height:44px; }
@@ -607,7 +610,7 @@
     .pg-root[data-fs] #col-player{ max-width:100%; }
     .pg-root[data-fs] .pg-wrap{ padding-left:14px; padding-right:14px; }
   }
-  /* 鐭鍙ｏ紙鎵嬫満妯睆锛夛細涓婁笅鎺掍細鎶婃瓕璇嶅帇鎴?0 楂橈紝鏀圭敤宸﹀彸涓ゆ爮 */
+  /* 矮视口（手机横屏）：上下排会把歌词压成 0 高，改用左右两栏 */
   @media (max-height:560px) and (min-width:560px){
     .pg-root[data-fs] .pg-wrap{
       padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(8px + env(safe-area-inset-bottom,0px));
@@ -620,26 +623,26 @@
       order:2; flex:0 0 auto; width:min(360px,44vw); max-width:min(360px,44vw);
       justify-content:center; align-self:center;
     }
-    /* 楂樺害涓嶅鏀惧簳鎺掞紝寰呮挱鍒楄〃璁╀綅 */
+    /* 高度不够放底排，待播列表让位 */
     .pg-root[data-fs] .pg-fs-queue{ display:none !important; }
   }
   @media (max-height:420px){
     .pg-root[data-fs] #col-player{ width:min(320px,46vw); max-width:min(320px,46vw); }
   }
 
-  /* 绐勫睆瀛楀彿闄?1px [31] */
+  /* 窄屏字号降 1px [31] */
   @media (max-width:360px){
     .pg-wrap{ padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px; }
     .pg-chip{ font-size:12px; }
     .pg-bar h1{ font-size:20px; }
   }
-  /* 妯睆鍙敤 [32] */
+  /* 横屏可用 [32] */
   @media (orientation:landscape) and (max-height:480px){
     .pg-sticky{ position:static; }
     .pg-wrap{ padding-top:calc(12px + env(safe-area-inset-top,0px)); }
   }
 
-/* 鍐呭祵瀹樻柟鎾斁鍣紙鏃犵洿閾剧殑鏇茬洰锛屽湪鏈珯椤甸潰閲屾挱锛屼笉璺宠浆锛?*/
+/* 内嵌官方播放器（无直链的曲目，在本站页面里播，不跳转） */
 #ncbox{ position:fixed; left:16px; bottom:96px; width:min(330px,calc(100vw - 32px)); z-index:95;
   background:rgba(18,18,20,.92); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.12);
   border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.55); padding:10px 10px 8px; display:flex; flex-direction:column; gap:8px; }
@@ -651,13 +654,13 @@
 #ncbox iframe{ width:100%; height:66px; border:0; border-radius:8px; background:#0d0d0f; display:block; }
 @media (max-width:520px){ #ncbox{ left:8px; right:8px; width:auto; bottom:84px; } }
 
-/* 鐢靛奖涓婚鏇诧細鏇插崟寰芥爣 + 褰辩墖璧勬枡寮圭獥 */
+/* 电影主题曲：曲单徽标 + 影片资料弹窗 */
 .pg-movie-badge{ flex:none; margin-left:6px; padding:0 8px; border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
   color:#fff; background:linear-gradient(120deg,#e0455f,#a636c9); cursor:pointer; vertical-align:1px; }
 .pg-movie-badge:hover{ filter:brightness(1.12); }
 .pg-movie-badge:focus-visible{ outline:2px solid var(--pg-tint-lit); outline-offset:2px; }
 body.pg-movie-open{ overflow:hidden; }
-/* 鍔ㄦ极涓婚鏇诧細鏇插崟寰芥爣 + 鍔ㄧ敾璧勬枡寮圭獥 */
+/* 动漫主题曲：曲单徽标 + 动画资料弹窗 */
 .pg-anime-badge{ flex:none; margin-left:6px; padding:0 8px; border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
   color:#fff; background:linear-gradient(120deg,#2d6a4f,#52b788); cursor:pointer; vertical-align:1px; }
 .pg-anime-badge:hover{ filter:brightness(1.12); }
@@ -698,7 +701,7 @@ body.pg-anime-open{ overflow:hidden; }
 .pg-movie-list li{ margin:0 0 6px; }
 .pg-movie-list li:last-child{ margin-bottom:0; }
 .pg-movie-facts{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:0; font-size:13px; }
-/* 鍔ㄦ极涓婚鏇诧細鏇插崟寰芥爣 + 鍔ㄧ敾璧勬枡寮圭獥 */
+/* 动漫主题曲：曲单徽标 + 动画资料弹窗 */
 .pg-anime-badge{ flex:none; margin-left:6px; padding:0 8px; border:0; border-radius:999px; font:inherit; font-size:11px; line-height:1.7;
   color:#fff; background:linear-gradient(120deg,#2d6a4f,#52b788); cursor:pointer; vertical-align:1px; }
 .pg-anime-badge:hover{ filter:brightness(1.12); }
@@ -752,35 +755,35 @@ body.pg-anime-open{ overflow:hidden; }
   <div class="pg-wrap">
     <header class="pg-bar">
       <div class="pg-brand">
-        <h1>闊充箰</h1>
-        <p>涓汉鏇插簱 路 鎸佺画鏇存柊</p>
+        <h1>音乐</h1>
+        <p>个人曲库 · 持续更新</p>
       </div>
-      <nav class="pg-nav" aria-label="绔欑偣瀵艰埅">
-        <a href="/">棣栭〉</a>
-        <a href="/projects">椤圭洰</a>
-        <a href="/games">灏忔父鎴?/a>
-        <a href="/music" aria-current="page">闊充箰</a>
-        <a href="/videos">瑙嗛</a>
+      <nav class="pg-nav" aria-label="站点导航">
+        <a href="/">首页</a>
+        <a href="/projects">项目</a>
+        <a href="/games">小游戏</a>
+        <a href="/music" aria-current="page">音乐</a>
+        <a href="/videos">视频</a>
         <a href="/ai">AI</a>
-        <a href="/records">璁板綍</a>
-        <a href="/files">鏂囦欢</a>
-        <a href="/wall">澧?/a>
+        <a href="/records">记录</a>
+        <a href="/files">文件</a>
+        <a href="/wall">墙</a>
       </nav>
     </header>
 
     <div class="pg-grid" id="mainGrid">
-      <!-- 宸﹀垪锛氭悳绱?+ 鎾斁鍣?-->
+      <!-- 左列：搜索 + 播放器 -->
       <div class="pg-col" id="col-player">
         <div class="pg-sticky">
           <ap-search id="search"></ap-search>
-          <ap-player id="player" aria-label="鎾斁鍣?></ap-player>
+          <ap-player id="player" aria-label="播放器"></ap-player>
         </div>
       </div>
 
-      <!-- 鏇插崟锛氭闈㈡í璺ㄥ乏鍙充袱鏍?-->
+      <!-- 曲单：桌面横跨左右两栏 -->
       <section id="catalogSection" aria-labelledby="cat-ttl">
         <div class="pg-cathead">
-          <h2 id="cat-ttl" class="pg-gtitle" style="margin:0">鏇插崟</h2>
+          <h2 id="cat-ttl" class="pg-gtitle" style="margin:0">曲单</h2>
           <span class="n" id="cat-n"></span>
         </div>
         <div class="pg-browse">
@@ -788,31 +791,31 @@ body.pg-anime-open{ overflow:hidden; }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.2-3.2"></path></svg>
-            <input id="catalogSearch" type="search" placeholder="绛涢€夋湰绔欐洸鐩€佷腑鏂囧悕鎴栦綔鑰?
-              autocomplete="off" aria-label="绛涢€夋湰绔欐洸鐩? />
+            <input id="catalogSearch" type="search" placeholder="筛选本站曲目、中文名或作者"
+              autocomplete="off" aria-label="筛选本站曲目" />
             <button class="pg-filter-clear" id="catalogSearchClear" type="button"
-              aria-label="娓呴櫎鏇茬洰绛涢€? hidden>脳</button>
+              aria-label="清除曲目筛选" hidden>×</button>
           </div>
         </div>
         <div class="pg-artists-wrap">
           <button class="pg-artists-toggle" id="artistsToggle" type="button" aria-expanded="false" aria-controls="artists">
-            <span>浣滆€呮爣绛?/span><span class="state" id="artistsToggleState">灞曞紑</span>
+            <span>作者标签</span><span class="state" id="artistsToggleState">展开</span>
           </button>
-          <div class="pg-artists" id="artists" role="group" aria-label="鎸変綔鑰呮煡鐪? hidden></div>
+          <div class="pg-artists" id="artists" role="group" aria-label="按作者查看" hidden></div>
         </div>
         <div class="pg-catalog pg-skel" id="catalog" aria-busy="true">
           <i></i><i></i><i></i>
         </div>
       </section>
 
-      <!-- 鍙冲垪锛氭ā鍧楅潰鏉?-->
+      <!-- 右列：模块面板 -->
       <div class="pg-col" id="col-modules">
         <div>
-          <div class="pg-tabs" role="tablist" aria-label="闊充箰妯″潡" id="tabs">
+          <div class="pg-tabs" role="tablist" aria-label="音乐模块" id="tabs">
             <button class="pg-tab" role="tab" id="tab-lyrics" aria-selected="true"
-              aria-controls="panel-lyrics" data-mod="lyrics">姝岃瘝</button>
+              aria-controls="panel-lyrics" data-mod="lyrics">歌词</button>
             <button class="pg-tab" role="tab" id="tab-comments" aria-selected="false"
-              aria-controls="panel-comments" tabindex="-1" data-mod="comments">璇勮</button>
+              aria-controls="panel-comments" tabindex="-1" data-mod="comments">评论</button>
             <button class="pg-tab" role="tab" id="tab-mv" aria-selected="false"
               aria-controls="panel-mv" tabindex="-1" data-mod="mv">MV</button>
           </div>
@@ -827,13 +830,13 @@ body.pg-anime-open{ overflow:hidden; }
         </div>
       </div>
 
-      <!-- 鍏ㄥ睆鏃舵墠鏄剧ず鐨勬渶搴曚竴鎺掞細寰呮挱鍒楄〃 -->
-      <div class="pg-fs-queue" id="fsQueue" role="group" aria-label="寰呮挱鍒楄〃" hidden></div>
+      <!-- 全屏时才显示的最底一排：待播列表 -->
+      <div class="pg-fs-queue" id="fsQueue" role="group" aria-label="待播列表" hidden></div>
     </div>
 
     <section class="pg-artist-page" id="artistPage" aria-labelledby="artistName" hidden>
       <div class="pg-artist-head">
-        <button class="pg-artist-back" id="artistBack" type="button">杩斿洖鏇插崟</button>
+        <button class="pg-artist-back" id="artistBack" type="button">返回曲单</button>
         <div class="pg-artist-ident">
           <img class="pg-artist-avatar" id="artistAvatar" alt="" width="76" height="76" loading="lazy" decoding="async" hidden />
           <div class="pg-artist-copy">
@@ -845,77 +848,77 @@ body.pg-anime-open{ overflow:hidden; }
       </div>
       <div class="pg-artist-profile" id="artistProfile" aria-live="polite" hidden></div>
       <div class="pg-cathead pg-artist-local-head">
-        <h2 class="pg-gtitle" style="margin:0">鏈珯鏀跺綍</h2>
+        <h2 class="pg-gtitle" style="margin:0">本站收录</h2>
       </div>
       <div class="pg-catalog" id="artistCatalog"></div>
     </section>
   </div>
 
-  <!-- 鎷栧姩灏侀潰鏃舵彁鍓嶉湶鍑虹殑涓嬩竴棣?涓婁竴棣栬壊璋冿紙浠呭叏灞忥級 -->
+  <!-- 拖动封面时提前露出的下一首/上一首色调（仅全屏） -->
   <div class="pg-fs-peek" id="fsPeek" aria-hidden="true"></div>
 
   <div class="pg-toast" id="toast" role="status" aria-live="polite"></div>
   <div class="pg-sr" id="live" role="status" aria-live="polite"></div>
 
-  <!-- 鍏ㄥ睆鏃跺彸涓婅鐨勯€€鍑烘寜閽紙鐢?[data-fs] 鏄剧ず锛?-->
-  <button class="pg-fs-exit" id="fsExit" type="button" aria-label="閫€鍑哄叏灞?></button>
-  <!-- 鍏ㄥ睆鐪?MV 鏃讹紝鍥炲埌姝岃瘝鐨勫皬鎸夐挳 -->
-  <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="鍥炲埌姝岃瘝">姝岃瘝</button>
+  <!-- 全屏时右上角的退出按钮（由 [data-fs] 显示） -->
+  <button class="pg-fs-exit" id="fsExit" type="button" aria-label="退出全屏"></button>
+  <!-- 全屏看 MV 时，回到歌词的小按钮 -->
+  <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="回到歌词">歌词</button>
 
-  <!-- 鐢靛奖涓婚鏇诧細wiki 寮忓奖鐗囪祫鏂欙紙鍚墽鎯呫€佸彲鐐规挱涓婚鏇层€佸箷鍚庛€佽祫鏂欒〃锛?-->
+  <!-- 电影主题曲：wiki 式影片资料（含剧情、可点播主题曲、幕后、资料表） -->
   <div class="pg-movie-modal" id="movieModal" role="dialog" aria-modal="true" aria-labelledby="movieZh" hidden>
     <article class="pg-movie-panel" role="document">
-      <button class="pg-movie-close" id="movieClose" type="button" aria-label="鍏抽棴">脳</button>
+      <button class="pg-movie-close" id="movieClose" type="button" aria-label="关闭">×</button>
       <header class="pg-movie-hero">
-        <p class="pg-movie-eyebrow">馃幀 鐢靛奖涓婚鏇?/p>
+        <p class="pg-movie-eyebrow">🎬 电影主题曲</p>
         <h2 id="movieZh"></h2>
         <p class="pg-movie-orig" id="movieOrig"></p>
         <div class="pg-movie-chips" id="movieChips"></div>
       </header>
       <section class="pg-movie-sec">
-        <h3>鍓ф儏绠€浠?/h3>
+        <h3>剧情简介</h3>
         <div class="pg-movie-prose" id="movieSynopsis"></div>
       </section>
       <section class="pg-movie-sec">
-        <h3>涓婚鏇?路 鏈珯鏀跺綍 <span class="pg-movie-sec-note" id="movieTrackCount"></span></h3>
+        <h3>主题曲 · 本站收录 <span class="pg-movie-sec-note" id="movieTrackCount"></span></h3>
         <div class="pg-movie-tracks" id="movieTracks"></div>
       </section>
       <section class="pg-movie-sec">
-        <h3>鐪嬬偣涓庡箷鍚?/h3>
+        <h3>看点与幕后</h3>
         <ul class="pg-movie-list" id="movieTrivia"></ul>
       </section>
       <section class="pg-movie-sec">
-        <h3>褰辩墖璧勬枡</h3>
+        <h3>影片资料</h3>
         <dl class="pg-movie-facts" id="movieFacts"></dl>
       </section>
     </article>
   </div>
 </div>
 
-  <!-- 鍔ㄦ极涓婚鏇诧細wiki 寮忓姩鐢昏祫鏂欙紙鍚墽鎯呫€佸彲鐐规挱涓婚鏇层€佸箷鍚庛€佽祫鏂欒〃锛?-->
+  <!-- 动漫主题曲：wiki 式动画资料（含剧情、可点播主题曲、幕后、资料表） -->
   <div class="pg-anime-modal" id="animeModal" role="dialog" aria-modal="true" aria-labelledby="animeZh" hidden>
     <article class="pg-anime-panel" role="document">
-      <button class="pg-anime-close" id="animeClose" type="button" aria-label="鍏抽棴">脳</button>
+      <button class="pg-anime-close" id="animeClose" type="button" aria-label="关闭">×</button>
       <header class="pg-anime-hero">
-        <p class="pg-anime-eyebrow">馃摵 鍔ㄦ极涓婚鏇?/p>
+        <p class="pg-anime-eyebrow">📺 动漫主题曲</p>
         <h2 id="animeZh"></h2>
         <p class="pg-anime-orig" id="animeOrig"></p>
         <div class="pg-anime-chips" id="animeChips"></div>
       </header>
       <section class="pg-anime-sec">
-        <h3>鍓ф儏绠€浠?/h3>
+        <h3>剧情简介</h3>
         <div class="pg-anime-prose" id="animeSynopsis"></div>
       </section>
       <section class="pg-anime-sec">
-        <h3>涓婚鏇?路 鏈珯鏀跺綍 <span class="pg-anime-sec-note" id="animeTrackCount"></span></h3>
+        <h3>主题曲 · 本站收录 <span class="pg-anime-sec-note" id="animeTrackCount"></span></h3>
         <div class="pg-anime-tracks" id="animeTracks"></div>
       </section>
       <section class="pg-anime-sec">
-        <h3>鐪嬬偣涓庡箷鍚?/h3>
+        <h3>看点与幕后</h3>
         <ul class="pg-anime-list" id="animeTrivia"></ul>
       </section>
       <section class="pg-anime-sec">
-        <h3>鍔ㄧ敾璧勬枡</h3>
+        <h3>动画资料</h3>
         <dl class="pg-anime-facts" id="animeFacts"></dl>
       </section>
     </article>
@@ -923,7 +926,7 @@ body.pg-anime-open{ overflow:hidden; }
 
 <script src="/songs.js?v=31"></script>
 <script src="/music/engine.js?v=3"></script>
-<!-- 缁勪欢鎸夋ā鍧楁媶鍒嗭紝鍗曟枃浠跺潎 < 1500 琛岋紙[216][219]锛夛紱ap-core 蹇呴』鏈€鍏堝姞杞?-->
+<!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
 <script src="/music/movie-themes.js?v=5"></script>
 <script src="/music/anime-themes.js?v=1"></script>
@@ -934,10 +937,14 @@ body.pg-anime-open{ overflow:hidden; }
 <script src="/music/ap-search.js?v=3"></script>
 <script>
 /* ============================================================================
- * 椤甸潰缂栨帓灞傦紙鍞竴鐭ラ亾鎵€鏈夋ā鍧楀瓨鍦ㄧ殑鍦版柟锛? *
- * 妯″潡涔嬮棿涓嶄簰鐩稿紩鐢?DOM锛屽叏閮ㄩ€氳繃 APStore锛堝叡浜姸鎬侊級涓?CustomEvent 鍗忎綔锛? *   <ap-search>  --ap-search-pick-->  椤甸潰 鈫?鍔犲叆闃熷垪
- *   <ap-lyrics>  --ap-lyrics-seek-->  椤甸潰 鈫?player.seek()
- *   <ap-mv>      --ap-mv-play------>  椤甸潰 鈫?player.pause()锛堜笉鏀瑰彉闊抽浣嶇疆锛? *   <ap-mv>      --ap-mv-ended----->  椤甸潰 鈫?player 涓嬩竴棣? *   浠绘剰妯″潡     --ap-toast-------->  椤甸潰 鈫?鍐呰仈 toast
+ * 页面编排层（唯一知道所有模块存在的地方）
+ *
+ * 模块之间不互相引用 DOM，全部通过 APStore（共享状态）与 CustomEvent 协作：
+ *   <ap-search>  --ap-search-pick-->  页面 → 加入队列
+ *   <ap-lyrics>  --ap-lyrics-seek-->  页面 → player.seek()
+ *   <ap-mv>      --ap-mv-play------>  页面 → player.pause()（不改变音频位置）
+ *   <ap-mv>      --ap-mv-ended----->  页面 → player 下一首
+ *   任意模块     --ap-toast-------->  页面 → 内联 toast
  * ========================================================================== */
 (function () {
   'use strict';
@@ -945,7 +952,7 @@ body.pg-anime-open{ overflow:hidden; }
   var $ = function (id) { return document.getElementById(id); };
   var player = $('player'), search = $('search');
 
-  /* 妯″潡鎳掑姞杞斤細棣栨鍒囧埌璇ユā鍧楁墠鍒涘缓鍏冪礌锛圼188]锛?*/
+  /* 模块懒加载：首次切到该模块才创建元素（[188]） */
   var _mods = {};
   function modEl(mod) {
     if (_mods[mod]) return _mods[mod];
@@ -957,7 +964,7 @@ body.pg-anime-open{ overflow:hidden; }
     el.id = mod;
     panel.appendChild(el);
     _mods[mod] = el;
-    /* 鎺ョ嚎锛氭ā鍧椾簨浠?鈫?椤甸潰缂栨帓 */
+    /* 接线：模块事件 → 页面编排 */
     el.addEventListener('ap-toast', function (ev) { showToast((ev.detail && ev.detail.text) || ''); });
     if (mod === 'lyrics') {
       el.addEventListener('ap-lyrics-seek', function (ev) { player.seek(ev.detail.time); });  /* [81] */
@@ -965,7 +972,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (mod === 'mv') {
       el.addEventListener('ap-mv-play', function () {
         if (AP.Store.state.playing) player.pause();
-        announce('MV 鎾斁涓?);
+        announce('MV 播放中');
       });
       el.addEventListener('ap-mv-ended', function () {
         var n = queue.length;
@@ -992,14 +999,14 @@ body.pg-anime-open{ overflow:hidden; }
     setTimeout(function () { live.textContent = text; }, 30);   /* [205] aria-live */
   }
 
-  /* --------------------------------------------- 鐢靛奖涓婚鏇诧細褰辩墖璧勬枡寮圭獥 */
+  /* --------------------------------------------- 电影主题曲：影片资料弹窗 */
   var movieModal = $('movieModal');
   function moviePlayChip(h) {
     var t = trackFromChip(h);
-    if (t.src) { playIndex(addTrack(t), true); showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?); return; }
-    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?); return; }
+    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     if (!h.r2 && h.nc) { openNc(h); return; }
-    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?); return; }
+    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     autoResolve(h);
   }
   function openMovie(track, movie) {
@@ -1012,7 +1019,7 @@ body.pg-anime-open{ overflow:hidden; }
     $('movieOrig').textContent = m.title;
     var chips = $('movieChips');
     chips.innerHTML = '';
-    [m.year ? m.year + ' 骞? : '', m.region, m.genre].forEach(function (v) {
+    [m.year ? m.year + ' 年' : '', m.region, m.genre].forEach(function (v) {
       if (!v) return;
       var c = document.createElement('span');
       c.className = 'pg-movie-chip';
@@ -1032,18 +1039,18 @@ body.pg-anime-open{ overflow:hidden; }
     var list = $('movieTracks');
     list.innerHTML = '';
     var songs = key && window.MFHRY_movieTracks ? window.MFHRY_movieTracks(key) : [];
-    $('movieTrackCount').textContent = songs.length ? '鍏?' + songs.length + ' 棣栵紝鐐瑰嚮鍗虫挱' : '';
+    $('movieTrackCount').textContent = songs.length ? '共 ' + songs.length + ' 首，点击即播' : '';
     if (!songs.length) {
       var none = document.createElement('p');
       none.className = 'pg-movie-track-sub';
-      none.textContent = '鏈珯鏆傛湭鏀跺綍璇ョ墖鐨勪富棰樻洸銆?;
+      none.textContent = '本站暂未收录该片的主题曲。';
       list.appendChild(none);
     }
     songs.forEach(function (h) {
       var b = document.createElement('button');
       b.className = 'pg-movie-track';
       b.type = 'button';
-      b.setAttribute('aria-label', '鎾斁 ' + (h.zh || h.label));
+      b.setAttribute('aria-label', '播放 ' + (h.zh || h.label));
       var cover = document.createElement('span');
       cover.className = 'pg-movie-track-cover';
       if (h.cover) {
@@ -1054,21 +1061,21 @@ body.pg-anime-open{ overflow:hidden; }
         img.decoding = 'async';
         cover.appendChild(img);
       } else {
-        cover.textContent = '鈾?;
+        cover.textContent = '♪';
       }
       var copyEl = document.createElement('span');
       copyEl.className = 'pg-movie-track-copy';
       var t1 = document.createElement('span');
       t1.className = 'pg-movie-track-title';
-      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '锛? + h.zh + '锛? : '');
+      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '（' + h.zh + '）' : '');
       var t2 = document.createElement('span');
       t2.className = 'pg-movie-track-sub';
-      t2.textContent = h.artist || '鏈珯鏇茬洰';
+      t2.textContent = h.artist || '本站曲目';
       copyEl.appendChild(t1);
       copyEl.appendChild(t2);
       var play = document.createElement('span');
       play.className = 'pg-movie-track-play';
-      play.textContent = '鈻?;
+      play.textContent = '▶';
       play.setAttribute('aria-hidden', 'true');
       b.appendChild(cover);
       b.appendChild(copyEl);
@@ -1087,9 +1094,9 @@ body.pg-anime-open{ overflow:hidden; }
 
     var dl = $('movieFacts');
     dl.innerHTML = '';
-    [['瀵兼紨', m.director], ['缂栧墽', m.writer], ['涓婃槧', m.release], ['鍦板尯', m.region], ['绫诲瀷', m.genre],
-     ['鐗囬暱', m.runtime], ['鍒朵綔', m.studio], ['闊充箰', m.music], ['涓昏闃靛', m.cast],
-     ['绁ㄦ埧', m.boxoffice], ['鑾峰', m.awards]].forEach(function (pair) {
+    [['导演', m.director], ['编剧', m.writer], ['上映', m.release], ['地区', m.region], ['类型', m.genre],
+     ['片长', m.runtime], ['制作', m.studio], ['音乐', m.music], ['主要阵容', m.cast],
+     ['票房', m.boxoffice], ['获奖', m.awards]].forEach(function (pair) {
       if (!pair[1]) return;
       var dt = document.createElement('dt');
       dt.textContent = pair[0];
@@ -1121,7 +1128,7 @@ body.pg-anime-open{ overflow:hidden; }
     $('animeOrig').textContent = a.title;
     var chips = $('animeChips');
     chips.innerHTML = '';
-    [a.year ? a.year + ' 骞? : '', a.region, a.genre].forEach(function (v) {
+    [a.year ? a.year + ' 年' : '', a.region, a.genre].forEach(function (v) {
       if (!v) return;
       var c = document.createElement('span');
       c.className = 'pg-anime-chip';
@@ -1141,18 +1148,18 @@ body.pg-anime-open{ overflow:hidden; }
     var list = $('animeTracks');
     list.innerHTML = '';
     var songs = key && window.MFHRY_animeTracks ? window.MFHRY_animeTracks(key) : [];
-    $('animeTrackCount').textContent = songs.length ? '鍏?' + songs.length + ' 棣栵紝鐐瑰嚮鍗虫挱' : '';
+    $('animeTrackCount').textContent = songs.length ? '共 ' + songs.length + ' 首，点击即播' : '';
     if (!songs.length) {
       var none = document.createElement('p');
       none.className = 'pg-anime-track-sub';
-      none.textContent = '鏈珯鏆傛湭鏀跺綍璇ョ墖鐨勪富棰樻洸銆?;
+      none.textContent = '本站暂未收录该片的主题曲。';
       list.appendChild(none);
     }
     songs.forEach(function (h) {
       var b = document.createElement('button');
       b.className = 'pg-anime-track';
       b.type = 'button';
-      b.setAttribute('aria-label', '鎾斁 ' + (h.zh || h.label));
+      b.setAttribute('aria-label', '播放 ' + (h.zh || h.label));
       var cover = document.createElement('span');
       cover.className = 'pg-anime-track-cover';
       if (h.cover) {
@@ -1163,21 +1170,21 @@ body.pg-anime-open{ overflow:hidden; }
         img.decoding = 'async';
         cover.appendChild(img);
       } else {
-        cover.textContent = '鈾?;
+        cover.textContent = '♪';
       }
       var copyEl = document.createElement('span');
       copyEl.className = 'pg-anime-track-copy';
       var t1 = document.createElement('span');
       t1.className = 'pg-anime-track-title';
-      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '锛? + h.zh + '锛? : '');
+      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '（' + h.zh + '）' : '');
       var t2 = document.createElement('span');
       t2.className = 'pg-anime-track-sub';
-      t2.textContent = h.artist || '鏈珯鏇茬洰';
+      t2.textContent = h.artist || '本站曲目';
       copyEl.appendChild(t1);
       copyEl.appendChild(t2);
       var play = document.createElement('span');
       play.className = 'pg-anime-track-play';
-      play.textContent = '鈻?;
+      play.textContent = '▶';
       play.setAttribute('aria-hidden', 'true');
       b.appendChild(cover);
       b.appendChild(copyEl);
@@ -1196,8 +1203,8 @@ body.pg-anime-open{ overflow:hidden; }
 
     var dl = $('animeFacts');
     dl.innerHTML = '';
-    [['瀵兼紨', a.director], ['缂栧墽', a.writer], ['棣栨挱', a.release], ['鍦板尯', a.region], ['绫诲瀷', a.genre],
-     ['闆嗘暟', a.episodes], ['鍒朵綔', a.studio], ['闊充箰', a.music], ['涓昏澹颁紭', a.cast]].forEach(function (pair) {
+    [['导演', a.director], ['编剧', a.writer], ['首播', a.release], ['地区', a.region], ['类型', a.genre],
+     ['集数', a.episodes], ['制作', a.studio], ['音乐', a.music], ['主要声优', a.cast]].forEach(function (pair) {
       if (!pair[1]) return;
       var dt = document.createElement('dt');
       dt.textContent = pair[0];
@@ -1221,10 +1228,10 @@ body.pg-anime-open{ overflow:hidden; }
   }
   function animePlayChip(h) {
     var t = trackFromChip(h);
-    if (t.src) { playIndex(addTrack(t), true); showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?); return; }
-    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?); return; }
+    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     if (!h.r2 && h.nc) { openNc(h); return; }
-    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?); return; }
+    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     autoResolve(h);
   }
   if (movieModal) {
@@ -1238,7 +1245,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (animeCloseBtn) animeCloseBtn.addEventListener('click', closeAnime);
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeMovie(); closeAnime(); } });
-  if (player) {                                  /* 鎾斁鍣ㄥ唴鐐?馃幀/馃摵 寰芥爣 鈫?椤甸潰寮圭獥 */
+  if (player) {                                  /* 播放器内点 🎬/📺 徽标 → 页面弹窗 */
     player.addEventListener('ap-movie-open', function (ev) {
       openMovie(ev.detail && ev.detail.track);
     });
@@ -1247,8 +1254,8 @@ body.pg-anime-open{ overflow:hidden; }
     });
   }
 
-  /* ------------------------------------------------------- 涓婚锛堥〉闈㈢骇锛?*/
-  /* 鍙鍙栧涓昏缃紝涓嶅啓瀹夸富鍙橀噺锛圼12]锛夛紱妯″潡鍚勮嚜涔熶細瑙ｆ瀽涓€娆★紙[15]锛?*/
+  /* ------------------------------------------------------- 主题（页面级） */
+  /* 只读取宿主设置，不写宿主变量（[12]）；模块各自也会解析一次（[15]） */
   var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
   function applyPageTheme() {
     var de = document.documentElement, b = document.body;
@@ -1264,14 +1271,14 @@ body.pg-anime-open{ overflow:hidden; }
   var themeMo = new MutationObserver(applyPageTheme);
   themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
 
-  /* ------------------------------------------------------------ 闃熷垪瀛樺彇 */
+  /* ------------------------------------------------------------ 队列存取 */
   function loadJSON(k, d) {
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; }
     catch (e) { return d; }
   }
   function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
 
-  /* 鏃х珯闃熷垪涓€娆℃€ц縼绉伙紝淇濊瘉鑰佺敤鎴锋瓕鍗曚笉涓紙鍔熻兘涓嶅垹鍑忥級 */
+  /* 旧站队列一次性迁移，保证老用户歌单不丢（功能不删减） */
   (function migrate() {
     if (localStorage.getItem(LSQ)) return;
     var old = loadJSON('mfhry_music_queue', null);
@@ -1279,7 +1286,7 @@ body.pg-anime-open{ overflow:hidden; }
     var conv = old.map(function (s) {
       return {
         id: s.r2 ? ('r2:' + (s.title || '')) : ('osu:' + s.setId),
-        label: s.title || '鏈煡鏇茬洰', zh: s.title || '', artist: s.artist || '',
+        label: s.title || '未知曲目', zh: s.title || '', artist: s.artist || '',
         src: s.r2 || '', cover: s.cover || '', immersive: s.immersive || '', lyrics: s.lyrics || '',
         nc: s.nc || '', mv: s.mv || null, setId: s.setId || null
       };
@@ -1294,7 +1301,7 @@ body.pg-anime-open{ overflow:hidden; }
   var queue = loadJSON(LSQ, []);
   if (!Array.isArray(queue)) queue = [];
 
-  /* 鏇茬洰鍞竴鏍囪瘑 */
+  /* 曲目唯一标识 */
   function tid(t) { return t.id || (t.src ? 'src:' + t.src : (t.setId ? 'osu:' + t.setId : 'x:' + (t.label || ''))); }
 
   function persist() {
@@ -1307,7 +1314,7 @@ body.pg-anime-open{ overflow:hidden; }
     var id = tid(t);
     var i = queue.findIndex(function (x) { return tid(x) === id; });
     if (i >= 0) {
-      /* 鍚堝苟鏂板瓧娈碉紙姝岃瘝 / 灏侀潰 / 鐩撮摼 / MV锛夛紝淇鏃ф潯鐩紙鍘熼€昏緫淇濈暀锛?*/
+      /* 合并新字段（歌词 / 封面 / 直链 / MV），修复旧条目（原逻辑保留） */
       var dup = queue[i], changed = false;
       ['src', 'cover', 'immersive', 'lyrics', 'nc', 'mv', 'artist'].forEach(function (k) {
         if (t[k] && dup[k] !== t[k]) { dup[k] = t[k]; changed = true; }
@@ -1315,7 +1322,7 @@ body.pg-anime-open{ overflow:hidden; }
       if (changed) {
         player.tracks = queue;
         persist();
-        showToast('銆? + (t.zh || t.label) + '銆嬪凡鏇存柊');
+        showToast('《' + (t.zh || t.label) + '》已更新');
       }
       return i;
     }
@@ -1332,11 +1339,11 @@ body.pg-anime-open{ overflow:hidden; }
     if (autoplay !== false) player.play();
   }
 
-  /* --------------------------------------------- 鑳屾櫙闅忔瓕鏇插垏鎹紙灏侀潰鍙栬壊锛?*/
+  /* --------------------------------------------- 背景随歌曲切换（封面取色） */
   var tintCache = loadJSON('ap:tint', {}) || {};
   var tintSeq = 0;
 
-  /* rgb 鈫?hsl 鈫?鎻愪寒锛岃繑鍥?{ raw, lit } 涓や釜 "r,g,b" 瀛楃涓?*/
+  /* rgb → hsl → 提亮，返回 { raw, lit } 两个 "r,g,b" 字符串 */
   function rgbToTint(r, g, b) {
     r = r / 255; g = g / 255; b = b / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
@@ -1348,12 +1355,12 @@ body.pg-anime-open{ overflow:hidden; }
       else hh = (r - g) / d + 4;
       hh *= 60;
     } else {
-      hh = 214;                        /* 鐏板皝闈㈤€€鍥炰綆璋冭摑锛屼笉瑕佽剰鐏?*/
+      hh = 214;                        /* 灰封面退回低调蓝，不要脏灰 */
       ss = 0.30;
     }
     ss = Math.min(0.92, Math.max(0.34, ss));
     var raw = hsl2rgb(hh, ss, Math.min(0.62, Math.max(0.34, l)));
-    var lit = hsl2rgb(hh, Math.min(0.88, ss * 0.96), 0.58);   /* 娣卞簳涓婁篃瑕佺湅寰楄 */
+    var lit = hsl2rgb(hh, Math.min(0.88, ss * 0.96), 0.58);   /* 深底上也要看得见 */
     return {
       raw: Math.round(raw[0]) + ',' + Math.round(raw[1]) + ',' + Math.round(raw[2]),
       lit: Math.round(lit[0]) + ',' + Math.round(lit[1]) + ',' + Math.round(lit[2])
@@ -1376,8 +1383,9 @@ body.pg-anime-open{ overflow:hidden; }
     return [hue(h + 1 / 3) * 255, hue(h) * 255, hue(h - 1 / 3) * 255];
   }
 
-  /* --- 涓昏壊骞虫粦杩囨浮 ---
-     --pg-tint 鏄?"r,g,b" 涓夊厓缁勶紝CSS transition 鍔ㄤ笉浜嗗畠锛?     杩欓噷鐢?rAF 閫愬抚鎻掑€硷紝璁╄儗鏅壊闅忓皝闈㈡崲姝屾椂缂撴參杩囨浮锛岃€屼笉鏄‖鍒囥€?*/
+  /* --- 主色平滑过渡 ---
+     --pg-tint 是 "r,g,b" 三元组，CSS transition 动不了它；
+     这里用 rAF 逐帧插值，让背景色随封面换歌时缓慢过渡，而不是硬切。 */
   var tintRaf = 0, tintCur = null;
 
   function parseTint(str) {
@@ -1436,7 +1444,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (!url) { animateTintTo([10, 132, 255], [96, 160, 255]); return; }
     if (tintCache[url]) {
       var c0 = tintCache[url];
-      if (typeof c0 === 'string') {                 /* 鍏煎鏃х紦瀛?*/
+      if (typeof c0 === 'string') {                 /* 兼容旧缓存 */
         animateTintTo(parseTint(c0), parseTint(c0));
       } else {
         animateTintTo(parseTint(c0.raw), parseTint(c0.lit));
@@ -1446,7 +1454,7 @@ body.pg-anime-open{ overflow:hidden; }
     var img = new Image();
     img.decoding = 'async';
     img.onload = function () {
-      if (seq !== tintSeq) return;                   /* 宸插垏姝岋紝涓㈠純鏃х粨鏋?*/
+      if (seq !== tintSeq) return;                   /* 已切歌，丢弃旧结果 */
       try {
         var c = document.createElement('canvas');
         c.width = c.height = 16;
@@ -1475,28 +1483,28 @@ body.pg-anime-open{ overflow:hidden; }
     img.src = url;
   }
 
-  /* --------------------------------------------------- 浠庢挱鏀惧垪琛ㄧЩ闄ゆ瓕鏇?*/
+  /* --------------------------------------------------- 从播放列表移除歌曲 */
   function removeFromQueue(i) {
     if (i < 0 || i >= queue.length) return;
-    if (queue.length === 1) { showToast('杩欐槸鏈€鍚庝竴棣栵紝涓嶈兘绉婚櫎'); return; }
+    if (queue.length === 1) { showToast('这是最后一首，不能移除'); return; }
     var t = queue[i];
     var wasCur = i === player.currentIndex;
     var wasPlaying = AP.Store.state.playing;
     queue.splice(i, 1);
 
-    /* 褰撳墠绱㈠紩璺熺潃璋冩暣锛氬垹褰撳墠涔嬪墠鐨勬暣浣撳墠绉?*/
+    /* 当前索引跟着调整：删当前之前的整体前移 */
     var newIndex = player.currentIndex;
     if (i < player.currentIndex) newIndex = player.currentIndex - 1;
     else if (wasCur) newIndex = Math.min(i, queue.length - 1);
 
     player.tracks = queue;
     if (wasCur) {
-      /* 鍒犵殑灏辨槸褰撳墠鏇诧細鍒囧埌涓嬩竴棣栧苟鎸夊師鎾斁鐘舵€佺画鎾?*/
+      /* 删的就是当前曲：切到下一首并按原播放状态续播 */
       player.currentIndex = newIndex;
       persist();
       playIndex(player.currentIndex, wasPlaying);
     } else {
-      /* 鍒犵殑鏄埆鐨勬瓕锛氬彧鎸储寮曪紝缁濅笉閲嶆柊鍔犺浇闊抽锛堣繘搴?鎾斁鐘舵€侀兘淇濇寔锛?*/
+      /* 删的是别的歌：只挪索引，绝不重新加载音频（进度/播放状态都保持） */
       try { player._idx = newIndex; } catch (e) { }
       try { AP.Store.set({ index: newIndex }); } catch (e) { }
       if (player._renderList) { try { player._renderList(); } catch (e) { } }
@@ -1504,25 +1512,25 @@ body.pg-anime-open{ overflow:hidden; }
     }
     renderCatalog && renderCatalog();
     renderFsQueue && renderFsQueue();
-    showToast('宸蹭粠鎾斁鍒楄〃绉婚櫎銆? + (t.zh || t.label || '') + '銆?);
+    showToast('已从播放列表移除《' + (t.zh || t.label || '') + '》');
   }
 
-  /* 棣栧睆灏辨寜褰撳墠鏇茬洰涓婅壊锛坅p-change 鏈繀瑙﹀彂锛屼緥濡傚埛鏂板悗鎭㈠鍚屼竴棣栵級 */
+  /* 首屏就按当前曲目上色（ap-change 未必触发，例如刷新后恢复同一首） */
   try {
     var bootTrack = AP.Store.track();
     if (bootTrack && bootTrack.cover) setTint(bootTrack.cover);
   } catch (e) { }
 
-  /* 鎾斁鍗＄墖閲岀殑 MV 鎸夐挳 鈫?鍒囧埌 MV 妯″潡骞剁洿鎺ヨ捣鎾?*/
+  /* 播放卡片里的 MV 按钮 → 切到 MV 模块并直接起播 */
   player.addEventListener('ap-mv-open', function () {
     var t = AP.Store.track();
-    if (!t || !t.mv || !t.mv.length) { showToast('杩欓娌℃湁 MV'); return; }
+    if (!t || !t.mv || !t.mv.length) { showToast('这首没有 MV'); return; }
     setMod('mv');
     var mv = modEl('mv');
     var panel = $('panel-mv');
     if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (mv) {
-      /* 鐢ㄦ埛鎵嬪娍鍐呰皟鐢紝娴忚鍣ㄥ厑璁稿甫澹伴煶鎾斁 */
+      /* 用户手势内调用，浏览器允许带声音播放 */
       try { mv.play(); } catch (e) { }
     }
   });
@@ -1531,20 +1539,20 @@ body.pg-anime-open{ overflow:hidden; }
     removeFromQueue(ev.detail && ev.detail.index);
   });
 
-  /* --------------------------------------------------------- 鏇茬洰鍒囨崲閽╁瓙 */
+  /* --------------------------------------------------------- 曲目切换钩子 */
   var lastSrc = '';
   player.addEventListener('ap-change', function (ev) {
     var t = ev.detail.track, i = ev.detail.index;
-    /* 闇€瑕佸湪绾垮彇闊抽鐨勬潯鐩細浜ょ粰寮曟搸锛堝師銆屽彇闊抽銆嶈兘鍔涘畬鏁翠繚鐣欙級 */
+    /* 需要在线取音频的条目：交给引擎（原「取音频」能力完整保留） */
     if (t && !t.src && t.setId && String(t.setId).indexOf('r2:') !== 0) {
       resolveOnline(t, i);
     }
     if (t) {
       setTint(t.cover || '');
       if (fsOn || rootEl.hasAttribute('data-fs')) syncFsArtwork();
-      document.title = (t.zh || t.label || '闊充箰') + ' 路 mfhry.store';   /* [200] */
+      document.title = (t.zh || t.label || '音乐') + ' · mfhry.store';   /* [200] */
       saveJSON(LSH, tid(t));
-      announce('姝ｅ湪鎾斁 ' + (t.zh || t.label || ''));
+      announce('正在播放 ' + (t.zh || t.label || ''));
       APEngine.setMediaSession({
         title: t.zh || t.label || '', artist: t.artist || '',
         play: function () { player.play(); },
@@ -1555,40 +1563,40 @@ body.pg-anime-open{ overflow:hidden; }
     }
   });
 
-  player.addEventListener('ap-play', function () { announce('鎾斁'); });
-  player.addEventListener('ap-pause', function () { announce('鏆傚仠'); });
+  player.addEventListener('ap-play', function () { announce('播放'); });
+  player.addEventListener('ap-pause', function () { announce('暂停'); });
   player.addEventListener('ap-error', function () {
-    showToast('杩欎釜闊抽娴忚鍣ㄦ斁涓嶄簡锛屾崲涓€棣栬瘯璇?);
-    announce('闊抽鎾斁澶辫触');
+    showToast('这个音频浏览器放不了，换一首试试');
+    announce('音频播放失败');
   });
 
-  /* 鍦ㄧ嚎鍙栭煶棰戯細闀滃儚鎼滅储 鈫?娴佸紡瑙ｅ寘 鈫?IndexedDB 缂撳瓨锛堝師鑳藉姏锛?*/
+  /* 在线取音频：镜像搜索 → 流式解包 → IndexedDB 缓存（原能力） */
   var resolving = {};
   async function resolveOnline(t, index) {
     var key = tid(t);
     if (resolving[key]) return;
     resolving[key] = true;
-    showToast('姝ｅ湪浠庨暅鍍忓彇闊抽鈥?);
+    showToast('正在从镜像取音频…');
     try {
-      /* 90s 鎬婚椄锛氶暅鍍忛檺娴?瓒呮參鏃朵笉鍐嶆棤闄愯浆鍦堬紝鐩存帴鎶ラ敊璁╃敤鎴烽噸璇?*/
+      /* 90s 总闸：镜像限流/超慢时不再无限转圈，直接报错让用户重试 */
       var got = await Promise.race([
         APEngine.loadTrack(t, function (msg) { showToast(msg); }),
-        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('闀滃儚鍝嶅簲瓒呮椂锛岃绋嶅悗閲嶈瘯')) }, 90000); }),
+        new Promise(function (_, rej) { setTimeout(function () { rej(new Error('镜像响应超时，请稍后重试')) }, 90000); }),
       ]);
       queue[index] = Object.assign({}, t, got.item, { src: got.url, setId: got.item.setId });
       if (got.bgUrl) queue[index].cover = got.bgUrl;
       player.tracks = queue;
       persist();
       if (player.currentIndex === index) player.play();
-      showToast(got.fromCache ? '宸蹭粠鏈満缂撳瓨杞藉叆' : '宸插瓨鍒版湰鏈虹紦瀛?);
+      showToast(got.fromCache ? '已从本机缓存载入' : '已存到本机缓存');
     } catch (e) {
-      showToast('娌″彇鍒伴煶棰戯細' + e.message);
+      showToast('没取到音频：' + e.message);
     } finally {
       resolving[key] = false;
     }
   }
 
-  /* ------------------------------------------------------------- 鎼滅储鎺ユ瓕 */
+  /* ------------------------------------------------------------- 搜索接歌 */
   search.addEventListener('ap-search-pick', function (ev) {
     var d = ev.detail;
     var i = addTrack({
@@ -1596,25 +1604,25 @@ body.pg-anime-open{ overflow:hidden; }
       src: '', cover: 'https://assets.ppy.sh/beatmaps/' + d.setId + '/covers/cover.jpg',
       setId: d.setId
     });
-    showToast('宸插姞鍏ャ€? + d.title + '銆?);
-    announce('宸插姞鍏?' + d.title);
+    showToast('已加入《' + d.title + '》');
+    announce('已加入 ' + d.title);
     if (player.currentIndex < 0) playIndex(i, false);
   });
 
-  /* 甯搁┗妯″潡鐨?toast 鎺ョ嚎锛堟噿鍔犺浇妯″潡鍦?modEl 鍐呮帴绾匡級 */
+  /* 常驻模块的 toast 接线（懒加载模块在 modEl 内接线） */
   ['search', 'player'].forEach(function (id) {
     var elc = $(id);
     if (!elc) return;
     elc.addEventListener('ap-toast', function (ev) { showToast((ev.detail && ev.detail.text) || ''); });
   });
 
-  /* ------------------------------------------------------------- 妯″潡瀵艰埅 */
+  /* ------------------------------------------------------------- 模块导航 */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.pg-tab'));
   var panels = {
     lyrics: $('panel-lyrics'), comments: $('panel-comments'), mv: $('panel-mv')
   };
   var activeMod = 'lyrics';
-  var scrollMemo = {};           /* 鍒囨ā鍧椾繚鐣欐粴鍔ㄤ綅缃?[183] */
+  var scrollMemo = {};           /* 切模块保留滚动位置 [183] */
 
   function isWide() { return window.matchMedia('(min-width:1100px)').matches; }
 
@@ -1623,7 +1631,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (prev && panels[prev]) scrollMemo[prev] = window.scrollY;
     activeMod = mod;
     modEl(mod);
-    /* 鍏ㄥ睆 CSS 鐢ㄥ畠鍐冲畾鏄剧ず姝岃瘝杩樻槸 MV锛?pg-root[data-fs][data-mod="mv"]锛?*/
+    /* 全屏 CSS 用它决定显示歌词还是 MV（.pg-root[data-fs][data-mod="mv"]） */
     try { root.setAttribute('data-mod', mod); } catch (e) { }
     tabs.forEach(function (b) {
       var on = b.dataset.mod === mod;
@@ -1634,18 +1642,18 @@ body.pg-anime-open{ overflow:hidden; }
     Object.keys(panels).forEach(function (k) {
       if (!panels[k]) return;
       var show = isWide() || k === mod;
-      /* 瀹藉睆骞跺垪鏃跺叏閮ㄦ樉绀?[135] */
+      /* 宽屏并列时全部显示 [135] */
       if (show) panels[k].removeAttribute('hidden');
       else panels[k].setAttribute('hidden', '');
     });
-    /* 瀹藉睆鏍囩鏍忛殣钘忋€佷笁涓ā鍧楀苟鍒楋紝鍥犳蹇呴』涓€娆℃€у叏閮ㄦ寕杞?*/
+    /* 宽屏标签栏隐藏、三个模块并列，因此必须一次性全部挂载 */
     if (isWide()) { ['lyrics', 'comments', 'mv'].forEach(modEl); }
-    syncMvFs();                                  /* 杩?鍑?MV 鏃跺悓姝ユ矇娴稿竷灞€ */
-    /* 鎭㈠璇ユā鍧椾笂娆＄殑婊氬姩浣嶇疆锛圼183]锛?*/
+    syncMvFs();                                  /* 进/出 MV 时同步沉浸布局 */
+    /* 恢复该模块上次的滚动位置（[183]） */
     if (scrollMemo[mod] != null && !isWide()) {
       window.scrollTo({ top: scrollMemo[mod], behavior: 'auto' });
     }
-    /* 闈炴椿璺冩ā鍧楀姩鐢绘殏鍋滐紙[185]锛夛細闅愯棌鍗冲仠姝㈠叾鍐呴儴 animation */
+    /* 非活跃模块动画暂停（[185]）：隐藏即停止其内部 animation */
     Object.keys(panels).forEach(function (k) {
       if (panels[k]) panels[k].style.visibility = (isWide() || k === mod) ? '' : 'hidden';
     });
@@ -1653,7 +1661,7 @@ body.pg-anime-open{ overflow:hidden; }
 
   tabs.forEach(function (b) {
     b.addEventListener('click', function () { setMod(b.dataset.mod); });
-    b.addEventListener('keydown', function (ev) {           /* [187] 閿洏宸﹀彸鍒囨崲 */
+    b.addEventListener('keydown', function (ev) {           /* [187] 键盘左右切换 */
       if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
       ev.preventDefault();
       var i = tabs.indexOf(b);
@@ -1667,11 +1675,11 @@ body.pg-anime-open{ overflow:hidden; }
 
   setMod('lyrics');
 
-  /* ------------------------------------------------- 鍏ㄥ睆锛氬乏鍗＄墖 + 鍙冲瓧骞?*/
+  /* ------------------------------------------------- 全屏：左卡片 + 右字幕 */
   var rootEl = $('root');
   var fsOn = false, fsTriggerEl = null, fsListWasOpen = false;
 
-  /* 鍏ㄥ睆 + MV 妯″潡鏃剁粰 <ap-mv> 鎵?fs锛岃缁勪欢鍒囨垚娌夋蹈甯冨眬锛堢嫭鍗犳暣灞忥級 */
+  /* 全屏 + MV 模块时给 <ap-mv> 打 fs，让组件切成沉浸布局（独占整屏） */
   function syncMvFs() {
     var mv = null;
     try { mv = modEl('mv'); } catch (e) { }
@@ -1684,7 +1692,7 @@ body.pg-anime-open{ overflow:hidden; }
     var cur = AP.Store.track();
     var cover = (cur && cur.cover) || '';
     var immersive = (cur && (cur.immersive || cur.cover)) || '';
-    /* 鍏ㄥ睆缁熶竴鐢ㄧ嫭绔嬫矇娴稿浘锛堟病鏈夊垯閫€鍥炲垪琛ㄥ皝闈級 */
+    /* 全屏统一用独立沉浸图（没有则退回列表封面） */
     var bg = immersive || cover;
     if (bg) rootEl.style.setProperty('--fs-cover', 'url("' + bg + '")');
     else rootEl.style.removeProperty('--fs-cover');
@@ -1694,18 +1702,18 @@ body.pg-anime-open{ overflow:hidden; }
 
   function enterFs(trigger) {
     fsTriggerEl = trigger || null;
-    /* 瀛楀箷鐢ㄩ潰鏉块噷鐨勬瓕璇嶅疄渚嬶紝鍏堢‘淇濆凡鎸傝浇 */
+    /* 字幕用面板里的歌词实例，先确保已挂载 */
     var ly = modEl('lyrics');
-    if (ly) ly.setAttribute('fs', '');          /* 娌夋蹈褰㈡€侊細鏃犲崱鐗囥€佸ぇ瀛楀箷 */
-    /* 鍏ㄥ睆瀛楀彿/瀹瑰櫒灏哄鍙樺寲鍚庡繀椤婚噸绠楄浣嶇疆锛屽惁鍒欐粴鍔ㄧ洰鏍囦細绠楅敊 */
+    if (ly) ly.setAttribute('fs', '');          /* 沉浸形态：无卡片、大字幕 */
+    /* 全屏字号/容器尺寸变化后必须重算行位置，否则滚动目标会算错 */
     if (ly) requestAnimationFrame(function () {
       requestAnimationFrame(function () { if (ly._measure) ly._measure(); });
     });
-    rootEl.setAttribute('data-fs', '');         /* 椤甸潰鍒囦袱鏍忥細宸﹀崱鐗?/ 鍙冲瓧骞?*/
-    /* 鐢佃剳浣跨敤姝ｅ父灏侀潰铏氬寲閾哄簳锛屾墜鏈轰紭鍏堜娇鐢ㄧ嫭绔嬫矇娴稿浘 */
+    rootEl.setAttribute('data-fs', '');         /* 页面切两栏：左卡片 / 右字幕 */
+    /* 电脑使用正常封面虚化铺底，手机优先使用独立沉浸图 */
     syncFsArtwork();
-    try { player.setAttribute('fs', ''); } catch (e) { }   /* 鎾斁鍗＄墖鍒囧埌鐜荤拑鍏ㄥ睆鏍峰紡 */
-    /* 鍗＄墖鍐呭垪琛ㄦ敹璧凤紝寰呮挱鏀瑰埌鏈€搴曚竴鎺掞紝绔栧悜绌洪棿鐣欑粰瀛楀箷锛堥€€鍑烘椂杩樺師锛?*/
+    try { player.setAttribute('fs', ''); } catch (e) { }   /* 播放卡片切到玻璃全屏样式 */
+    /* 卡片内列表收起，待播改到最底一排，竖向空间留给字幕（退出时还原） */
     try {
       fsListWasOpen = !player.shadowRoot.getElementById('plist').hasAttribute('hidden');
       player.setAttribute('playlist-open', 'false');
@@ -1717,8 +1725,8 @@ body.pg-anime-open{ overflow:hidden; }
     (req || Promise.reject()).then(function () {
       fsOn = true;
     }).catch(function () {
-      fsOn = true;                              /* 鍏滃簳锛氫粛鏄叏灞忓竷灞€锛孍SC 鍙€€ */
-      showToast('褰撳墠娴忚鍣ㄤ笉鏀寔鍏ㄥ睆 API锛屽凡浣跨敤瑕嗙洊妯″紡');
+      fsOn = true;                              /* 兜底：仍是全屏布局，ESC 可退 */
+      showToast('当前浏览器不支持全屏 API，已使用覆盖模式');
     });
   }
 
@@ -1741,11 +1749,11 @@ body.pg-anime-open{ overflow:hidden; }
       player.setAttribute('playlist-open', fsListWasOpen ? 'true' : 'false');
     } catch (e) { }
     if (fsTriggerEl) { try { fsTriggerEl.focus(); } catch (e) { } fsTriggerEl = null; }
-    /* 閫€鍑哄悗閲嶅缓浣嶇疆缂撳瓨锛岄伩鍏嶅叏灞忓昂瀵镐笅鐨勬棫鍋忕Щ */
+    /* 退出后重建位置缓存，避免全屏尺寸下的旧偏移 */
     if (ly && ly._measure) { try { ly._measure(); } catch (e) { } }
   }
 
-  /* 鏈€搴曞緟鎾垪琛細妯悜 chips锛岀偣鍑荤洿鎺ュ垏姝?*/
+  /* 最底待播列表：横向 chips，点击直接切歌 */
   function renderFsQueue() {
     var bar = $('fsQueue');
     if (!bar) return;
@@ -1753,7 +1761,8 @@ body.pg-anime-open{ overflow:hidden; }
     bar.hidden = false;
     var idx = player.currentIndex;
 
-    /* 闃熷垪鍐呭绛惧悕锛氭病鍙樺氨鍙Щ鍔ㄩ珮浜紝涓嶉噸寤?DOM銆?       閲嶅缓浼氳涓嬪垝绾垮姩鐢婚噸鎾€佺劍鐐逛涪澶便€佹í鍚戞粴鍔ㄤ綅缃鎵撴柇銆?*/
+    /* 队列内容签名：没变就只移动高亮，不重建 DOM。
+       重建会让下划线动画重播、焦点丢失、横向滚动位置被打断。 */
     var sig = queue.map(function (t) { return tid(t); }).join('|');
     if (bar.dataset.sig === sig && bar.children.length === queue.length) {
       for (var j = 0; j < bar.children.length; j++) {
@@ -1767,13 +1776,13 @@ body.pg-anime-open{ overflow:hidden; }
         b.type = 'button';
         b.className = 'pg-fsq ap-focusable';
         b.setAttribute('aria-current', i === idx ? 'true' : 'false');
-        b.setAttribute('aria-label', '鎾斁 ' + (t.zh || t.label || ''));
+        b.setAttribute('aria-label', '播放 ' + (t.zh || t.label || ''));
         b.innerHTML = '<span class="n">' + (i + 1) + '</span>' +
           '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
-          '<span class="t"></span><span class="x" aria-hidden="true">脳</span>';
+          '<span class="t"></span><span class="x" aria-hidden="true">×</span>';
         b.querySelector('.t').textContent = t.zh || t.label || '';
         b.addEventListener('click', function () { playIndex(i, true); renderFsQueue(); });
-        /* 閿洏锛欴elete/Backspace 浠庨槦鍒楃Щ闄ゆ湰鏉★紙鏇夸唬宓屽鎸夐挳锛?*/
+        /* 键盘：Delete/Backspace 从队列移除本条（替代嵌套按钮） */
         b.addEventListener('keydown', function (ev) {
           if (ev.key !== 'Delete' && ev.key !== 'Backspace') return;
           ev.preventDefault();
@@ -1789,7 +1798,7 @@ body.pg-anime-open{ overflow:hidden; }
 
     bar.classList.toggle('is-playing', !!AP.Store.state.playing);
 
-    /* 鍙湁褰撳墠鏇茬洰涓嶅湪鍙鍖烘椂鎵嶆粴鍔紝閬垮厤姣忔鍒囨瓕閮芥妸鏁存潯鎷夊洖涓棿 */
+    /* 只有当前曲目不在可视区时才滚动，避免每次切歌都把整条拉回中间 */
     var act = bar.children[idx];
     if (act && act.scrollIntoView) {
       var br = bar.getBoundingClientRect(), ar = act.getBoundingClientRect();
@@ -1805,22 +1814,22 @@ body.pg-anime-open{ overflow:hidden; }
     else enterFs(trigger);
   }
 
-  /* 鎾斁鍣ㄧ殑鍏ㄥ睆鎸夐挳 / 鍙屽嚮灏侀潰 鈫?椤甸潰绾у叏灞忓竷灞€ */
+  /* 播放器的全屏按钮 / 双击封面 → 页面级全屏布局 */
   player._fsDelegate = true;
   player.addEventListener('ap-fs-toggle', function () { toggleFs(player); });
 
-  /* 鍏ㄥ睆涓垏姝屾垨闃熷垪鍙樺寲 鈫?閲嶇粯搴曢儴寰呮挱鏍?*/
+  /* 全屏中切歌或队列变化 → 重绘底部待播栏 */
   AP.Store.on(function (st) {
     if (!fsOn) return;
     var qb = $('fsQueue');
-    if (qb) qb.classList.toggle('is-playing', !!st.playing);   /* 鎾斁/鏆傚仠绔嬪埢鍙嶆槧鍒板潎琛″櫒 */
+    if (qb) qb.classList.toggle('is-playing', !!st.playing);   /* 播放/暂停立刻反映到均衡器 */
     if (st.index !== renderFsQueue._last || st.playing === undefined) {
       renderFsQueue._last = st.index;
       renderFsQueue();
     }
   });
 
-  /* 鎷栧姩灏侀潰 鈫?鑳屾櫙棰勬紨鐩爣鏇茬洰锛堣繘搴﹁秺澶ц秺鏄庢樉锛屾澗鎵嬪洖钀斤級 */
+  /* 拖动封面 → 背景预演目标曲目（进度越大越明显，松手回落） */
   var fsPeek = $('fsPeek');
   document.addEventListener('ap-swipe', function (ev) {
     if (!fsPeek) return;
@@ -1841,7 +1850,7 @@ body.pg-anime-open{ overflow:hidden; }
   fsExitBtn.innerHTML = AP.ICON.compress;
   fsExitBtn.addEventListener('click', function () { exitFs(); });
 
-  /* 鍏ㄥ睆鐪?MV 鏃跺洖鍒版瓕璇嶏紙涓嶉€€鍑哄叏灞忥級 */
+  /* 全屏看 MV 时回到歌词（不退出全屏） */
   var fsBackBtn = $('fsBack');
   if (fsBackBtn) {
     fsBackBtn.addEventListener('click', function () {
@@ -1853,15 +1862,15 @@ body.pg-anime-open{ overflow:hidden; }
 
   document.addEventListener('fullscreenchange', function () {
     if (document.fullscreenElement === rootEl) { fsOn = true; return; }
-    if (fsOn && document.fullscreenElement === null) exitFs();   /* ESC / 绯荤粺閫€鍑?*/
+    if (fsOn && document.fullscreenElement === null) exitFs();   /* ESC / 系统退出 */
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && fsOn) exitFs();
   });
 
 
-  /* ------------------------------------------------------------ 鏇插崟娓叉煋 */
-  /* ---------------------------------------------------- 浣滆€呮爣绛句笌璇︽儏 */
+  /* ------------------------------------------------------------ 曲单渲染 */
+  /* ---------------------------------------------------- 作者标签与详情 */
   var artistFilter = '';
   var artistsPanelOpen = !window.matchMedia('(max-width:900px)').matches;
   var artistListOpen = false;
@@ -1884,7 +1893,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (!narrow) artistsPanelOpen = true;
     bar.hidden = narrow && !artistsPanelOpen;
     toggle.setAttribute('aria-expanded', String(artistsPanelOpen));
-    if (state) state.textContent = artistsPanelOpen ? '鏀惰捣' : '灞曞紑';
+    if (state) state.textContent = artistsPanelOpen ? '收起' : '展开';
   }
 
   function renderArtists() {
@@ -1908,7 +1917,7 @@ body.pg-anime-open{ overflow:hidden; }
       b.type = 'button';
       b.className = 'pg-art' + (extra ? ' extra' : '');
       b.setAttribute('aria-pressed', String(artistFilter === name));
-      if (name) b.title = label + ' 路 ' + n + ' 棣?;
+      if (name) b.title = label + ' · ' + n + ' 首';
       var sp = document.createElement('span');
       sp.textContent = label;
       b.appendChild(sp);
@@ -1919,7 +1928,7 @@ body.pg-anime-open{ overflow:hidden; }
       });
       bar.appendChild(b);
     }
-    mk('', '鍏ㄩ儴', 0, false);
+    mk('', '全部', 0, false);
     names.forEach(function (n, i) {
       var extra = i >= ART_SHOW && !artistListOpen && n !== artistFilter;
       mk(n, n, count[n], extra);
@@ -1930,7 +1939,7 @@ body.pg-anime-open{ overflow:hidden; }
       t.type = 'button';
       t.className = 'pg-art more';
       var ts = document.createElement('span');
-      ts.textContent = artistListOpen ? '鏀惰捣' : ('鏇村浣滆€?+' + (names.length - ART_SHOW));
+      ts.textContent = artistListOpen ? '收起' : ('更多作者 +' + (names.length - ART_SHOW));
       t.appendChild(ts);
       t.addEventListener('click', function () { artistListOpen = !artistListOpen; renderArtists(); });
       bar.appendChild(t);
@@ -1951,14 +1960,14 @@ body.pg-anime-open{ overflow:hidden; }
     var avatar = $('artistAvatar'), stats = $('artistStats');
     if (avatar && data.artist.avatar) {
       avatar.src = data.artist.avatar + (data.artist.avatar.indexOf('?') === -1 ? '?param=160y160' : '');
-      avatar.alt = name + ' 澶村儚';
+      avatar.alt = name + ' 头像';
       avatar.hidden = false;
     }
     if (stats) {
       var bits = [];
-      if (data.artist.musicSize) bits.push(data.artist.musicSize + ' 棣栧崟鏇?);
-      if (data.artist.albumSize) bits.push(data.artist.albumSize + ' 寮犱笓杈?);
-      stats.textContent = '缃戞槗浜戦煶涔? + (bits.length ? ' 路 ' + bits.join(' 路 ') : '');
+      if (data.artist.musicSize) bits.push(data.artist.musicSize + ' 首单曲');
+      if (data.artist.albumSize) bits.push(data.artist.albumSize + ' 张专辑');
+      stats.textContent = '网易云音乐' + (bits.length ? ' · ' + bits.join(' · ') : '');
       stats.hidden = false;
     }
   }
@@ -1972,7 +1981,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (!data || !data.matched || (!data.bio && !(data.topSongs || []).length)) {
       var empty = document.createElement('p');
       empty.className = 'pg-ap-empty';
-      empty.textContent = '缃戞槗浜戞殏鏈尮閰嶅埌杩欎綅姝屾墜锛屼笅闈㈡槸鏈珯鏀跺綍鐨勬洸鐩€?;
+      empty.textContent = '网易云暂未匹配到这位歌手，下面是本站收录的曲目。';
       box.appendChild(empty);
       return;
     }
@@ -1981,7 +1990,7 @@ body.pg-anime-open{ overflow:hidden; }
       var head = document.createElement('div');
       head.className = 'pg-ap-head';
       var title = document.createElement('h3');
-      title.textContent = '缃戞槗浜戠畝浠?;
+      title.textContent = '网易云简介';
       head.appendChild(title);
       box.appendChild(head);
       var bio = document.createElement('p');
@@ -1992,11 +2001,11 @@ body.pg-anime-open{ overflow:hidden; }
         var more = document.createElement('button');
         more.type = 'button';
         more.className = 'pg-ap-more';
-        more.textContent = '灞曞紑瀹屾暣绠€浠?;
+        more.textContent = '展开完整简介';
         more.setAttribute('aria-expanded', 'false');
         more.addEventListener('click', function () {
           var open = bio.classList.toggle('is-clamped');
-          more.textContent = open ? '灞曞紑瀹屾暣绠€浠? : '鏀惰捣绠€浠?;
+          more.textContent = open ? '展开完整简介' : '收起简介';
           more.setAttribute('aria-expanded', String(!open));
         });
         box.appendChild(bio);
@@ -2013,7 +2022,7 @@ body.pg-anime-open{ overflow:hidden; }
     var repHead = document.createElement('div');
     repHead.className = 'pg-ap-head';
     var repTitle = document.createElement('h3');
-    repTitle.textContent = '缃戞槗浜戜唬琛ㄤ綔';
+    repTitle.textContent = '网易云代表作';
     var repCount = document.createElement('span');
     repCount.textContent = 'TOP ' + songs.length;
     repHead.appendChild(repTitle);
@@ -2030,7 +2039,7 @@ body.pg-anime-open{ overflow:hidden; }
       link.href = 'https://music.163.com/song?id=' + id;
       link.target = '_blank';
       link.rel = 'noreferrer';
-      link.title = '鍦ㄧ綉鏄撲簯鎵撳紑銆? + (song.name || '') + '銆?;
+      link.title = '在网易云打开《' + (song.name || '') + '》';
       if (song.cover) {
         var cover = document.createElement('img');
         cover.src = song.cover + (song.cover.indexOf('?') === -1 ? '?param=120y120' : '');
@@ -2085,7 +2094,7 @@ body.pg-anime-open{ overflow:hidden; }
     box.textContent = '';
     var loading = document.createElement('p');
     loading.className = 'pg-ap-loading';
-    loading.textContent = '姝ｅ湪璇诲彇缃戞槗浜戠畝浠嬩笌浠ｈ〃浣溾€?;
+    loading.textContent = '正在读取网易云简介与代表作…';
     box.appendChild(loading);
 
     var cacheKey = 'mfhry-artist-profile:' + name;
@@ -2114,7 +2123,7 @@ body.pg-anime-open{ overflow:hidden; }
         box.textContent = '';
         var failed = document.createElement('p');
         failed.className = 'pg-ap-empty';
-        failed.textContent = '缃戞槗浜戠畝浠嬫殏鏃跺姞杞藉け璐ワ紝璇风◢鍚庡啀璇曘€?;
+        failed.textContent = '网易云简介暂时加载失败，请稍后再试。';
         box.appendChild(failed);
       });
   }
@@ -2135,14 +2144,14 @@ body.pg-anime-open{ overflow:hidden; }
         return !('divider' in h) && artistsOf(h).includes(name);
       }).length;
     });
-    $('artistMeta').textContent = count + ' 棣栨湰绔欐敹褰曟洸鐩?路 鐐瑰嚮鍗虫挱';
-    document.title = name + ' 路 闊充箰 路 mfhry.store';
+    $('artistMeta').textContent = count + ' 首本站收录曲目 · 点击即播';
+    document.title = name + ' · 音乐 · mfhry.store';
     renderArtists();
     renderCatalog($('artistCatalog'));
     loadArtistProfile(name);
     if (push) history.pushState({ artist: name }, '', '/music/?artist=' + encodeURIComponent(name));
     window.scrollTo({ top: 0, behavior: 'auto' });
-    announce('宸叉墦寮€浣滆€?' + name + ' 鐨勮鎯咃紝鍏?' + count + ' 棣?);
+    announce('已打开作者 ' + name + ' 的详情，共 ' + count + ' 首');
   }
 
   function closeArtist(push) {
@@ -2153,7 +2162,7 @@ body.pg-anime-open{ overflow:hidden; }
     $('mainGrid').hidden = false;
     $('artistCatalog').textContent = '';
     hideArtistProfile();
-    document.title = '闊充箰 路 mfhry.store';
+    document.title = '音乐 · mfhry.store';
     renderArtists();
     renderCatalog();
     if (push) history.pushState({}, '', '/music/');
@@ -2236,8 +2245,8 @@ body.pg-anime-open{ overflow:hidden; }
     if (!target) {
       var numEl = $('cat-n');
       if (numEl) numEl.textContent = artistFilter
-        ? (artistFilter + ' 路 ' + shown + ' 棣?)
-        : (query ? ('绛涘嚭 ' + shown + ' 棣?) : ('鍏?' + shown + ' 棣?));
+        ? (artistFilter + ' · ' + shown + ' 首')
+        : (query ? ('筛出 ' + shown + ' 首') : ('共 ' + shown + ' 首'));
     }
     wrap.classList.remove('pg-skel');
     wrap.removeAttribute('aria-busy');
@@ -2283,7 +2292,7 @@ body.pg-anime-open{ overflow:hidden; }
       section.appendChild(row);
       wrap.appendChild(section);
       items.forEach(function (h) {
-        if ('divider' in h) {                            /* 鍒嗛殧绾匡紙淇濈暀锛?*/
+        if ('divider' in h) {                            /* 分隔线（保留） */
           var dv = document.createElement('div');
           dv.className = 'pg-gdiv';
           row.appendChild(dv);
@@ -2293,7 +2302,7 @@ body.pg-anime-open{ overflow:hidden; }
         song.className = 'pg-song';
         song.setAttribute('role', 'button');
         song.setAttribute('tabindex', '0');
-        song.setAttribute('aria-label', '鎾斁 ' + (h.zh || h.label) + (h.artist ? ' - ' + h.artist : ''));
+        song.setAttribute('aria-label', '播放 ' + (h.zh || h.label) + (h.artist ? ' - ' + h.artist : ''));
 
         var cover = document.createElement('span');
         cover.className = 'pg-song-cover';
@@ -2305,7 +2314,7 @@ body.pg-anime-open{ overflow:hidden; }
           img.decoding = 'async';
           cover.appendChild(img);
         } else {
-          cover.textContent = '鈾?;
+          cover.textContent = '♪';
         }
         song.appendChild(cover);
 
@@ -2317,17 +2326,17 @@ body.pg-anime-open{ overflow:hidden; }
         if (h.zh && h.zh !== h.label) {
           var zh = document.createElement('span');
           zh.className = 'pg-zh';
-          zh.textContent = '锛? + h.zh + '锛?;            /* 鏃ユ枃鍚嶏紙涓枃鍚嶏級淇濈暀 */
+          zh.textContent = '（' + h.zh + '）';            /* 日文名（中文名）保留 */
           name.appendChild(zh);
         }
         copy.appendChild(name);
         var movie = window.MFHRY_movieOf ? window.MFHRY_movieOf(h) : null;
-        if (movie) {                                       /* 鐢靛奖涓婚鏇诧細馃幀 寰芥爣 鈫?褰辩墖璧勬枡 */
+        if (movie) {                                       /* 电影主题曲：🎬 徽标 → 影片资料 */
           var mb = document.createElement('button');
           mb.className = 'pg-movie-badge';
           mb.type = 'button';
-          mb.textContent = '馃幀 鐢靛奖';
-          mb.setAttribute('aria-label', '鏌ョ湅鐢靛奖銆? + movie.zh + '銆嬬殑璧勬枡');
+          mb.textContent = '🎬 电影';
+          mb.setAttribute('aria-label', '查看电影《' + movie.zh + '》的资料');
           mb.addEventListener('click', function (ev) {
             ev.stopPropagation();
             openMovie(h, movie);
@@ -2335,12 +2344,12 @@ body.pg-anime-open{ overflow:hidden; }
           name.appendChild(mb);
         }
         var anime = window.MFHRY_animeOf ? window.MFHRY_animeOf(h) : null;
-        if (anime) {                                       /* 鍔ㄦ极涓婚鏇诧細馃摵 寰芥爣 鈫?鍔ㄧ敾璧勬枡 */
+        if (anime) {                                       /* 动漫主题曲：📺 徽标 → 动画资料 */
           var ab = document.createElement('button');
           ab.className = 'pg-anime-badge';
           ab.type = 'button';
-          ab.textContent = '馃摵 鍔ㄦ极';
-          ab.setAttribute('aria-label', '鏌ョ湅鍔ㄦ极銆? + anime.zh + '銆嬬殑璧勬枡');
+          ab.textContent = '📺 动漫';
+          ab.setAttribute('aria-label', '查看动漫《' + anime.zh + '》的资料');
           ab.addEventListener('click', function (ev) {
             ev.stopPropagation();
             openAnime(h, anime);
@@ -2349,18 +2358,18 @@ body.pg-anime-open{ overflow:hidden; }
         }
         var artist = document.createElement('span');
         artist.className = 'pg-song-artist';
-        artist.textContent = h.artist || '鏈珯鏇茬洰';
+        artist.textContent = h.artist || '本站曲目';
         copy.appendChild(artist);
         song.appendChild(copy);
 
         var acts = document.createElement('span');
         acts.className = 'pg-song-acts';
-        if (h.nc) {                                       /* 璇勮鍏ュ彛锛堜繚鐣欙級 */
+        if (h.nc) {                                       /* 评论入口（保留） */
           var nc = document.createElement('button');
           nc.className = 'pg-nc';
           nc.type = 'button';
-          nc.textContent = '馃挰';
-          nc.setAttribute('aria-label', (h.zh || h.label) + ' 鐨勭綉鏄撲簯璇勮');
+          nc.textContent = '💬';
+          nc.setAttribute('aria-label', (h.zh || h.label) + ' 的网易云评论');
           nc.addEventListener('click', function (ev) {
             ev.stopPropagation();
             var t = trackFromChip(h);
@@ -2376,35 +2385,35 @@ body.pg-anime-open{ overflow:hidden; }
         var play = document.createElement('span');
         play.className = 'pg-song-play';
         play.setAttribute('aria-hidden', 'true');
-        play.textContent = '鈻?;
+        play.textContent = '▶';
         acts.appendChild(play);
         song.appendChild(acts);
 
         var onPick = function () {
           var ht = trackFromChip(h);
-          if (ht.src) {                                   /* 绔欏唴 R2 鐩撮摼锛氱偣寮€鍗虫挱 */
+          if (ht.src) {                                   /* 站内 R2 直链：点开即播 */
             var i = addTrack(ht);
             playIndex(i, true);
-            showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?);
+            showToast('正在播放《' + (h.zh || h.label) + '》');
             return;
           }
-          if (!h.r2 && h.setId) {                         /* 闀滃儚搴撴湁璋遍潰锛氭湰绔欏唴鐩存帴鎾斁 */
+          if (!h.r2 && h.setId) {                         /* 镜像库有谱面：本站内直接播放 */
             var t0 = trackFromChip(h);
             var i0 = addTrack(t0);
             playIndex(i0, true);
-            showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?);
+            showToast('正在播放《' + (h.zh || h.label) + '》');
             return;
           }
-          if (!h.r2 && h.nc) {                            /* 鏃犵洿閾撅細椤甸潰鍐呭祵瀹樻柟鎾斁鍣紙涓嶈烦杞級 */
+          if (!h.r2 && h.nc) {                            /* 无直链：页面内嵌官方播放器（不跳转） */
             openNc(h);
             return;
           }
-          if (h.r2) {                                     /* 鐩撮摼锛氱洿鎺ヨ繘闃熸挱鏀?*/
+          if (h.r2) {                                     /* 直链：直接进队播放 */
             var t = trackFromChip(h);
             var i = addTrack(t);
             playIndex(i, true);
-            showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?);
-          } else {                                        /* 鏃犵洿閾撅細鑷姩鎸戦暅鍍忛噷鏈€鍚堥€傜殑涓€浠界洿鎺ユ挱 */
+            showToast('正在播放《' + (h.zh || h.label) + '》');
+          } else {                                        /* 无直链：自动挑镜像里最合适的一份直接播 */
             autoResolve(h);
           }
         };
@@ -2417,7 +2426,7 @@ body.pg-anime-open{ overflow:hidden; }
       });
     });
     if (!visible) {
-      wrap.innerHTML = '<div class="pg-gtitle">娌℃湁鎵惧埌鍖归厤鐨勬洸鐩?/div>';
+      wrap.innerHTML = '<div class="pg-gtitle">没有找到匹配的曲目</div>';
     }
   }
 
@@ -2454,9 +2463,10 @@ body.pg-anime-open{ overflow:hidden; }
     });
   }
 
-  /* 鑷姩鍙栭煶棰戯細鍏堣瘯涓婃鍛戒腑鐨勮氨闈㈠寘锛堟湰鏈虹紦瀛樺懡涓氨绉掑紑锛夛紝鍚﹀垯鎼滈暅鍍忔寜鐩稿叧搴﹀彇鍓嶅嚑鍚嶉€愪釜璇曘€?     鐩殑鏄偣姝屽嵆鎾紝涓嶅啀鎶婂叧閿瘝濉炶繘 osu 鎼滅储妗嗙瓑浜烘墜鐐广€?*/
+  /* 自动取音频：先试上次命中的谱面包（本机缓存命中就秒开），否则搜镜像按相关度取前几名逐个试。
+     目的是点歌即播，不再把关键词塞进 osu 搜索框等人手点。 */
   var autoMap = loadJSON(LSSET, {});
-  /* 绔欏唴棰勮В鏋愯〃锛氭瘡棣栨洸瀛愬凡鎸戝ソ鐨勮氨闈㈠寘 id锛岀偣姝岀洿鎺ュ懡涓紝涓嶇敤鍐嶆悳 */
+  /* 站内预解析表：每首曲子已挑好的谱面包 id，点歌直接命中，不用再搜 */
   fetch('/music/setids.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
     .then(function (m) {
       if (!m) return;
@@ -2466,16 +2476,16 @@ body.pg-anime-open{ overflow:hidden; }
     }).catch(function () { });
   function autoResolve(h) {
     var t = trackFromChip(h);
-    if (t.src) {                                       /* 宸茬粡鏈変簡灏辩洿鎺ユ挱 */
+    if (t.src) {                                       /* 已经有了就直接播 */
       var i0 = addTrack(t);
       playIndex(i0, true);
-      showToast('姝ｅ湪鎾斁銆? + (h.zh || h.label) + '銆?);
+      showToast('正在播放《' + (h.zh || h.label) + '》');
       return;
     }
     var idx = addTrack(t);
     player.currentIndex = idx;
     persist();
-    showToast('姝ｅ湪鍙栥€? + (h.zh || h.label) + '銆嬧€?);
+    showToast('正在取《' + (h.zh || h.label) + '》…');
     (async function () {
       var cands = [];
       if (autoMap[h.label]) cands.push({ setId: autoMap[h.label], title: h.q || h.label, artist: h.artist || '' });
@@ -2493,24 +2503,24 @@ body.pg-anime-open{ overflow:hidden; }
           player.tracks = queue;
           persist();
           playIndex(idx, true);
-          showToast(got.fromCache ? '宸蹭粠鏈満缂撳瓨鎾斁' : '宸茬紦瀛樺埌鏈満');
+          showToast(got.fromCache ? '已从本机缓存播放' : '已缓存到本机');
           return;
         } catch (e) { }
       }
-      showToast('闀滃儚閲屾病鍙栧埌锛屾崲涓叧閿瘝璇曡瘯');
+      showToast('镜像里没取到，换个关键词试试');
       setMod('search');
     })();
   }
 
-  /* 鍐呭祵瀹樻柟鎾斁鍣細鍦ㄦ湰绔欓〉闈㈤噷鎾紝涓嶈烦杞?*/
+  /* 内嵌官方播放器：在本站页面里播，不跳转 */
   function openNc(h) {
     var box = $('ncbox'), fr = $('ncframe');
     if (!box || !fr) return;
-    $('nctitle').textContent = (h.zh || h.label) + (h.artist ? ' 路 ' + h.artist : '');
+    $('nctitle').textContent = (h.zh || h.label) + (h.artist ? ' · ' + h.artist : '');
     fr.src = 'https://music.163.com/outchain/player?type=2&id=' + encodeURIComponent(h.nc) +
       '&auto=1&height=66';
     box.hidden = false;
-    showToast('鍦ㄦ湰椤垫挱鏀俱€? + (h.zh || h.label) + '銆?);
+    showToast('在本页播放《' + (h.zh || h.label) + '》');
   }
   document.addEventListener('click', function (ev) {
     if (ev.target && ev.target.id === 'ncclose') {
@@ -2520,7 +2530,7 @@ body.pg-anime-open{ overflow:hidden; }
     }
   });
 
-  /* setids.json 閲屽甫涓婁紶杩?R2 鐨勭洿閾惧悗锛岃繖浜涙洸瀛愬氨涓嶇敤鍐嶆壘闀滃儚浜?*/
+  /* setids.json 里带上传进 R2 的直链后，这些曲子就不用再找镜像了 */
   var hosted = {};
   (function loadHosted() {
     fetch('/music/setids.json', { cache: 'no-cache' })
@@ -2540,7 +2550,7 @@ body.pg-anime-open{ overflow:hidden; }
     };
   }
 
-  /* --------------------------------------------------------------- 鍚姩 */
+  /* --------------------------------------------------------------- 启动 */
   renderArtists();
   var initialArtist = new URL(location.href).searchParams.get('artist') || '';
   if (initialArtist) openArtist(initialArtist, false);
@@ -2572,18 +2582,18 @@ body.pg-anime-open{ overflow:hidden; }
   var idx = loadJSON(LSI, 0) | 0;
   if (queue.length) {
     if (idx < 0 || idx >= queue.length) idx = 0;
-    player.currentIndex = idx;      /* 鎭㈠涓婃鐨勬瓕锛屼絾涓嶈嚜鍔ㄥ嚭澹帮紙[74]锛?*/
+    player.currentIndex = idx;      /* 恢复上次的歌，但不自动出声（[74]） */
   }
 
-  /* 鏇插崟鍦ㄤ笅涓€甯ф覆鏌擄紝淇濊瘉棣栧睆楠ㄦ灦灞忕珛鍗冲嚭鐜帮紙[197]锛?*/
+  /* 曲单在下一帧渲染，保证首屏骨架屏立即出现（[197]） */
   requestAnimationFrame(function () {
     renderCatalog();
     if (window.MFHRY_SONGS && window.MFHRY_SONGS.length) {
-      showToast('鏇插崟宸插氨缁?);
+      showToast('曲单已就绪');
     }
   });
 
-  /* deep link ?track=N锛圼199]锛?*/
+  /* deep link ?track=N（[199]） */
   (function deepLink() {
     var m = /[?&]track=(\d+)/.exec(location.search);
     if (!m) return;
@@ -2594,7 +2604,7 @@ body.pg-anime-open{ overflow:hidden; }
     }
   })();
 
-  /* 椤甸潰绾у揩鎹烽敭锛堜繚鐣欐棫绔欐搷浣滐級 */
+  /* 页面级快捷键（保留旧站操作） */
   document.addEventListener('keydown', function (ev) {
     var tag = (ev.target && ev.target.tagName) || '';
     if (/INPUT|TEXTAREA|SELECT/.test(tag) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
@@ -2619,28 +2629,28 @@ body.pg-anime-open{ overflow:hidden; }
       if (pn2) playIndex((player.currentIndex - 1 + pn2) % pn2, true);
     }
     else if (k === 'Escape' && (fsOn || rootEl.hasAttribute('data-fs'))) {
-      /* 鍏滃簳鍏ㄥ睆锛堟棤鍘熺敓 Fullscreen API锛夋椂娴忚鍣ㄤ笉浼氳嚜鍔ㄩ€€鍑猴紝杩欓噷琛ヤ笂 */
+      /* 兜底全屏（无原生 Fullscreen API）时浏览器不会自动退出，这里补上 */
       ev.preventDefault();
       exitFs();
     }
   });
 
-  /* 闊抽噺鎸佷箙鍖?*/
+  /* 音量持久化 */
   var saveVol = function () {
     try { localStorage.setItem(LSV, String(AP.Store.state.volume)); } catch (e) { }
   };
   AP.Store.on(function (st) { saveVol(); });
   AP.Store.on(function () {
-    if (document.title.indexOf('路') > 0) return;
+    if (document.title.indexOf('·') > 0) return;
   });
 
-  /* 娓呯悊锛氶〉闈㈠嵏杞芥椂鍋滄帀 Media Session 涓?observer锛圼212][213]锛?*/
+  /* 清理：页面卸载时停掉 Media Session 与 observer（[212][213]） */
   window.addEventListener('pagehide', function () {
     themeMo.disconnect();
     try { player.pause(); } catch (e) { }
   });
 
-  /* 渚涘叾瀹冮〉闈?/ 璋冭瘯璋冪敤锛堜笉浜х敓 console 杈撳嚭 [202]锛?*/
+  /* 供其它页面 / 调试调用（不产生 console 输出 [202]） */
   window.__music = {
     queue: function () { return queue.slice(); },
     play: function (i) { playIndex(i, true); },
@@ -2651,8 +2661,8 @@ body.pg-anime-open{ overflow:hidden; }
 })();
 </script>
 <div id="ncbox" hidden>
-  <div class="nchead"><b id="nctitle">缃戞槗浜?/b><span>瀹樻柟鎾斁鍣?/span><button class="ncx" id="ncclose" type="button" aria-label="鍏抽棴鎾斁鍣?>鉁?/button></div>
-  <iframe id="ncframe" title="缃戞槗浜戝畼鏂规挱鏀惧櫒" loading="lazy" allow="autoplay; encrypted-media"></iframe>
+  <div class="nchead"><b id="nctitle">网易云</b><span>官方播放器</span><button class="ncx" id="ncclose" type="button" aria-label="关闭播放器">✕</button></div>
+  <iframe id="ncframe" title="网易云官方播放器" loading="lazy" allow="autoplay; encrypted-media"></iframe>
 </div>
 <script>
 (function () {
@@ -2661,15 +2671,16 @@ body.pg-anime-open{ overflow:hidden; }
   var htmlEl = document.documentElement;
   var bodyEl = document.body;
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
-  var edgeCache = Object.create(null);   /* cover url -> {color,data} 妯＄硦灏侀潰缂撳瓨 */
+  var edgeCache = Object.create(null);   /* cover url -> {color,data} 模糊封面缓存 */
   var edge = null, coverUrl = '', timer = 0;
   var canvas, ctx;
 
   function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : Math.round(v); }
 
-  /* 鍏ㄥ睆鑳屾櫙 = 灏侀潰妯＄硦(62% 浜害) + 鏆楄銆?     鍥哄畾瀹氫綅灞傚湪閮ㄥ垎绉诲姩绔?WebView 閲岄摵涓嶅埌鐘舵€佹爮/鎵嬪娍鏍忓尯鍩燂紝
-     浣?<html> 鐢诲竷鑳介摵婊℃暣涓?WebView 琛ㄩ潰锛屽洜姝よ繖閲屾妸灏侀潰
-     鍘嬫垚 96px 鐨勬ā绯婂皬鍥撅紙dataURL锛夐摵鍒?html 涓婂厹搴曘€?*/
+  /* 全屏背景 = 封面模糊(62% 亮度) + 暗角。
+     固定定位层在部分移动端 WebView 里铺不到状态栏/手势栏区域，
+     但 <html> 画布能铺满整个 WebView 表面，因此这里把封面
+     压成 96px 的模糊小图（dataURL）铺到 html 上兜底。 */
   function backdrop(url, cb) {
     if (edgeCache[url] !== undefined) return cb(edgeCache[url]);
     var img = new Image();
@@ -2686,7 +2697,7 @@ body.pg-anime-open{ overflow:hidden; }
         ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, n, n);
         ctx.filter = 'none';
         var px = ctx.getImageData(0, 0, n, n).data;
-        /* 鍙栧洓瑙?16x16 鐨勫钩鍧囪壊锛屼綔涓虹姸鎬佹爮涓婚鑹?*/
+        /* 取四角 16x16 的平均色，作为状态栏主题色 */
         var r = 0, g = 0, b = 0, c = 0;
         var corners = [[0, 0], [n - 16, 0], [0, n - 16], [n - 16, n - 16]];
         for (var k = 0; k < corners.length; k++) {
@@ -2708,7 +2719,7 @@ body.pg-anime-open{ overflow:hidden; }
     img.src = url;
   }
 
-  /* 灏侀潰缂哄け鏃堕€€鍥炲皝闈富鑹?--pg-tint */
+  /* 封面缺失时退回封面主色 --pg-tint */
   function edgeFromTint() {
     var s = root.style.getPropertyValue('--pg-tint') || getComputedStyle(root).getPropertyValue('--pg-tint');
     var m = /(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/.exec(s || '');
@@ -2721,7 +2732,7 @@ body.pg-anime-open{ overflow:hidden; }
   }
 
   function paintFs(c) {
-    if (meta) meta.setAttribute('content', c.color);   /* 鐘舵€佹爮/瀹夸富宸ュ叿鏍忚窡鐫€灏侀潰璧?*/
+    if (meta) meta.setAttribute('content', c.color);   /* 状态栏/宿主工具栏跟着封面走 */
     htmlEl.style.backgroundColor = c.color;
     bodyEl.style.backgroundColor = c.color;
     htmlEl.style.backgroundImage = c.data
@@ -2757,7 +2768,7 @@ body.pg-anime-open{ overflow:hidden; }
       coverUrl = url;
       edge = null;
       if (!url) { edge = edgeFromTint(); paintFs(edge); return; }
-      paintFs(edgeFromTint());   /* 鍏堢敤涓昏壊鍏滃簳锛屾ā绯婂皝闈㈠氨缁悗鏇挎崲 */
+      paintFs(edgeFromTint());   /* 先用主色兜底，模糊封面就绪后替换 */
       backdrop(url, function (c) {
         if (!root.hasAttribute('data-fs') || coverUrl !== url) return;
         edge = c || edgeFromTint();
@@ -2779,5 +2790,6 @@ body.pg-anime-open{ overflow:hidden; }
   sync();
 })();
 </script>
+<script id="mfhry-device-performance" src="/device-performance.js" defer></script>
 </body>
 </html>
