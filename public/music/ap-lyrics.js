@@ -13,11 +13,18 @@
    * ======================================================================== */
 
   var LYRICS_CSS = AP_TOKENS + `
-    .ap-card{ padding:var(--ap-space-2); }
+    /* 非全屏＝悬浮歌词形态：去掉卡片「窗口」材质（无底/无边/无阴影/无毛玻璃），
+       歌词直接浮在页面背景上，靠景深与过渡产生层次 */
+    .ap-card{
+      background:transparent;
+      -webkit-backdrop-filter:none; backdrop-filter:none;
+      border:0; box-shadow:none; border-radius:0;
+      padding:0 2px;
+    }
     .ap-lyhead{
       display:flex; align-items:center; gap:var(--ap-space-2);
-      padding-bottom:var(--ap-space-2); border-bottom:1px solid var(--ap-divider);
-      margin-bottom:var(--ap-space-2);
+      padding-bottom:2px; border-bottom:0;
+      margin-bottom:6px; opacity:.9;
     }
     .ap-lyhead b{ font-size:15px; font-weight:600; letter-spacing:-0.02em; }   /* [45] */
     .ap-lyhead .ap-cnt{ font-size:11px; color:var(--ap-text-2); }               /* [113] */
@@ -32,9 +39,12 @@
     .ap-off i{ font-style:normal; font-variant-numeric:tabular-nums; min-width:38px; text-align:right; }
     /* 容器：最大高 320px，内部滚动，滚动条隐藏（[85][86]） */
     .ap-lybox{
-      max-height:320px; overflow-y:auto; overscroll-behavior:contain;
+      max-height:380px; overflow-y:auto; overscroll-behavior:contain;
       scrollbar-width:none; -ms-overflow-style:none;
       position:relative;
+      /* 上下边缘淡出：歌词像雾里浮出来/沉下去，而不是被框切断 */
+      -webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);
+              mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);
     }
     .ap-lybox::-webkit-scrollbar{ width:0; height:0; display:none; }
     .ap-lyinner{
@@ -50,19 +60,28 @@
       text-align:center; cursor:pointer;
       border-radius:var(--ap-radius-inner);
       padding:2px 6px;
-      transition:color var(--ap-dur) var(--ap-ease),
-                 opacity var(--ap-dur) var(--ap-ease),
-                 font-size var(--ap-dur) var(--ap-ease);
+      transition:color 520ms var(--ap-ease),
+                 opacity 520ms var(--ap-ease),
+                 font-size 520ms var(--ap-ease),
+                 transform 560ms cubic-bezier(.22,1,.36,1);
+      transform:scale(.985);
+      transform-origin:50% 50%;
       word-break:break-word;                                     /* [84] 长行不撑破 */
     }
     .ap-line:hover{ opacity:.9; }
     .ap-line .ap-zh{ font-size:14px; opacity:.85; }              /* 双语字号差 1px [89] */
+    /* 景深：离当前行越远越淡越小，播放推进时整列像流水一样让位（非全屏也生效） */
+    .ap-line[data-dist="0"]{ opacity:1; transform:scale(1); }
+    .ap-line[data-dist="1"]{ opacity:.52; transform:scale(.985); }
+    .ap-line[data-dist="2"]{ opacity:.36; transform:scale(.975); }
+    .ap-line[data-dist="3"]{ opacity:.26; transform:scale(.968); }
     .ap-line.ap-cur{
-      font-size:17px;                                             /* 当前行 +2px [77] */
+      font-size:18px;                                             /* 当前行放大，字幕感 [77] */
       font-weight:600;
       color:var(--ap-text);                                       /* 主色 [77] */
       opacity:1;
-      transform:scale(1.01);
+      transform:scale(1.045);
+      text-shadow:0 2px 18px rgba(0,0,0,.16);
     }
     .ap-line.ap-cur .ap-zh{ font-size:16px; color:var(--ap-text-2); }
     /* 空状态不与真实歌词互抢布局（[82]） */
@@ -75,7 +94,7 @@
     .ap-collapse[aria-expanded="true"] svg{ transform:rotate(180deg); }
     @media (prefers-reduced-motion:reduce){
       .ap-lyinner{ transition:none; }
-      .ap-line.ap-cur{ transform:none; }
+      .ap-line, .ap-line.ap-cur{ transition:none; transform:none; }
     }
     @container (max-width:340px){
       .ap-line{ font-size:14px; }
