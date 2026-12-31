@@ -148,11 +148,11 @@
   /* 宽屏并列：歌词与 MV 同时可见 [135] */
   @media (min-width:1100px){
     .pg-tabs{ display:none; }
-    .pg-panels{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    /* 右列只放歌词（+MV）单列堆叠；评论已移到左列播放器下方 */
+    .pg-panels{ display:grid; grid-template-columns:minmax(0,1fr);
       gap:var(--pg-gap); align-items:start; }
     .pg-panel[hidden]{ display:block; }     /* 宽屏全部并列 */
-    /* 歌词是主模块：整列铺满，否则只占半列、看起来"卡片向左偏" */
-    #panel-lyrics{ grid-column:1 / -1; }
+    #col-player #panel-comments{ margin-top:var(--pg-gap); }
   }
 
 
@@ -778,6 +778,9 @@ body.pg-anime-open{ overflow:hidden; }
           <ap-search id="search"></ap-search>
           <ap-player id="player" aria-label="播放器"></ap-player>
         </div>
+        <!-- 评论紧跟播放器下方（非全屏左列） -->
+        <div class="pg-panel" id="panel-comments" role="tabpanel" aria-labelledby="tab-comments" hidden>
+        </div>
       </div>
 
       <!-- 曲单：桌面横跨左右两栏 -->
@@ -821,8 +824,6 @@ body.pg-anime-open{ overflow:hidden; }
           </div>
           <div class="pg-panels" id="panels">
             <div class="pg-panel" id="panel-lyrics" role="tabpanel" aria-labelledby="tab-lyrics">
-            </div>
-            <div class="pg-panel" id="panel-comments" role="tabpanel" aria-labelledby="tab-comments" hidden>
             </div>
             <div class="pg-panel" id="panel-mv" role="tabpanel" aria-labelledby="tab-mv" hidden>
             </div>
