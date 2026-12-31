@@ -115,7 +115,8 @@
   }
 
   .pg-col{ min-width:0; display:flex; flex-direction:column; gap:var(--pg-gap); }
-  .pg-sticky{ position:sticky; top:16px; display:flex; flex-direction:column; gap:16px; }
+  /* z-index：吸顶播放器必须盖在下滑的评论之上，否则评论滚动时会糊住播放器 */
+  .pg-sticky{ position:sticky; top:16px; z-index:3; display:flex; flex-direction:column; gap:16px; }
   @media (max-width:900px){ .pg-sticky{ position:static; gap:14px; } }
 
   /* segmented control：文字色 + 短下划线，不用彩底 [186] */
