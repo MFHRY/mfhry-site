@@ -2593,7 +2593,9 @@ body.pg-anime-open{ overflow:hidden; }
   queue.forEach(function (t) {
     var h = (t.nc && catalogCovers[String(t.nc)]) || (t.src && catalogSources[t.src]);
     if (!h) return;
-    ['cover', 'immersive'].forEach(function (k) {
+    /* 恢复队列时用当前 songs.js 回填元数据：否则 localStorage 里的旧快照
+       会缺 lyrics/mv 等字段（修复前入队的歌永远显示无歌词） */
+    ['cover', 'immersive', 'lyrics', 'mv', 'q', 'artist', 'zh'].forEach(function (k) {
       if (h[k] && t[k] !== h[k]) { t[k] = h[k]; coversChanged = true; }
     });
   });
