@@ -14,9 +14,15 @@
    * ======================================================================== */
 
   var COMMENTS_CSS = AP_TOKENS + `
-    .ap-card{ padding:var(--ap-space-2); }
+    /* 无窗口评论形态：去掉卡片材质，评论直接浮在页面上，靠间距与动画分层 */
+    .ap-card{
+      background:transparent;
+      -webkit-backdrop-filter:none; backdrop-filter:none;
+      border:0; box-shadow:none; border-radius:0;
+      padding:0 2px;
+    }
     .ap-chead{ display:flex; align-items:center; gap:var(--ap-space-2);
-      padding-bottom:var(--ap-space-3); border-bottom:1px solid var(--ap-divider); }
+      padding-bottom:2px; border-bottom:0; margin-bottom:8px; }
     .ap-chead b{ font-size:15px; font-weight:600; letter-spacing:-0.02em; }
     .ap-chead .ap-cnt{ font-size:11px; color:var(--ap-text-2); }        /* [113] */
     .ap-chead .ap-sp{ flex:1 1 auto; }
@@ -31,14 +37,23 @@
     .ap-sort button:hover{ background:var(--ap-hover); }
     .ap-sort button[aria-pressed="true"]{ color:var(--ap-text); font-weight:600; }
     .ap-list{ max-height:var(--ap-list-max,320px); overflow-y:auto; overscroll-behavior:contain;
-      scrollbar-width:none; -ms-overflow-style:none; }
+      scrollbar-width:none; -ms-overflow-style:none;
+      -webkit-mask-image:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent);
+              mask-image:linear-gradient(180deg,transparent,#000 6%,#000 94%,transparent); }
     .ap-list::-webkit-scrollbar{ width:0; height:0; display:none; }
     /* 每条评论卡片（[96][102] 间距 12px，无分割线，二选一取间距） */
     .ap-cmt{
-      display:flex; gap:var(--ap-space-3); padding:12px; margin-bottom:var(--ap-space-3);
+      display:flex; gap:var(--ap-space-3); padding:10px 6px; margin-bottom:2px;
       border-radius:var(--ap-radius-inner);                              /* 12px [96] */
-      background:var(--ap-hover);
+      background:transparent;
       content-visibility:auto; contain-intrinsic-size:auto 84px;         /* 列表虚拟化 [115][209] */
+      animation:apcmt-in 480ms cubic-bezier(.22,1,.36,1) both;           /* 入场：淡入+上滑 */
+      transition:background-color var(--ap-dur) var(--ap-ease);
+    }
+    .ap-cmt:hover{ background:var(--ap-hover); }
+    @keyframes apcmt-in{
+      from{ opacity:0; transform:translateY(10px); }
+      to{ opacity:1; transform:none; }
     }
     .ap-av{
       flex:0 0 auto; width:36px; height:36px; border-radius:50%;         /* 36px 圆形 [97] */
@@ -82,8 +97,8 @@
       transition:opacity var(--ap-dur) var(--ap-ease); }
     .ap-compose button:disabled{ opacity:.35; cursor:default; }          /* 空输入不可点 [105] */
     /* 骨架屏（[107][108]） */
-    .ap-sk{ display:flex; gap:var(--ap-space-3); padding:12px; margin-bottom:var(--ap-space-3);
-      border-radius:var(--ap-radius-inner); background:var(--ap-hover); }
+    .ap-sk{ display:flex; gap:var(--ap-space-3); padding:10px 6px; margin-bottom:2px;
+      border-radius:var(--ap-radius-inner); background:transparent; }
     .ap-sk .ap-av{ background:var(--ap-track); }
     .ap-sk .ap-bar{ height:10px; border-radius:5px; background:var(--ap-track); margin-top:6px; }
     .ap-sk .ap-bar:nth-child(2){ width:60%; }
@@ -93,6 +108,9 @@
     @container (max-width:340px){
       .ap-ctxt{ font-size:13px; }
       .ap-cmeta b{ font-size:13px; }
+    }
+    @media (prefers-reduced-motion:reduce){
+      .ap-cmt{ animation:none; }
     }
   `;
 
@@ -291,11 +309,13 @@
       }
       var frag = document.createDocumentFragment();
       var seen = new Set();
-      items.forEach(function (c) {
+      items.forEach(function (c, ix) {
         var k = (c.user || '') + '|' + (c.content || '').slice(0, 24);
         if (seen.has(k)) return;                  /* 热评与最新去重 */
         seen.add(k);
-        frag.appendChild(this._item(c));
+        var el = this._item(c);
+        el.style.animationDelay = Math.min(400, ix * 45) + 'ms';   /* 逐条错峰入场 */
+        frag.appendChild(el);
       }, this);
       list.innerHTML = '';
       list.appendChild(frag);                     /* [109] 最大高 + 内部滚动 */

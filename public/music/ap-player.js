@@ -1219,7 +1219,7 @@
       if (!b) return;
       var t = AP.Store.track();
       var has = !!(t && t.mv && t.mv.length);
-      b.style.opacity = has ? '' : '.42';
+      b.style.display = has ? '' : 'none';      /* 没有 MV 就不显示按钮（有得看的才显示） */
       b.setAttribute('aria-label', has ? '播放 MV' : '这首没有 MV');
       b.setAttribute('data-empty', has ? 'false' : 'true');
     }

@@ -312,6 +312,8 @@
 
     _setup(t) {
       var vers = this._q('vers'), ttl = this._q('ttl'), poster = this._q('poster');
+      /* 没有 MV 的曲目：整个模块不显示（非全屏也不留空壳） */
+      this.style.display = (t && t.mv && t.mv.length) ? '' : 'none';
       vers.innerHTML = '';
       if (!t || !t.mv || !t.mv.length) {
         ttl.textContent = 'MV';
