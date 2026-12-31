@@ -20,6 +20,8 @@
       -webkit-backdrop-filter:none; backdrop-filter:none;
       border:0; box-shadow:none; border-radius:0;
       padding:0 2px;
+      /* 歌词铺满右列：解除 480px 卡片限宽，行宽到边 */
+      max-width:none; width:100%;
     }
     .ap-lyhead{
       display:flex; align-items:center; gap:var(--ap-space-2);
