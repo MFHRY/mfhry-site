@@ -25,7 +25,11 @@ import Base from '../layouts/Base.astro';
         <span>新任务</span>
       </button>
 
-      <div class="ai-side-label">任务</div>
+      <div class="ai-search-box">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="chatSearch" type="search" placeholder="搜索任务…  Ctrl+K" autocomplete="off" />
+      </div>
+
       <div id="chatList" class="ai-chats"></div>
 
       <div class="ai-side-foot">
@@ -54,6 +58,9 @@ import Base from '../layouts/Base.astro';
         </div>
 
         <div class="ai-top-right">
+          <button id="exportBtn" class="ai-iconbtn" type="button" aria-label="导出 Markdown" title="导出当前任务为 Markdown">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
           <button id="activityBtn" class="ai-pill-btn" type="button" aria-label="切换活动面板" title="展开或收起 Agent 活动面板">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="M7 9h4M7 13h4"/></svg>
             <span class="ai-pill-txt">活动</span>
@@ -66,11 +73,15 @@ import Base from '../layouts/Base.astro';
 
       <!-- Floating Capsule Composer -->
       <div class="ai-composer-dock">
+        <button id="scrollBottomBtn" class="ai-scroll-btn" type="button" aria-label="回到底部" title="回到底部" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </button>
         <form id="chatForm" class="ai-composer">
-          <div class="ai-capsule">
+          <div id="slashMenu" class="ai-slash-menu" hidden></div>
+          <div class="ai-capsule" id="aiCapsule">
             <div id="attachChips" class="ai-chips" hidden></div>
             <div class="ai-input-wrap">
-              <textarea id="ask" rows="1" placeholder="描述你想让 Agent 完成的任务…" maxlength="8000"></textarea>
+              <textarea id="ask" rows="1" placeholder="描述任务，或输入 / 呼出快捷指令…" maxlength="8000"></textarea>
             </div>
             <div class="ai-toolbar">
               <div class="ai-tb-left">
@@ -94,10 +105,13 @@ import Base from '../layouts/Base.astro';
                 </div>
               </div>
 
-              <button id="send" class="ai-send" type="submit" aria-label="发送">
-                <svg class="ic-send" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-                <svg class="ic-stop" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
-              </button>
+              <div class="ai-tb-right">
+                <span id="charCount" class="ai-char-count" hidden></span>
+                <button id="send" class="ai-send" type="submit" aria-label="发送">
+                  <svg class="ic-send" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                  <svg class="ic-stop" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+                </button>
+              </div>
             </div>
           </div>
           <p class="ai-hint">MFHRY Agent 可能会犯错，请核实重要信息</p>
@@ -119,6 +133,19 @@ import Base from '../layouts/Base.astro';
       </div>
       <div class="ai-insp-body" id="inspBody"></div>
     </aside>
+
+    <!-- Sandboxed HTML/SVG Preview Modal -->
+    <div id="previewModal" class="ai-preview-modal" hidden>
+      <div class="ai-preview-dialog">
+        <div class="ai-preview-head">
+          <span id="previewTitle">代码预览</span>
+          <button id="previewClose" class="ai-iconbtn" type="button" aria-label="关闭预览">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <iframe id="previewFrame" class="ai-preview-frame" sandbox="allow-scripts" title="代码预览"></iframe>
+      </div>
+    </div>
   </div>
 
   <style is:global>
@@ -542,15 +569,31 @@ import Base from '../layouts/Base.astro';
     @keyframes aiblink { 50% { opacity: 0; } }
 
     /* ---- floating capsule composer ---- */
-    .ai-composer-dock { padding: 6px 18px 14px; background: var(--ai-bg); }
+    .ai-composer-dock { position: relative; padding: 6px 18px 14px; background: var(--ai-bg); }
+    .ai-scroll-btn {
+      position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ai-border-strong);
+      background: var(--ai-capsule-bg); color: var(--ai-fg); cursor: pointer;
+      display: grid; place-items: center; z-index: 5;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+      transition: transform .14s ease, background .14s ease, opacity .14s ease;
+    }
+    .ai-scroll-btn:hover { background: var(--ai-surface); transform: translateX(-50%) translateY(-1px); }
+    .ai-scroll-btn[hidden] { display: none; }
     .ai-composer { max-width: 760px; width: 100%; margin: 0 auto; }
     .ai-capsule {
       background: var(--ai-capsule-bg);
       border-radius: 26px;
       padding: 10px 12px 10px 16px;
       box-shadow: var(--ai-capsule-shadow);
-      transition: box-shadow .18s ease;
+      transition: box-shadow .18s ease, border-color .15s ease;
     }
+    .ai-capsule.drag-over {
+      box-shadow: 0 0 0 2px var(--ai-accent), 0 8px 28px rgba(16, 163, 127, .18) !important;
+    }
+    .ai-tb-right { display: flex; align-items: center; gap: 8px; flex: none; }
+    .ai-char-count { font-size: 11px; color: var(--ai-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ai-char-count.warn { color: #d97706; font-weight: 600; }
     .ai-capsule:focus-within {
       box-shadow: 0 6px 26px rgba(0, 0, 0, .09), 0 0 0 1.5px var(--ai-border-strong);
     }
@@ -727,6 +770,101 @@ import Base from '../layouts/Base.astro';
       .ai-wlogo { width: 38px; height: 38px; margin-bottom: 10px; }
       .ai-welcome p { margin-bottom: 14px; }
     }
+    /* ---- sidebar search, groups & rename ---- */
+    .ai-search-box {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 10px; border-radius: 9px;
+      background: var(--ai-bg); border: 1px solid var(--ai-border);
+      color: var(--ai-muted);
+    }
+    .ai-search-box:focus-within { border-color: var(--ai-border-strong); color: var(--ai-fg); }
+    .ai-search-box input {
+      border: 0; outline: none; background: transparent; width: 100%;
+      font: inherit; font-size: 12.5px; color: var(--ai-fg);
+    }
+    .ai-search-box input::placeholder { color: var(--ai-muted); opacity: .75; }
+    .ai-chat-group {
+      font-size: 11px; font-weight: 600; color: var(--ai-muted);
+      padding: 10px 10px 3px; letter-spacing: .02em; user-select: none;
+    }
+    .ai-chat-acts { display: inline-flex; align-items: center; gap: 2px; flex: none; opacity: 0; transition: opacity .14s; }
+    .ai-chat-item:hover .ai-chat-acts, .ai-chat-item.on .ai-chat-acts { opacity: .9; }
+    .ai-chat-item .ren, .ai-chat-item .x {
+      opacity: 1; color: var(--ai-muted); font-size: 13px; line-height: 1;
+      padding: 3px 5px; border-radius: 5px; transition: background .14s, color .14s;
+    }
+    .ai-chat-item .ren:hover { background: var(--ai-surface-hover); color: var(--ai-fg); }
+    .ai-chat-item .x { font-size: 16px; padding: 1px 5px; }
+    .ai-chat-item .x:hover { color: #ef4444; background: rgba(239, 68, 68, .12); }
+
+    /* ---- user message hover actions ---- */
+    .ai-user-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: min(76%, 560px); }
+    .ai-user-col .ai-bubble { max-width: 100% !important; }
+    .ai-user-acts {
+      display: inline-flex; align-items: center; gap: 4px;
+      opacity: 0; transition: opacity .14s;
+    }
+    .ai-msg.user:hover .ai-user-acts { opacity: 1; }
+    .ai-uact {
+      border: 0; background: transparent; color: var(--ai-muted); cursor: pointer;
+      font-size: 11.5px; padding: 2px 7px; border-radius: 6px;
+      transition: background .14s, color .14s;
+    }
+    .ai-uact:hover { background: var(--ai-surface); color: var(--ai-fg); }
+    @media (hover: none) {
+      .ai-chat-acts { opacity: .75; }
+      .ai-user-acts { opacity: .75; }
+    }
+
+    /* ---- code block action buttons ---- */
+    .ai-code-acts { display: inline-flex; align-items: center; gap: 4px; }
+    .ai-code-btn {
+      border: 0; background: transparent; color: #b4b4b4; cursor: pointer;
+      font-size: 11.5px; padding: 2px 7px; border-radius: 6px;
+      transition: background .14s, color .14s;
+    }
+    .ai-code-btn:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+
+    /* ---- slash command menu ---- */
+    .ai-composer { position: relative; }
+    .ai-slash-menu {
+      position: absolute; bottom: calc(100% - 26px); left: 0; right: 0; z-index: 25;
+      background: var(--ai-capsule-bg); border: 1px solid var(--ai-border-strong);
+      border-radius: 14px; padding: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .14);
+      display: flex; flex-direction: column; gap: 2px;
+      max-height: 260px; overflow-y: auto;
+    }
+    .ai-slash-menu[hidden] { display: none; }
+    .ai-slash-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; border: 0; background: transparent; color: var(--ai-fg);
+      padding: 8px 11px; border-radius: 9px; cursor: pointer; text-align: left;
+      font-size: 13px; transition: background .12s;
+    }
+    .ai-slash-item:hover, .ai-slash-item.on { background: var(--ai-surface); }
+    .ai-slash-cmd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 600; color: var(--ai-accent); }
+    .ai-slash-desc { font-size: 12px; color: var(--ai-muted); }
+
+    /* ---- HTML/SVG preview modal ---- */
+    .ai-preview-modal {
+      position: fixed; inset: 0; z-index: 120;
+      background: rgba(0, 0, 0, .55); backdrop-filter: blur(4px);
+      display: grid; place-items: center; padding: 18px;
+    }
+    .ai-preview-modal[hidden] { display: none; }
+    .ai-preview-dialog {
+      width: min(960px, 96vw); height: min(720px, 86vh);
+      background: var(--ai-bg); border: 1px solid var(--ai-border-strong);
+      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+    }
+    .ai-preview-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ai-border);
+      font-size: 13.5px; font-weight: 600; color: var(--ai-fg);
+    }
+    .ai-preview-frame { flex: 1; width: 100%; border: 0; background: #fff; }
   </style>
 
   <script is:inline>
@@ -913,7 +1051,14 @@ import Base from '../layouts/Base.astro';
           var lines = code.replace(/^\n/, '').split('\n');
           var lang = (lines[0] && /^[a-zA-Z0-9_+-]{1,20}$/.test(lines[0]) && lines.length > 1) ? lines.shift() : '';
           var clean = lines.join('\n').replace(/\n+$/, '');
-          var head = '<div class="ai-code-head"><span>' + (lang || 'code') + '</span><button class="ai-code-copy" type="button">复制代码</button></div>';
+          var low = (lang || '').toLowerCase();
+          var previewBtn = (low === 'html' || low === 'htm' || low === 'svg')
+            ? '<button class="ai-code-btn ai-code-preview" data-lang="' + low + '" type="button">预览</button>'
+            : '';
+          var head = '<div class="ai-code-head"><span>' + (lang || 'code') + '</span>' +
+            '<span class="ai-code-acts">' + previewBtn +
+            '<button class="ai-code-btn ai-code-dl" data-lang="' + (low || 'txt') + '" type="button">下载</button>' +
+            '<button class="ai-code-btn ai-code-copy" type="button">复制代码</button></span></div>';
           blocks.push('<pre>' + head + '<code>' + clean + '</code></pre>');
           return '\u0000' + (blocks.length - 1) + '\u0000';
         });
@@ -1018,19 +1163,50 @@ import Base from '../layouts/Base.astro';
         inspBody.innerHTML = html;
       }
 
+      var searchInput = document.getElementById('chatSearch');
+      function groupLabel(ts) {
+        if (!ts) return '更早';
+        var now = new Date();
+        var todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        var day = 86400000;
+        if (ts >= todayStart) return '今天';
+        if (ts >= todayStart - day) return '昨天';
+        if (ts >= todayStart - 7 * day) return '7 天内';
+        return '更早';
+      }
       function renderSide() {
+        var q = (searchInput && searchInput.value ? searchInput.value.trim().toLowerCase() : '');
         var ids = Object.keys(chats).sort(function (a, b) { return (chats[b].ts || 0) - (chats[a].ts || 0); });
+        if (q) {
+          ids = ids.filter(function (id) {
+            var c = chats[id];
+            if ((c.title || '').toLowerCase().indexOf(q) >= 0) return true;
+            var ms = c.messages || [];
+            for (var i = 0; i < ms.length; i++) {
+              if ((ms[i].content || '').toLowerCase().indexOf(q) >= 0) return true;
+            }
+            return false;
+          });
+        }
         if (!ids.length) {
-          listEl.innerHTML = '<p class="ai-chat-empty">还没有任务记录</p>';
+          listEl.innerHTML = '<p class="ai-chat-empty">' + (q ? '没有匹配的任务' : '还没有任务记录') + '</p>';
           return;
         }
-        listEl.innerHTML = ids.map(function (id) {
-          var c = chats[id];
-          return '<button class="ai-chat-item' + (id === curId ? ' on' : '') + '" data-id="' + esc(id) + '" type="button">' +
+        var lastG = '', out = [];
+        for (var j = 0; j < ids.length; j++) {
+          var id = ids[j], c = chats[id];
+          var g = q ? '搜索结果' : groupLabel(c.ts || 0);
+          if (g !== lastG) { out.push('<div class="ai-chat-group">' + g + '</div>'); lastG = g; }
+          out.push(
+            '<button class="ai-chat-item' + (id === curId ? ' on' : '') + '" data-id="' + esc(id) + '" type="button">' +
             '<span class="t">' + esc(c.title || '新任务') + '</span>' +
-            '<span class="x" data-del="' + esc(id) + '" title="删除">×</span>' +
-            '</button>';
-        }).join('');
+            '<span class="ai-chat-acts">' +
+              '<span class="ren" data-ren="' + esc(id) + '" title="重命名">✎</span>' +
+              '<span class="x" data-del="' + esc(id) + '" title="删除">×</span>' +
+            '</span></button>'
+          );
+        }
+        listEl.innerHTML = out.join('');
       }
 
       function ensureChat() {
@@ -1067,8 +1243,9 @@ import Base from '../layouts/Base.astro';
           renderInspector();
           return;
         }
-        logEl.innerHTML = msgs.map(function (m) {
+        logEl.innerHTML = msgs.map(function (m, idx) {
           var isUser = m.role === 'user';
+          var isLast = idx === msgs.length - 1;
           var ava = isUser ? '' : '<span class="ai-ava" aria-hidden="true">' + AGENT_ICON + '</span>';
           var body = isUser ? esc(m.content) + renderAttachMeta(m) : renderAssistant(m);
           var foot = '';
@@ -1076,14 +1253,26 @@ import Base from '../layouts/Base.astro';
             var metaParts = [];
             if (m.ms) metaParts.push((m.ms / 1000).toFixed(1) + 's');
             if (m.model) metaParts.push(esc(m.model));
+            var regenBtn = (isLast && !busy)
+              ? '<button class="ai-copy" data-regen="1" type="button" title="重新生成">↻ <span>重试</span></button>'
+              : '';
             var srcPill = (m.webResults && m.webResults.length)
               ? '<button class="ai-src-pill" data-open-insp="1" type="button">' + GLOBE_ICON + '<span>来源 · ' + m.webResults.length + '</span></button>'
               : '';
             foot = '<div class="ai-msg-foot">' +
               '<button class="ai-copy" data-copy="' + esc(m._rid || '') + '" type="button" title="复制">' + COPY_ICON + '<span>复制</span></button>' +
+              regenBtn +
               srcPill +
               (metaParts.length ? '<span class="ai-meta">' + metaParts.join(' · ') + '</span>' : '') +
               '</div>';
+          }
+          if (isUser) {
+            return '<div class="ai-msg user"><div class="ai-user-col">' +
+              '<div class="ai-bubble">' + body + '</div>' +
+              '<div class="ai-user-acts">' +
+                '<button class="ai-uact" data-ucopy="' + idx + '" type="button" title="复制消息">复制</button>' +
+                '<button class="ai-uact" data-edit="' + idx + '" type="button" title="编辑并重发">编辑</button>' +
+              '</div></div></div>';
           }
           return '<div class="ai-msg ' + m.role + '">' + ava + '<div class="ai-bubble">' + body + foot + '</div></div>';
         }).join('');
@@ -1158,14 +1347,27 @@ import Base from '../layouts/Base.astro';
         return html || '<div class="ai-stage"><span class="spin"></span><span class="ai-shimmer">正在启动 Agent…</span></div>';
       }
 
+      var runTimer = null, runStartMs = 0, runPhase = '执行中';
       function setStatus(t) { statusEl.textContent = t; }
+      function setPhase(p) { runPhase = p; updateLiveStatus(); }
+      function updateLiveStatus() {
+        if (!busy) return;
+        var s = ((Date.now() - runStartMs) / 1000).toFixed(1);
+        statusEl.textContent = runPhase + ' · ' + s + 's';
+      }
       function setErr(msg) { errEl.textContent = msg || ''; errEl.hidden = !msg; }
       function setBusy(b) {
         busy = b;
         app.classList.toggle('busy', b);
         sendBtn.disabled = false;
         input.disabled = false;
-        if (b) setStatus('执行中…');
+        if (runTimer) { clearInterval(runTimer); runTimer = null; }
+        if (b) {
+          runStartMs = Date.now();
+          runPhase = '执行中';
+          updateLiveStatus();
+          runTimer = setInterval(updateLiveStatus, 200);
+        }
       }
 
       // ---------- SSE ----------
@@ -1178,16 +1380,18 @@ import Base from '../layouts/Base.astro';
           if (evt === 'stage') {
             assistantMsg.stage = payload.stage;
             if (payload.results) assistantMsg.webResults = payload.results;
-            if (payload.stage === 'searching') setStatus('联网检索中…');
-            else if (payload.stage === 'thinking') setStatus('深度思考中…');
+            if (payload.stage === 'searching') setPhase('联网检索中');
+            else if (payload.stage === 'thinking') setPhase('深度思考中');
             render();
           } else if (evt === 'reasoning') {
             assistantMsg.reasoning = (assistantMsg.reasoning || '') + payload.text;
             assistantMsg.thinking = true;
+            setPhase('深度思考中');
             render();
           } else if (evt === 'delta') {
             if (assistantMsg.thinking) assistantMsg.thinking = false;
             assistantMsg.stage = 'answering';
+            setPhase('生成回复中');
             assistantMsg.content = (assistantMsg.content || '') + payload.text;
             render();
           } else if (evt === 'done') {
@@ -1303,6 +1507,81 @@ import Base from '../layouts/Base.astro';
       input.addEventListener('input', function () {
         input.style.height = 'auto';
         input.style.height = Math.min(input.scrollHeight, 170) + 'px';
+        var ccEl = document.getElementById('charCount');
+        if (ccEl) {
+          var len = input.value.length;
+          if (len > 6000) {
+            ccEl.hidden = false;
+            ccEl.textContent = len + '/8000';
+            ccEl.classList.toggle('warn', len > 7600);
+          } else {
+            ccEl.hidden = true;
+          }
+        }
+      });
+
+      // 回到底部按钮显隐
+      var scrollBtn = document.getElementById('scrollBottomBtn');
+      function syncScrollBtn() {
+        if (!scrollBtn) return;
+        var dist = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight;
+        scrollBtn.hidden = dist < 180;
+      }
+      logEl.addEventListener('scroll', syncScrollBtn, { passive: true });
+      if (scrollBtn) scrollBtn.addEventListener('click', function () {
+        logEl.scrollTo({ top: logEl.scrollHeight, behavior: 'smooth' });
+      });
+
+      // 拖拽文件 & 粘贴截图上传
+      var capsuleEl = document.getElementById('aiCapsule');
+      async function ingestFiles(fileList) {
+        var files = Array.prototype.slice.call(fileList || []).slice(0, 3);
+        setErr('');
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          var isImg = /^image\//.test(f.type || '');
+          try {
+            if (isImg) {
+              if (f.size > 4 * 1024 * 1024) { setErr('图片不能超过 4MB'); continue; }
+              draftAttachments.push({ name: f.name || 'image.png', kind: 'image', dataUrl: await readAsDataURL(f) });
+            } else {
+              if (f.size > 512 * 1024) { setErr('文本文件不能超过 512KB'); continue; }
+              draftAttachments.push({ name: f.name || 'file.txt', kind: 'text', text: await readAsText(f) });
+            }
+          } catch (e) { setErr('读取文件失败：' + (f.name || '')); }
+        }
+        renderChips();
+      }
+      if (capsuleEl) {
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          capsuleEl.addEventListener(ev, function (e) { e.preventDefault(); capsuleEl.classList.add('drag-over'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          capsuleEl.addEventListener(ev, function (e) { e.preventDefault(); capsuleEl.classList.remove('drag-over'); });
+        });
+        capsuleEl.addEventListener('drop', function (e) {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) ingestFiles(e.dataTransfer.files);
+        });
+      }
+      input.addEventListener('paste', function (e) {
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        var files = [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].kind === 'file') {
+            var f = items[i].getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length) { e.preventDefault(); ingestFiles(files); }
+      });
+
+      // Esc 快捷键：停止生成或关闭面板
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (busy) { stopGen(); return; }
+        app.classList.remove('side-open');
+        app.classList.remove('inspector-open');
       });
 
       var isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -1326,6 +1605,22 @@ import Base from '../layouts/Base.astro';
       }
 
       logEl.addEventListener('click', function (e) {
+        var rg = e.target.closest('[data-regen]');
+        if (rg && !busy) {
+          var ms0 = chatArray();
+          if (ms0.length >= 2 && ms0[ms0.length - 1].role === 'assistant') {
+            ms0.pop();
+            var lastUser = null;
+            for (var k = ms0.length - 1; k >= 0; k--) { if (ms0[k].role === 'user') { lastUser = ms0[k]; break; } }
+            if (lastUser) {
+              ms0.pop();
+              input.value = lastUser.content || '';
+              input.dispatchEvent(new Event('input'));
+              send();
+            }
+          }
+          return;
+        }
         var cc = e.target.closest('.ai-code-copy');
         if (cc) {
           var pre = cc.closest('pre');
@@ -1447,6 +1742,251 @@ import Base from '../layouts/Base.astro';
           if (m.reasoning && !m.reasoningZh && m.reasoningTranslateState !== 'loading') translateReasoning(m);
         }
       })();
+      // ---------- sidebar search & rename ----------
+      if (searchInput) {
+        searchInput.addEventListener('input', renderSide);
+      }
+      function renameChat(id) {
+        var c = chats[id];
+        if (!c) return;
+        var next = window.prompt('重命名任务', c.title || '新任务');
+        if (next === null) return;
+        next = next.trim();
+        if (!next) return;
+        c.title = next.slice(0, 48);
+        save(); renderSide();
+      }
+      listEl.addEventListener('click', function (e) {
+        var ren = e.target.closest('[data-ren]');
+        if (!ren) return;
+        e.stopPropagation();
+        renameChat(ren.getAttribute('data-ren'));
+      }, true);
+      listEl.addEventListener('dblclick', function (e) {
+        var item = e.target.closest('.ai-chat-item');
+        if (!item || e.target.closest('[data-del]') || e.target.closest('[data-ren]')) return;
+        renameChat(item.getAttribute('data-id'));
+      });
+
+      // ---------- export Markdown ----------
+      var exportBtn = document.getElementById('exportBtn');
+      function exportCurrentChat() {
+        var c = chats[curId];
+        if (!c || !c.messages || !c.messages.length) {
+          setStatus('没有可导出的内容');
+          return;
+        }
+        var lines = ['# ' + (c.title || 'MFHRY Agent 任务'), ''];
+        for (var i = 0; i < c.messages.length; i++) {
+          var m = c.messages[i];
+          lines.push(m.role === 'user' ? '## 你' : '## MFHRY Agent' + (m.model ? ' (' + m.model + ')' : ''));
+          lines.push('');
+          if (m.reasoning) {
+            lines.push('<details><summary>思考过程</summary>\n\n' + (m.reasoningZh || m.reasoning) + '\n\n</details>');
+            lines.push('');
+          }
+          if (m.content) lines.push(m.content);
+          if (m.webResults && m.webResults.length) {
+            lines.push('');
+            lines.push('**参考来源：**');
+            for (var r = 0; r < m.webResults.length; r++) {
+              lines.push('- [' + (m.webResults[r].title || m.webResults[r].url) + '](' + m.webResults[r].url + ')');
+            }
+          }
+          lines.push('');
+          lines.push('---');
+          lines.push('');
+        }
+        var blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+        var a = document.createElement('a');
+        var safeTitle = String(c.title || 'agent-task').replace(/[\\/:*?"<>|]/g, '_').slice(0, 40);
+        a.href = URL.createObjectURL(blob);
+        a.download = safeTitle + '.md';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        setStatus('已导出 ' + safeTitle + '.md');
+      }
+      if (exportBtn) exportBtn.addEventListener('click', exportCurrentChat);
+
+      // ---------- code download, HTML/SVG preview modal & user message actions ----------
+      var previewModal = document.getElementById('previewModal');
+      var previewFrame = document.getElementById('previewFrame');
+      var previewTitle = document.getElementById('previewTitle');
+      var previewClose = document.getElementById('previewClose');
+      var LANG_EXT = {
+        javascript: 'js', js: 'js', typescript: 'ts', ts: 'ts', python: 'py', py: 'py',
+        html: 'html', htm: 'html', css: 'css', json: 'json', markdown: 'md', md: 'md',
+        bash: 'sh', sh: 'sh', shell: 'sh', powershell: 'ps1', ps1: 'ps1', sql: 'sql',
+        svg: 'svg', xml: 'xml', yaml: 'yml', yml: 'yml', c: 'c', cpp: 'cpp', rust: 'rs', go: 'go'
+      };
+      function closePreview() {
+        if (!previewModal) return;
+        previewModal.hidden = true;
+        if (previewFrame) previewFrame.srcdoc = '';
+      }
+      if (previewClose) previewClose.addEventListener('click', closePreview);
+      if (previewModal) previewModal.addEventListener('click', function (e) {
+        if (e.target === previewModal) closePreview();
+      });
+      logEl.addEventListener('click', function (e) {
+        var dl = e.target.closest('.ai-code-dl');
+        if (dl) {
+          var pre = dl.closest('pre');
+          var codeEl = pre ? pre.querySelector('code') : null;
+          if (codeEl) {
+            var lang = (dl.getAttribute('data-lang') || 'txt').toLowerCase();
+            var ext = LANG_EXT[lang] || 'txt';
+            var blob = new Blob([codeEl.textContent || ''], { type: 'text/plain;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'snippet.' + ext;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+          }
+          return;
+        }
+        var pv = e.target.closest('.ai-code-preview');
+        if (pv && previewModal && previewFrame) {
+          var ppre = pv.closest('pre');
+          var pcode = ppre ? ppre.querySelector('code') : null;
+          if (pcode) {
+            var plang = (pv.getAttribute('data-lang') || 'html').toLowerCase();
+            var content = pcode.textContent || '';
+            if (plang === 'svg') {
+              content = '<!doctype html><html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;">' + content + '</body></html>';
+            }
+            if (previewTitle) previewTitle.textContent = plang.toUpperCase() + ' 实时预览';
+            previewFrame.srcdoc = content;
+            previewModal.hidden = false;
+          }
+          return;
+        }
+        var ucp = e.target.closest('[data-ucopy]');
+        if (ucp) {
+          var uIdx = +ucp.getAttribute('data-ucopy');
+          var ums = chatArray();
+          if (ums[uIdx]) {
+            try { navigator.clipboard.writeText(ums[uIdx].content || ''); } catch (e4) {}
+            ucp.textContent = '已复制';
+            setTimeout(function () { ucp.textContent = '复制'; }, 1200);
+          }
+          return;
+        }
+        var ued = e.target.closest('[data-edit]');
+        if (ued && !busy) {
+          var eIdx = +ued.getAttribute('data-edit');
+          var ems = chatArray();
+          if (ems[eIdx] && ems[eIdx].role === 'user') {
+            var orig = ems[eIdx].content || '';
+            ems.splice(eIdx);
+            input.value = orig;
+            input.focus();
+            input.dispatchEvent(new Event('input'));
+            render(); save(); renderSide();
+          }
+        }
+      });
+
+      // ---------- slash command menu ----------
+      var slashMenu = document.getElementById('slashMenu');
+      var SLASH_CMDS = [
+        { cmd: '/new', desc: '新建任务', run: function () { newBtn.click(); } },
+        { cmd: '/web', desc: '切换联网搜索开关', run: function () { webToggle.checked = !webToggle.checked; renderInspector(); setStatus(webToggle.checked ? '联网搜索已开启' : '联网搜索已关闭'); } },
+        { cmd: '/effort', desc: '循环切换思考挡位', run: function () { var next = (+thinkSlider.value + 1) % THINK_VALUES.length; thinkSlider.value = String(next); thinkSlider.dispatchEvent(new Event('input')); setStatus('思考挡位：' + THINK_NAMES[next]); } },
+        { cmd: '/activity', desc: '打开/关闭右侧活动面板', run: function () { activityBtn.click(); } },
+        { cmd: '/export', desc: '导出当前任务为 Markdown', run: exportCurrentChat },
+        { cmd: '/clear', desc: '清空当前任务消息', run: function () { if (chats[curId]) { chats[curId].messages = []; chats[curId].title = '新任务'; save(); renderSide(); render(); setStatus('已清空'); } } },
+      ];
+      var slashIdx = 0, slashFiltered = [];
+      function hideSlash() { if (slashMenu) slashMenu.hidden = true; slashFiltered = []; }
+      function renderSlash() {
+        if (!slashMenu) return;
+        var val = input.value;
+        if (!val.startsWith('/') || val.indexOf('\n') >= 0 || val.indexOf(' ') >= 0) { hideSlash(); return; }
+        var q = val.toLowerCase();
+        slashFiltered = SLASH_CMDS.filter(function (c) { return c.cmd.indexOf(q) === 0; });
+        if (!slashFiltered.length) { hideSlash(); return; }
+        if (slashIdx >= slashFiltered.length) slashIdx = 0;
+        slashMenu.innerHTML = slashFiltered.map(function (c, i) {
+          return '<button type="button" class="ai-slash-item' + (i === slashIdx ? ' on' : '') + '" data-slash="' + i + '">' +
+            '<span class="ai-slash-cmd">' + c.cmd + '</span>' +
+            '<span class="ai-slash-desc">' + c.desc + '</span></button>';
+        }).join('');
+        slashMenu.hidden = false;
+      }
+      function execSlash(item) {
+        input.value = '';
+        input.style.height = 'auto';
+        hideSlash();
+        if (item && item.run) item.run();
+      }
+      input.addEventListener('input', renderSlash);
+      input.addEventListener('keydown', function (e) {
+        if (!slashMenu || slashMenu.hidden || !slashFiltered.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); slashIdx = (slashIdx + 1) % slashFiltered.length; renderSlash(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); slashIdx = (slashIdx - 1 + slashFiltered.length) % slashFiltered.length; renderSlash(); }
+        else if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey && !e.isComposing)) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          execSlash(slashFiltered[slashIdx]);
+        } else if (e.key === 'Escape') { e.preventDefault(); hideSlash(); }
+      }, true);
+      if (slashMenu) slashMenu.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-slash]');
+        if (!b) return;
+        execSlash(slashFiltered[+b.getAttribute('data-slash')]);
+      });
+
+      // ---------- global shortcuts ----------
+      document.addEventListener('keydown', function (e) {
+        var mod = e.ctrlKey || e.metaKey;
+        if (e.key === 'Escape') {
+          if (previewModal && !previewModal.hidden) { closePreview(); return; }
+          if (slashMenu && !slashMenu.hidden) { hideSlash(); return; }
+        }
+        if (mod && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (isMobile()) app.classList.add('side-open');
+          else app.classList.remove('side-collapsed');
+          if (searchInput) searchInput.focus();
+          return;
+        }
+        if (e.altKey && e.key.toLowerCase() === 'n') {
+          e.preventDefault();
+          newBtn.click();
+          return;
+        }
+        if (mod && e.shiftKey && e.key.toLowerCase() === 'c') {
+          var am = lastAssistantMsg();
+          if (am && am.content) {
+            e.preventDefault();
+            try { navigator.clipboard.writeText(am.content); } catch (e5) {}
+            setStatus('已复制最新回复');
+          }
+        }
+      });
+
+      // ---------- dynamic tab title ----------
+      var BASE_TITLE = document.title;
+      var titleTimer = setInterval(function () {
+        if (busy) {
+          document.title = '● ' + (statusEl.textContent || '执行中') + ' · MFHRY';
+        }
+      }, 600);
+      var origSetStatus = setStatus;
+      setStatus = function (t) {
+        origSetStatus(t);
+        if (!busy && document.hidden && String(t || '').indexOf('已完成') === 0) {
+          document.title = '✓ 已完成 · ' + BASE_TITLE;
+        } else if (!busy && !document.hidden) {
+          document.title = BASE_TITLE;
+        }
+      };
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && !busy) document.title = BASE_TITLE;
+      });
+      void titleTimer;
     })();
   </script>
 </Base>
