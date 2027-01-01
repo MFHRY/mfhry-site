@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" id="themeColor" content="#0b0b10" />
 <title>音乐 · mfhry.store</title>
-<meta name="description" content="二次元曲�?· Apple 风格播放�? />
+<meta name="description" content="二次元曲库 · Apple 风格播放器" />
 <link rel="canonical" href="https://mfhry.store/music/" />
 <style>
   /* ---------------------------------------------------------------------------
-     页面外壳样式：只作用于本�?.pg-* 元素，不修改 html/body（约�?2）�?
-     模块内部样式全部在各�?Shadow DOM 中，与这里完全隔离（约束 1/10）�?
+     页面外壳样式：只作用于本页 .pg-* 元素，不修改 html/body（约束 2）。
+     模块内部样式全部在各自 Shadow DOM 中，与这里完全隔离（约束 1/10）。
      --------------------------------------------------------------------------- */
-  /* 本页是独立静态页，没有全�?reset：必须自己清�?body 默认 8px 外边距，
-     否则深色页面四周会露出一圈白�?*/
+  /* 本页是独立静态页，没有全站 reset：必须自己清掉 body 默认 8px 外边距，
+     否则深色页面四周会露出一圈白边 */
   html,body{ margin:0; padding:0; }
   html,body{ background:#f5f5f7; }
   @media (prefers-color-scheme:dark){ html,body{ background:#0b0b10; } }
@@ -21,15 +21,15 @@
   html.dark,body.dark{ background:#0b0b10; }
   html[data-theme="light"],body[data-theme="light"],
   html.light,body.light{ background:#f5f5f7; }
-  /* 全屏听歌时连状态栏/回弹区一起压暗，避免顶部露出一条浅�?*/
+  /* 全屏听歌时连状态栏/回弹区一起压暗，避免顶部露出一条浅色 */
   html.pg-fs-active, html.pg-fs-active body{ background:#0b0b0d; }
 
   .pg-root{
     --pg-max:1280px;                 /* [191] 页面最大宽 */
     --pg-tint:10,132,255;            /* 当前歌曲封面主色（原色） */
-    --pg-tint-lit:96,160,255;        /* 提亮版，用于铺满整页的背�?*/
+    --pg-tint-lit:96,160,255;        /* 提亮版，用于铺满整页的背景 */
     --pg-pad:28px;                   /* [191] 左右 padding */
-    --pg-gap:24px;                   /* [30][195] 模块间距 16�?4 */
+    --pg-gap:24px;                   /* [30][195] 模块间距 16–24 */
     --pg-text:#1d1d1f;               /* [19] */
     --pg-text-2:#86868b;
     --pg-divider:rgba(0,0,0,0.07);   /* [20] */
@@ -41,9 +41,9 @@
     box-sizing:border-box;
     padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); /* [27] */
     position:relative;
-    background:#f5f5f7;              /* [192] 浅色页面�?*/
+    background:#f5f5f7;              /* [192] 浅色页面底 */
   }
-  /* 深色页面底（[192] #000；[13] 三级主题解析�?*/
+  /* 深色页面底（[192] #000；[13] 三级主题解析） */
   @media (prefers-color-scheme:dark){
     .pg-root:not([data-theme="light"]){ --pg-text:#f5f5f7; --pg-text-2:#98989d;
       --pg-divider:rgba(255,255,255,0.10); background:#0b0b10; }
@@ -53,11 +53,11 @@
   .pg-root[data-theme="light"]{ --pg-text:#1d1d1f; --pg-text-2:#86868b;
     --pg-divider:rgba(0,0,0,0.07); background:#f5f5f7; }
 
-  /* 极淡环境光：固定层但 opacity �?.5、不拦截交互（[193][3] 允许的例外） */
+  /* 极淡环境光：固定层但 opacity ≤0.5、不拦截交互（[193][3] 允许的例外） */
   .pg-ambient{
     position:fixed; inset:0; z-index:0; pointer-events:none;
     opacity:.9;
-    /* 取色来自当前歌曲封面�?-pg-tint �?"r,g,b"�?*/
+    /* 取色来自当前歌曲封面（--pg-tint 是 "r,g,b"） */
     background:
       radial-gradient(75% 62% at 14% -6%,rgba(var(--pg-tint-lit),.62),transparent 66%),
       radial-gradient(65% 58% at 92% 2%,rgba(var(--pg-tint-lit),.44),transparent 70%),
@@ -65,7 +65,7 @@
       linear-gradient(180deg,rgba(var(--pg-tint-lit),.10),transparent 42%);
     transition:background 900ms cubic-bezier(.4,0,.2,1);
   }
-  /* 深色主题别把光晕压没：保�?0.9，让取色真正铺满页面 */
+  /* 深色主题别把光晕压没：保持 0.9，让取色真正铺满页面 */
   .pg-root[data-theme="dark"] .pg-ambient{ opacity:.9; }
 
   .pg-wrap{ position:relative; z-index:1; max-width:var(--pg-max); margin:0 auto;
@@ -94,7 +94,7 @@
     background:rgba(255,255,255,.78); box-shadow:0 1px 2px rgba(0,0,0,.06); }
   .pg-root[data-theme="dark"] .pg-nav a[aria-current="page"]{ background:rgba(255,255,255,.11); }
 
-  /* 主栅格：左侧播放器吸顶，右侧歌词与曲单同行滚�?*/
+  /* 主栅格：左侧播放器吸顶，右侧歌词与曲单同行滚动 */
   .pg-grid{ display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr);
     grid-template-areas:"player modules" "player catalog";
     gap:var(--pg-gap); align-items:start; }
@@ -115,11 +115,11 @@
   }
 
   .pg-col{ min-width:0; display:flex; flex-direction:column; gap:var(--pg-gap); }
-  /* z-index：吸顶播放器必须盖在下滑的评论之上，否则评论滚动时会糊住播放�?*/
+  /* z-index：吸顶播放器必须盖在下滑的评论之上，否则评论滚动时会糊住播放器 */
   .pg-sticky{ position:sticky; top:16px; z-index:3; display:flex; flex-direction:column; gap:16px; }
   @media (max-width:900px){ .pg-sticky{ position:static; gap:14px; } }
 
-  /* segmented control：文字色 + 短下划线，不用彩�?[186] */
+  /* segmented control：文字色 + 短下划线，不用彩底 [186] */
   .pg-tabs{ display:flex; gap:2px; padding:2px; border-bottom:1px solid var(--pg-divider);
     overflow-x:auto; scrollbar-width:none; }
   .pg-tabs::-webkit-scrollbar{ display:none; }
@@ -140,7 +140,7 @@
   .pg-tab:focus-visible{ outline:none;
     box-shadow:0 0 0 2px #f5f5f7,0 0 0 4px #0a84ff; }   /* [54] */
 
-  /* 面板切换动画 �?00ms，横向滑入或淡入 [182] */
+  /* 面板切换动画 ≤300ms，横向滑入或淡入 [182] */
   .pg-panel{ animation:pg-fade 220ms cubic-bezier(.4,0,.2,1); }
   .pg-panel[hidden]{ display:none; }
   @keyframes pg-fade{ from{ opacity:0; transform:translateX(8px); } to{ opacity:1; transform:none; } }
@@ -149,7 +149,7 @@
   /* 宽屏并列：歌词与 MV 同时可见 [135] */
   @media (min-width:1100px){
     .pg-tabs{ display:none; }
-    /* 右列只放歌词�?MV）单列堆叠；评论已移到左列播放器下方 */
+    /* 右列只放歌词（+MV）单列堆叠；评论已移到左列播放器下方 */
     .pg-panels{ display:grid; grid-template-columns:minmax(0,1fr);
       gap:var(--pg-gap); align-items:start; }
     .pg-panel[hidden]{ display:block; }     /* 宽屏全部并列 */
@@ -186,7 +186,7 @@
   .pg-root[data-theme="dark"] .pg-filter-clear{ background:rgba(255,255,255,.11); }
   .pg-filter-clear[hidden]{ display:none; }
 
-  /* 作者分类标�?*/
+  /* 作者分类标签 */
   .pg-artists-wrap{ margin:0 0 12px; }
   .pg-artists{ display:flex; flex-wrap:wrap; gap:6px; margin:0; }
   .pg-artists[hidden]{ display:none !important; }
@@ -279,7 +279,7 @@
     .pg-row{ grid-template-columns:minmax(0,1fr); }
   }
 
-  /* 作者详�?*/
+  /* 作者详情 */
   .pg-artist-page{ min-width:0; }
   .pg-artist-head{ display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:20px;
     margin:0 0 20px; padding-bottom:20px; border-bottom:1px solid var(--pg-divider); }
@@ -358,7 +358,7 @@
     .pg-nav a{ flex:0 0 auto; }
   }
 
-  /* 内联 toast：圆�?12px�?s 自动消失 [203][204] */
+  /* 内联 toast：圆角 12px，2s 自动消失 [203][204] */
   .pg-toast{
     position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
     transform:translateX(-50%) translateY(12px); z-index:10;   /* [8] 浮层 10 */
@@ -372,7 +372,7 @@
   }
   .pg-toast.pg-on{ opacity:1; transform:translateX(-50%) translateY(0); }
 
-  /* 首屏骨架�?�?00ms [197][198] */
+  /* 首屏骨架屏 ≤800ms [197][198] */
   .pg-skel{ display:flex; flex-direction:column; gap:12px; }
   .pg-skel i{ display:block; height:14px; border-radius:7px; background:rgba(0,0,0,.06); }
   .pg-skel i:nth-child(2){ width:70%; }
@@ -381,18 +381,18 @@
 
   .pg-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 
-  /* ---------------- 全屏：左播放卡片 + 右滚动字�?---------------- */
-  /* �?fixed 铺满整个视口：Safari 全屏�?100vh 可能略小于可用高度，会露出一�?*/
+  /* ---------------- 全屏：左播放卡片 + 右滚动字幕 ---------------- */
+  /* 用 fixed 铺满整个视口：Safari 全屏时 100vh 可能略小于可用高度，会露出一圈 */
   .pg-root[data-fs]{
     position:fixed; inset:0; z-index:40; width:100vw; height:100vh; height:100dvh; min-height:0;
     padding:0; overflow:hidden; color:#f5f5f7; background:#0b0b0d; isolation:isolate;
   }
-  /* 背景：当前封面放大模�?+ 暗角。inset 扩到 -28%，把模糊淡出的边缘推到屏幕外�?
-     否则边缘会透出一�?淡化"的光晕（Safari 上尤其明显） */
+  /* 背景：当前封面放大模糊 + 暗角。inset 扩到 -28%，把模糊淡出的边缘推到屏幕外，
+     否则边缘会透出一圈"淡化"的光晕（Safari 上尤其明显） */
   .pg-root[data-fs]::before{
     content:''; position:fixed; inset:-28%; z-index:-3; pointer-events:none;
     background-color:#0b0b0d;               /* 模糊边缘落在这层底色上，不再透出页面 */
-    /* 封面不存�?加载失败时，用当前歌曲主色渐变兜底，不会是纯�?*/
+    /* 封面不存在/加载失败时，用当前歌曲主色渐变兜底，不会是纯黑 */
     background-image:var(--fs-cover, none),
       radial-gradient(70% 60% at 22% 18%, rgba(var(--pg-tint),.55), transparent 72%),
       radial-gradient(70% 60% at 82% 86%, rgba(var(--pg-tint),.38), transparent 74%);
@@ -413,7 +413,7 @@
   .pg-root:not([data-fs]) .pg-fs-peek{ display:none; }
   @media (prefers-reduced-motion:reduce){ .pg-fs-peek{ transition:none; } }
 
-  /* 暗角与色调叠加，本身也带不透明底色，确保四边没有缝�?*/
+  /* 暗角与色调叠加，本身也带不透明底色，确保四边没有缝隙 */
   .pg-root[data-fs]::after{
     content:''; position:fixed; inset:0; z-index:-2; pointer-events:none;
     background-color:rgba(0,0,0,.42);
@@ -423,7 +423,7 @@
       linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,.72));
   }
   @media (max-width:700px){
-    /* 手机也用模糊压暗的封面铺底：原图直接铺满会和歌词"�?在一起且过于抢眼 */
+    /* 手机也用模糊压暗的封面铺底：原图直接铺满会和歌词"叠"在一起且过于抢眼 */
     .pg-root[data-fs]::before{
       inset:-18%; transform:scale(1.08);
       filter:blur(56px) saturate(140%) brightness(.42);
@@ -441,26 +441,26 @@
       background-image:var(--fs-peek-immersive,var(--fs-peek-cover,none));
     }
   }
-  /* 原生全屏元素同样铺满（含 Safari 前缀�?*/
+  /* 原生全屏元素同样铺满（含 Safari 前缀） */
   .pg-root[data-fs]:fullscreen,
   .pg-root[data-fs]:-webkit-full-screen{
     width:100vw; height:100vh; max-width:none; max-height:none;
     margin:0; padding:0; inset:0;
   }
   .pg-root[data-fs] .pg-wrap{ position:relative; z-index:1; }
-  /* 全屏里卡片用半透明材质，让背景透出�?*/
+  /* 全屏里卡片用半透明材质，让背景透出来 */
   .pg-root[data-fs] ap-player,
   .pg-root[data-fs] ap-lyrics{ filter:none; }
   .pg-root[data-fs] .pg-ambient{ display:none; }
   .pg-root[data-fs] .pg-bar{ display:none; }
-  /* 字幕与卡片共用同一列宽并居中，视觉上左右对�?*/
+  /* 字幕与卡片共用同一列宽并居中，视觉上左右对齐 */
   .pg-root[data-fs]{
-    /* 字幕与卡片共用同一列宽：视觉上左右严格对齐，不会出�?字幕宽、卡片窄" */
+    /* 字幕与卡片共用同一列宽：视觉上左右严格对齐，不会出现"字幕宽、卡片窄" */
     --fs-col:min(880px, calc(100% - 40px));
-    /* 卡片与字幕同宽：两者左右边界必须严格对齐（否则会显得卡�?�?�?*/
+    /* 卡片与字幕同宽：两者左右边界必须严格对齐（否则会显得卡片"歪"） */
     --fs-card:var(--fs-col);
   }
-  /* 上下排：上方大字幕，底部播放卡片 + 最底待播列�?*/
+  /* 上下排：上方大字幕，底部播放卡片 + 最底待播列表 */
   .pg-root[data-fs] .pg-wrap{
     max-width:none; height:100%; box-sizing:border-box;
     padding:calc(clamp(10px,1.6vh,20px) + env(safe-area-inset-top,0px)) clamp(16px,4vw,56px)
@@ -472,13 +472,13 @@
     min-height:0; width:100%; gap:clamp(12px,2.4vh,28px);
   }
   .pg-root[data-fs] .pg-col{ min-height:0; min-width:0; width:100%; gap:0; }
-  /* 歌词区：占据卡片以上的所有空�?*/
+  /* 歌词区：占据卡片以上的所有空间 */
   .pg-root[data-fs] #col-modules{
     order:1; display:flex; flex-direction:column; flex:1 1 auto; min-height:0;
     width:var(--fs-col); max-width:var(--fs-col); margin:0 auto; }
   .pg-root[data-fs] #col-modules > div{
     display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
-  /* 播放卡片：底部居中，与字幕同宽；间距来自 .pg-grid �?gap */
+  /* 播放卡片：底部居中，与字幕同宽；间距来自 .pg-grid 的 gap */
   .pg-root[data-fs] #col-player{
     order:2; display:flex; flex-direction:column; flex:0 0 auto;
     width:var(--fs-card); max-width:var(--fs-card);
@@ -490,14 +490,14 @@
     order:3; flex:0 0 auto; width:100%; box-sizing:border-box;
     display:flex; align-items:center; gap:0;
     padding:9px 20px calc(4px + env(safe-area-inset-bottom,0px));
-    border-top:1px solid rgba(255,255,255,.07);   /* 与字幕之间的发丝�?*/
+    border-top:1px solid rgba(255,255,255,.07);   /* 与字幕之间的发丝线 */
     overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
     scroll-snap-type:x proximity; scroll-behavior:smooth;
     -webkit-overflow-scrolling:touch;
   }
   .pg-fs-queue::-webkit-scrollbar{ width:0; height:0; display:none; }
   .pg-fs-queue[hidden]{ display:none !important; }
-  /* 左右边缘渐隐，暗示可以横向滑�?*/
+  /* 左右边缘渐隐，暗示可以横向滑动 */
   .pg-fs-queue{
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
             mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);
@@ -514,9 +514,9 @@
     content:''; position:absolute; left:5px; top:50%; width:3px; height:3px; margin-top:-1.5px;
     border-radius:50%; background:rgba(255,255,255,.22);
   }
-  .pg-fsq{ min-height:44px; }                    /* 触控热区 �?4px */
+  .pg-fsq{ min-height:44px; }                    /* 触控热区 ≥44px */
   .pg-fsq:hover{ color:rgba(255,255,255,.92); }
-  /* 当前项正在播放时的微型均衡器�? 根跳动条�?*/
+  /* 当前项正在播放时的微型均衡器（3 根跳动条） */
   .pg-fsq .eq{ display:none; align-items:flex-end; gap:2px; width:10px; height:12px; flex:0 0 auto; }
   .pg-fsq[aria-current="true"] .eq{ display:inline-flex; }
   .pg-fsq .eq i{
@@ -553,28 +553,28 @@
   }
   .pg-fsq .x:hover{ opacity:1; color:#fff; background:rgba(255,59,48,.34); }
   .pg-fsq:focus-visible{ outline:none; color:#fff; box-shadow:inset 0 -2px 0 0 rgba(10,132,255,.9); }
-  .pg-root[data-fs] #catalogSection{ display:none; }   /* 目录曲单让位给待播列�?*/
+  .pg-root[data-fs] #catalogSection{ display:none; }   /* 目录曲单让位给待播列表 */
   .pg-root[data-fs] .pg-sticky{
     display:flex; flex-direction:column; gap:10px; min-height:0; width:100%; }
-  .pg-root[data-fs] ap-search{ display:none; }                        /* 全屏不显示搜�?*/
+  .pg-root[data-fs] ap-search{ display:none; }                        /* 全屏不显示搜索 */
   .pg-root[data-fs] ap-player{
     flex:0 0 auto; width:100%;
     display:flex; justify-content:center;      /* 卡片在列内居中，不再靠左 */
   }
   .pg-root[data-fs] .pg-tabs{ display:none; }
-  /* 宽屏�?.pg-panels 是两�?grid，全屏必须改回单列，否则歌词只占半宽 */
+  /* 宽屏的 .pg-panels 是两列 grid，全屏必须改回单列，否则歌词只占半宽 */
   .pg-root[data-fs] .pg-panels{ display:block; flex:1 1 auto; min-height:0; height:100%; }
   .pg-root[data-fs] .pg-panel{ display:none; }
   .pg-root[data-fs][data-mod="lyrics"] #panel-lyrics{
     display:block; height:100%; min-height:0; overflow:hidden; }
   .pg-root[data-fs][data-mod="lyrics"] #panel-lyrics ap-lyrics{
     display:block; height:100%; min-height:0; }
-  /* 全屏里也能看 MV：切�?MV 模块时不退出全�?*/
+  /* 全屏里也能看 MV：切到 MV 模块时不退出全屏 */
   .pg-root[data-fs][data-mod="mv"] #panel-mv{
     display:block; height:100%; min-height:0; overflow:hidden; }
   .pg-root[data-fs][data-mod="mv"] #panel-mv ap-mv{
     display:block; height:100%; min-height:0; }
-  /* 全屏�?MV：视频独占整屏——播放卡片（含进度条）和待播条全部让�?*/
+  /* 全屏看 MV：视频独占整屏——播放卡片（含进度条）和待播条全部让位 */
   .pg-root[data-fs][data-mod="mv"] #col-player{ display:none; }
   .pg-root[data-fs][data-mod="mv"] .pg-fs-queue{ display:none; }
   .pg-root[data-fs][data-mod="mv"] .pg-grid{ gap:0; }
@@ -596,13 +596,13 @@
   .pg-fs-exit:focus-visible{ outline:none; box-shadow:0 0 0 2px #000,0 0 0 4px #0a84ff; }
   .pg-fs-exit svg{ width:24px; height:24px; display:block; }
   .pg-root[data-fs] .pg-fs-exit{ display:inline-flex; }
-  /* 全屏�?MV 时的「回到歌词」按钮，位于退出按钮左�?*/
+  /* 全屏看 MV 时的「回到歌词」按钮，位于退出按钮左侧 */
   .pg-fs-back{
     right:calc(env(safe-area-inset-right,0px) + 70px);
     width:auto; padding:0 16px; font-size:13px; font-weight:600;
   }
   .pg-root[data-fs][data-mod="mv"] #fsBack{ display:inline-flex; }
-  /* 触屏：所有可点元素至�?44px �?*/
+  /* 触屏：所有可点元素至少 44px 高 */
   @media (hover:none), (pointer:coarse){
     .pg-chip{ min-height:44px; padding:10px 14px; }
     .pg-tab{ min-height:44px; }
@@ -611,7 +611,7 @@
     .pg-root[data-fs] #col-player{ max-width:100%; }
     .pg-root[data-fs] .pg-wrap{ padding-left:14px; padding-right:14px; }
   }
-  /* 矮视口（手机横屏）：上下排会把歌词压�?0 高，改用左右两栏 */
+  /* 矮视口（手机横屏）：上下排会把歌词压成 0 高，改用左右两栏 */
   @media (max-height:560px) and (min-width:560px){
     .pg-root[data-fs] .pg-wrap{
       padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(8px + env(safe-area-inset-bottom,0px));
@@ -631,7 +631,7 @@
     .pg-root[data-fs] #col-player{ width:min(320px,46vw); max-width:min(320px,46vw); }
   }
 
-  /* 窄屏字号�?1px [31] */
+  /* 窄屏字号降 1px [31] */
   @media (max-width:360px){
     .pg-wrap{ padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px; }
     .pg-chip{ font-size:12px; }
@@ -643,7 +643,7 @@
     .pg-wrap{ padding-top:calc(12px + env(safe-area-inset-top,0px)); }
   }
 
-/* 内嵌官方播放器（无直链的曲目，在本站页面里播，不跳转�?*/
+/* 内嵌官方播放器（无直链的曲目，在本站页面里播，不跳转） */
 #ncbox{ position:fixed; left:16px; bottom:96px; width:min(330px,calc(100vw - 32px)); z-index:95;
   background:rgba(18,18,20,.92); backdrop-filter:blur(18px); border:1px solid rgba(255,255,255,.12);
   border-radius:14px; box-shadow:0 18px 50px rgba(0,0,0,.55); padding:10px 10px 8px; display:flex; flex-direction:column; gap:8px; }
@@ -762,29 +762,29 @@ body.pg-anime-open{ overflow:hidden; }
       <nav class="pg-nav" aria-label="站点导航">
         <a href="/">首页</a>
         <a href="/projects">项目</a>
-        <a href="/games">小游�?/a>
+        <a href="/games">小游戏</a>
         <a href="/music" aria-current="page">音乐</a>
         <a href="/videos">视频</a>
         <a href="/ai">AI</a>
         <a href="/records">记录</a>
         <a href="/files">文件</a>
-        <a href="/wall">�?/a>
+        <a href="/wall">墙</a>
       </nav>
     </header>
 
     <div class="pg-grid" id="mainGrid">
-      <!-- 左列：搜�?+ 播放�?-->
+      <!-- 左列：搜索 + 播放器 -->
       <div class="pg-col" id="col-player">
         <div class="pg-sticky">
           <ap-search id="search"></ap-search>
-          <ap-player id="player" aria-label="播放�?></ap-player>
+          <ap-player id="player" aria-label="播放器"></ap-player>
         </div>
         <!-- 评论紧跟播放器下方（非全屏左列） -->
         <div class="pg-panel" id="panel-comments" role="tabpanel" aria-labelledby="tab-comments" hidden>
         </div>
       </div>
 
-      <!-- 曲单：桌面横跨左右两�?-->
+      <!-- 曲单：桌面横跨左右两栏 -->
       <section id="catalogSection" aria-labelledby="cat-ttl">
         <div class="pg-cathead">
           <h2 id="cat-ttl" class="pg-gtitle" style="margin:0">曲单</h2>
@@ -795,24 +795,24 @@ body.pg-anime-open{ overflow:hidden; }
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle>
               <path d="m20 20-3.2-3.2"></path></svg>
-            <input id="catalogSearch" type="search" placeholder="筛选本站曲目、中文名或作�?
-              autocomplete="off" aria-label="筛选本站曲�? />
+            <input id="catalogSearch" type="search" placeholder="筛选本站曲目、中文名或作者"
+              autocomplete="off" aria-label="筛选本站曲目" />
             <button class="pg-filter-clear" id="catalogSearchClear" type="button"
-              aria-label="清除曲目筛�? hidden>×</button>
+              aria-label="清除曲目筛选" hidden>×</button>
           </div>
         </div>
         <div class="pg-artists-wrap">
           <button class="pg-artists-toggle" id="artistsToggle" type="button" aria-expanded="false" aria-controls="artists">
-            <span>作者标�?/span><span class="state" id="artistsToggleState">展开</span>
+            <span>作者标签</span><span class="state" id="artistsToggleState">展开</span>
           </button>
-          <div class="pg-artists" id="artists" role="group" aria-label="按作者查�? hidden></div>
+          <div class="pg-artists" id="artists" role="group" aria-label="按作者查看" hidden></div>
         </div>
         <div class="pg-catalog pg-skel" id="catalog" aria-busy="true">
           <i></i><i></i><i></i>
         </div>
       </section>
 
-      <!-- 右列：模块面�?-->
+      <!-- 右列：模块面板 -->
       <div class="pg-col" id="col-modules">
         <div>
           <div class="pg-tabs" role="tablist" aria-label="音乐模块" id="tabs">
@@ -856,37 +856,37 @@ body.pg-anime-open{ overflow:hidden; }
     </section>
   </div>
 
-  <!-- 拖动封面时提前露出的下一�?上一首色调（仅全屏） -->
+  <!-- 拖动封面时提前露出的下一首/上一首色调（仅全屏） -->
   <div class="pg-fs-peek" id="fsPeek" aria-hidden="true"></div>
 
   <div class="pg-toast" id="toast" role="status" aria-live="polite"></div>
   <div class="pg-sr" id="live" role="status" aria-live="polite"></div>
 
-  <!-- 全屏时右上角的退出按钮（�?[data-fs] 显示�?-->
-  <button class="pg-fs-exit" id="fsExit" type="button" aria-label="退出全�?></button>
-  <!-- 全屏�?MV 时，回到歌词的小按钮 -->
+  <!-- 全屏时右上角的退出按钮（由 [data-fs] 显示） -->
+  <button class="pg-fs-exit" id="fsExit" type="button" aria-label="退出全屏"></button>
+  <!-- 全屏看 MV 时，回到歌词的小按钮 -->
   <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="回到歌词">歌词</button>
 
-  <!-- 电影主题曲：wiki 式影片资料（含剧情、可点播主题曲、幕后、资料表�?-->
+  <!-- 电影主题曲：wiki 式影片资料（含剧情、可点播主题曲、幕后、资料表） -->
   <div class="pg-movie-modal" id="movieModal" role="dialog" aria-modal="true" aria-labelledby="movieZh" hidden>
     <article class="pg-movie-panel" role="document">
       <button class="pg-movie-close" id="movieClose" type="button" aria-label="关闭">×</button>
       <header class="pg-movie-hero">
-        <p class="pg-movie-eyebrow">🎬 电影主题�?/p>
+        <p class="pg-movie-eyebrow">🎬 电影主题曲</p>
         <h2 id="movieZh"></h2>
         <p class="pg-movie-orig" id="movieOrig"></p>
         <div class="pg-movie-chips" id="movieChips"></div>
       </header>
       <section class="pg-movie-sec">
-        <h3>剧情简�?/h3>
+        <h3>剧情简介</h3>
         <div class="pg-movie-prose" id="movieSynopsis"></div>
       </section>
       <section class="pg-movie-sec">
-        <h3>主题�?· 本站收录 <span class="pg-movie-sec-note" id="movieTrackCount"></span></h3>
+        <h3>主题曲 · 本站收录 <span class="pg-movie-sec-note" id="movieTrackCount"></span></h3>
         <div class="pg-movie-tracks" id="movieTracks"></div>
       </section>
       <section class="pg-movie-sec">
-        <h3>看点与幕�?/h3>
+        <h3>看点与幕后</h3>
         <ul class="pg-movie-list" id="movieTrivia"></ul>
       </section>
       <section class="pg-movie-sec">
@@ -897,26 +897,26 @@ body.pg-anime-open{ overflow:hidden; }
   </div>
 </div>
 
-  <!-- 动漫主题曲：wiki 式动画资料（含剧情、可点播主题曲、幕后、资料表�?-->
+  <!-- 动漫主题曲：wiki 式动画资料（含剧情、可点播主题曲、幕后、资料表） -->
   <div class="pg-anime-modal" id="animeModal" role="dialog" aria-modal="true" aria-labelledby="animeZh" hidden>
     <article class="pg-anime-panel" role="document">
       <button class="pg-anime-close" id="animeClose" type="button" aria-label="关闭">×</button>
       <header class="pg-anime-hero">
-        <p class="pg-anime-eyebrow">📺 动漫主题�?/p>
+        <p class="pg-anime-eyebrow">📺 动漫主题曲</p>
         <h2 id="animeZh"></h2>
         <p class="pg-anime-orig" id="animeOrig"></p>
         <div class="pg-anime-chips" id="animeChips"></div>
       </header>
       <section class="pg-anime-sec">
-        <h3>剧情简�?/h3>
+        <h3>剧情简介</h3>
         <div class="pg-anime-prose" id="animeSynopsis"></div>
       </section>
       <section class="pg-anime-sec">
-        <h3>主题�?· 本站收录 <span class="pg-anime-sec-note" id="animeTrackCount"></span></h3>
+        <h3>主题曲 · 本站收录 <span class="pg-anime-sec-note" id="animeTrackCount"></span></h3>
         <div class="pg-anime-tracks" id="animeTracks"></div>
       </section>
       <section class="pg-anime-sec">
-        <h3>看点与幕�?/h3>
+        <h3>看点与幕后</h3>
         <ul class="pg-anime-list" id="animeTrivia"></ul>
       </section>
       <section class="pg-anime-sec">
@@ -928,7 +928,7 @@ body.pg-anime-open{ overflow:hidden; }
 
 <script src="/songs.js?v=32"></script>
 <script src="/music/engine.js?v=3"></script>
-<!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加�?-->
+<!-- 组件按模块拆分，单文件均 < 1500 行（[216][219]）；ap-core 必须最先加载 -->
 <script src="/music/ap-core.js?v=3"></script>
 <script src="/music/movie-themes.js?v=5"></script>
 <script src="/music/anime-themes.js?v=1"></script>
@@ -939,14 +939,14 @@ body.pg-anime-open{ overflow:hidden; }
 <script src="/music/ap-search.js?v=3"></script>
 <script>
 /* ============================================================================
- * 页面编排层（唯一知道所有模块存在的地方�?
+ * 页面编排层（唯一知道所有模块存在的地方）
  *
- * 模块之间不互相引�?DOM，全部通过 APStore（共享状态）�?CustomEvent 协作�?
- *   <ap-search>  --ap-search-pick-->  页面 �?加入队列
- *   <ap-lyrics>  --ap-lyrics-seek-->  页面 �?player.seek()
- *   <ap-mv>      --ap-mv-play------>  页面 �?player.pause()（不改变音频位置�?
- *   <ap-mv>      --ap-mv-ended----->  页面 �?player 下一�?
- *   任意模块     --ap-toast-------->  页面 �?内联 toast
+ * 模块之间不互相引用 DOM，全部通过 APStore（共享状态）与 CustomEvent 协作：
+ *   <ap-search>  --ap-search-pick-->  页面 → 加入队列
+ *   <ap-lyrics>  --ap-lyrics-seek-->  页面 → player.seek()
+ *   <ap-mv>      --ap-mv-play------>  页面 → player.pause()（不改变音频位置）
+ *   <ap-mv>      --ap-mv-ended----->  页面 → player 下一首
+ *   任意模块     --ap-toast-------->  页面 → 内联 toast
  * ========================================================================== */
 (function () {
   'use strict';
@@ -954,7 +954,7 @@ body.pg-anime-open{ overflow:hidden; }
   var $ = function (id) { return document.getElementById(id); };
   var player = $('player'), search = $('search');
 
-  /* 模块懒加载：首次切到该模块才创建元素（[188]�?*/
+  /* 模块懒加载：首次切到该模块才创建元素（[188]） */
   var _mods = {};
   function modEl(mod) {
     if (_mods[mod]) return _mods[mod];
@@ -966,7 +966,7 @@ body.pg-anime-open{ overflow:hidden; }
     el.id = mod;
     panel.appendChild(el);
     _mods[mod] = el;
-    /* 接线：模块事�?�?页面编排 */
+    /* 接线：模块事件 → 页面编排 */
     el.addEventListener('ap-toast', function (ev) { showToast((ev.detail && ev.detail.text) || ''); });
     if (mod === 'lyrics') {
       el.addEventListener('ap-lyrics-seek', function (ev) { player.seek(ev.detail.time); });  /* [81] */
@@ -974,7 +974,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (mod === 'mv') {
       el.addEventListener('ap-mv-play', function () {
         if (AP.Store.state.playing) player.pause();
-        announce('MV 播放�?);
+        announce('MV 播放中');
       });
       el.addEventListener('ap-mv-ended', function () {
         var n = queue.length;
@@ -1005,10 +1005,10 @@ body.pg-anime-open{ overflow:hidden; }
   var movieModal = $('movieModal');
   function moviePlayChip(h) {
     var t = trackFromChip(h);
-    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放�? + (h.zh || h.label) + '�?); return; }
-    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放�? + (h.zh || h.label) + '�?); return; }
+    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     if (!h.r2 && h.nc) { openNc(h); return; }
-    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放�? + (h.zh || h.label) + '�?); return; }
+    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     autoResolve(h);
   }
   function openMovie(track, movie) {
@@ -1021,7 +1021,7 @@ body.pg-anime-open{ overflow:hidden; }
     $('movieOrig').textContent = m.title;
     var chips = $('movieChips');
     chips.innerHTML = '';
-    [m.year ? m.year + ' �? : '', m.region, m.genre].forEach(function (v) {
+    [m.year ? m.year + ' 年' : '', m.region, m.genre].forEach(function (v) {
       if (!v) return;
       var c = document.createElement('span');
       c.className = 'pg-movie-chip';
@@ -1041,11 +1041,11 @@ body.pg-anime-open{ overflow:hidden; }
     var list = $('movieTracks');
     list.innerHTML = '';
     var songs = key && window.MFHRY_movieTracks ? window.MFHRY_movieTracks(key) : [];
-    $('movieTrackCount').textContent = songs.length ? '�?' + songs.length + ' 首，点击即播' : '';
+    $('movieTrackCount').textContent = songs.length ? '共 ' + songs.length + ' 首，点击即播' : '';
     if (!songs.length) {
       var none = document.createElement('p');
       none.className = 'pg-movie-track-sub';
-      none.textContent = '本站暂未收录该片的主题曲�?;
+      none.textContent = '本站暂未收录该片的主题曲。';
       list.appendChild(none);
     }
     songs.forEach(function (h) {
@@ -1063,13 +1063,13 @@ body.pg-anime-open{ overflow:hidden; }
         img.decoding = 'async';
         cover.appendChild(img);
       } else {
-        cover.textContent = '�?;
+        cover.textContent = '♪';
       }
       var copyEl = document.createElement('span');
       copyEl.className = 'pg-movie-track-copy';
       var t1 = document.createElement('span');
       t1.className = 'pg-movie-track-title';
-      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '�? + h.zh + '�? : '');
+      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '（' + h.zh + '）' : '');
       var t2 = document.createElement('span');
       t2.className = 'pg-movie-track-sub';
       t2.textContent = h.artist || '本站曲目';
@@ -1077,7 +1077,7 @@ body.pg-anime-open{ overflow:hidden; }
       copyEl.appendChild(t2);
       var play = document.createElement('span');
       play.className = 'pg-movie-track-play';
-      play.textContent = '�?;
+      play.textContent = '▶';
       play.setAttribute('aria-hidden', 'true');
       b.appendChild(cover);
       b.appendChild(copyEl);
@@ -1130,7 +1130,7 @@ body.pg-anime-open{ overflow:hidden; }
     $('animeOrig').textContent = a.title;
     var chips = $('animeChips');
     chips.innerHTML = '';
-    [a.year ? a.year + ' �? : '', a.region, a.genre].forEach(function (v) {
+    [a.year ? a.year + ' 年' : '', a.region, a.genre].forEach(function (v) {
       if (!v) return;
       var c = document.createElement('span');
       c.className = 'pg-anime-chip';
@@ -1150,11 +1150,11 @@ body.pg-anime-open{ overflow:hidden; }
     var list = $('animeTracks');
     list.innerHTML = '';
     var songs = key && window.MFHRY_animeTracks ? window.MFHRY_animeTracks(key) : [];
-    $('animeTrackCount').textContent = songs.length ? '�?' + songs.length + ' 首，点击即播' : '';
+    $('animeTrackCount').textContent = songs.length ? '共 ' + songs.length + ' 首，点击即播' : '';
     if (!songs.length) {
       var none = document.createElement('p');
       none.className = 'pg-anime-track-sub';
-      none.textContent = '本站暂未收录该片的主题曲�?;
+      none.textContent = '本站暂未收录该片的主题曲。';
       list.appendChild(none);
     }
     songs.forEach(function (h) {
@@ -1172,13 +1172,13 @@ body.pg-anime-open{ overflow:hidden; }
         img.decoding = 'async';
         cover.appendChild(img);
       } else {
-        cover.textContent = '�?;
+        cover.textContent = '♪';
       }
       var copyEl = document.createElement('span');
       copyEl.className = 'pg-anime-track-copy';
       var t1 = document.createElement('span');
       t1.className = 'pg-anime-track-title';
-      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '�? + h.zh + '�? : '');
+      t1.textContent = h.label + (h.zh && h.zh !== h.label ? '（' + h.zh + '）' : '');
       var t2 = document.createElement('span');
       t2.className = 'pg-anime-track-sub';
       t2.textContent = h.artist || '本站曲目';
@@ -1186,7 +1186,7 @@ body.pg-anime-open{ overflow:hidden; }
       copyEl.appendChild(t2);
       var play = document.createElement('span');
       play.className = 'pg-anime-track-play';
-      play.textContent = '�?;
+      play.textContent = '▶';
       play.setAttribute('aria-hidden', 'true');
       b.appendChild(cover);
       b.appendChild(copyEl);
@@ -1230,10 +1230,10 @@ body.pg-anime-open{ overflow:hidden; }
   }
   function animePlayChip(h) {
     var t = trackFromChip(h);
-    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放�? + (h.zh || h.label) + '�?); return; }
-    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放�? + (h.zh || h.label) + '�?); return; }
+    if (t.src) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
+    if (!h.r2 && h.setId) { playIndex(addTrack(t), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     if (!h.r2 && h.nc) { openNc(h); return; }
-    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放�? + (h.zh || h.label) + '�?); return; }
+    if (h.r2) { playIndex(addTrack(trackFromChip(h)), true); showToast('正在播放《' + (h.zh || h.label) + '》'); return; }
     autoResolve(h);
   }
   if (movieModal) {
@@ -1247,7 +1247,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (animeCloseBtn) animeCloseBtn.addEventListener('click', closeAnime);
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { closeMovie(); closeAnime(); } });
-  if (player) {                                  /* 播放器内�?🎬/📺 徽标 �?页面弹窗 */
+  if (player) {                                  /* 播放器内点 🎬/📺 徽标 → 页面弹窗 */
     player.addEventListener('ap-movie-open', function (ev) {
       openMovie(ev.detail && ev.detail.track);
     });
@@ -1256,8 +1256,8 @@ body.pg-anime-open{ overflow:hidden; }
     });
   }
 
-  /* ------------------------------------------------------- 主题（页面级�?*/
-  /* 只读取宿主设置，不写宿主变量（[12]）；模块各自也会解析一次（[15]�?*/
+  /* ------------------------------------------------------- 主题（页面级） */
+  /* 只读取宿主设置，不写宿主变量（[12]）；模块各自也会解析一次（[15]） */
   var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
   function applyPageTheme() {
     var de = document.documentElement, b = document.body;
@@ -1316,7 +1316,7 @@ body.pg-anime-open{ overflow:hidden; }
     var id = tid(t);
     var i = queue.findIndex(function (x) { return tid(x) === id; });
     if (i >= 0) {
-      /* 合并新字段（歌词 / 封面 / 直链 / MV），修复旧条目（原逻辑保留�?*/
+      /* 合并新字段（歌词 / 封面 / 直链 / MV），修复旧条目（原逻辑保留） */
       var dup = queue[i], changed = false;
       ['src', 'cover', 'immersive', 'lyrics', 'nc', 'mv', 'artist'].forEach(function (k) {
         if (t[k] && dup[k] !== t[k]) { dup[k] = t[k]; changed = true; }
@@ -1324,7 +1324,7 @@ body.pg-anime-open{ overflow:hidden; }
       if (changed) {
         player.tracks = queue;
         persist();
-        showToast('�? + (t.zh || t.label) + '》已更新');
+        showToast('《' + (t.zh || t.label) + '》已更新');
       }
       return i;
     }
@@ -1341,11 +1341,11 @@ body.pg-anime-open{ overflow:hidden; }
     if (autoplay !== false) player.play();
   }
 
-  /* --------------------------------------------- 背景随歌曲切换（封面取色�?*/
+  /* --------------------------------------------- 背景随歌曲切换（封面取色） */
   var tintCache = loadJSON('ap:tint', {}) || {};
   var tintSeq = 0;
 
-  /* rgb �?hsl �?提亮，返�?{ raw, lit } 两个 "r,g,b" 字符�?*/
+  /* rgb → hsl → 提亮，返回 { raw, lit } 两个 "r,g,b" 字符串 */
   function rgbToTint(r, g, b) {
     r = r / 255; g = g / 255; b = b / 255;
     var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
@@ -1357,7 +1357,7 @@ body.pg-anime-open{ overflow:hidden; }
       else hh = (r - g) / d + 4;
       hh *= 60;
     } else {
-      hh = 214;                        /* 灰封面退回低调蓝，不要脏�?*/
+      hh = 214;                        /* 灰封面退回低调蓝，不要脏灰 */
       ss = 0.30;
     }
     ss = Math.min(0.92, Math.max(0.34, ss));
@@ -1386,8 +1386,8 @@ body.pg-anime-open{ overflow:hidden; }
   }
 
   /* --- 主色平滑过渡 ---
-     --pg-tint �?"r,g,b" 三元组，CSS transition 动不了它�?
-     这里�?rAF 逐帧插值，让背景色随封面换歌时缓慢过渡，而不是硬切�?*/
+     --pg-tint 是 "r,g,b" 三元组，CSS transition 动不了它；
+     这里用 rAF 逐帧插值，让背景色随封面换歌时缓慢过渡，而不是硬切。 */
   var tintRaf = 0, tintCur = null;
 
   function parseTint(str) {
@@ -1446,7 +1446,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (!url) { animateTintTo([10, 132, 255], [96, 160, 255]); return; }
     if (tintCache[url]) {
       var c0 = tintCache[url];
-      if (typeof c0 === 'string') {                 /* 兼容旧缓�?*/
+      if (typeof c0 === 'string') {                 /* 兼容旧缓存 */
         animateTintTo(parseTint(c0), parseTint(c0));
       } else {
         animateTintTo(parseTint(c0.raw), parseTint(c0.lit));
@@ -1456,7 +1456,7 @@ body.pg-anime-open{ overflow:hidden; }
     var img = new Image();
     img.decoding = 'async';
     img.onload = function () {
-      if (seq !== tintSeq) return;                   /* 已切歌，丢弃旧结�?*/
+      if (seq !== tintSeq) return;                   /* 已切歌，丢弃旧结果 */
       try {
         var c = document.createElement('canvas');
         c.width = c.height = 16;
@@ -1485,7 +1485,7 @@ body.pg-anime-open{ overflow:hidden; }
     img.src = url;
   }
 
-  /* --------------------------------------------------- 从播放列表移除歌�?*/
+  /* --------------------------------------------------- 从播放列表移除歌曲 */
   function removeFromQueue(i) {
     if (i < 0 || i >= queue.length) return;
     if (queue.length === 1) { showToast('这是最后一首，不能移除'); return; }
@@ -1494,19 +1494,19 @@ body.pg-anime-open{ overflow:hidden; }
     var wasPlaying = AP.Store.state.playing;
     queue.splice(i, 1);
 
-    /* 当前索引跟着调整：删当前之前的整体前�?*/
+    /* 当前索引跟着调整：删当前之前的整体前移 */
     var newIndex = player.currentIndex;
     if (i < player.currentIndex) newIndex = player.currentIndex - 1;
     else if (wasCur) newIndex = Math.min(i, queue.length - 1);
 
     player.tracks = queue;
     if (wasCur) {
-      /* 删的就是当前曲：切到下一首并按原播放状态续�?*/
+      /* 删的就是当前曲：切到下一首并按原播放状态续播 */
       player.currentIndex = newIndex;
       persist();
       playIndex(player.currentIndex, wasPlaying);
     } else {
-      /* 删的是别的歌：只挪索引，绝不重新加载音频（进�?播放状态都保持�?*/
+      /* 删的是别的歌：只挪索引，绝不重新加载音频（进度/播放状态都保持） */
       try { player._idx = newIndex; } catch (e) { }
       try { AP.Store.set({ index: newIndex }); } catch (e) { }
       if (player._renderList) { try { player._renderList(); } catch (e) { } }
@@ -1514,7 +1514,7 @@ body.pg-anime-open{ overflow:hidden; }
     }
     renderCatalog && renderCatalog();
     renderFsQueue && renderFsQueue();
-    showToast('已从播放列表移除�? + (t.zh || t.label || '') + '�?);
+    showToast('已从播放列表移除《' + (t.zh || t.label || '') + '》');
   }
 
   /* 首屏就按当前曲目上色（ap-change 未必触发，例如刷新后恢复同一首） */
@@ -1522,9 +1522,9 @@ body.pg-anime-open{ overflow:hidden; }
     var bootTrack = AP.Store.track();
     if (bootTrack && bootTrack.cover) setTint(bootTrack.cover);
   } catch (e) { }
-  syncMvAvailability();                       /* 首屏同步 MV 模块可见�?*/
+  syncMvAvailability();                       /* 首屏同步 MV 模块可见性 */
 
-  /* 播放卡片里的 MV 按钮 �?切到 MV 模块并直接起�?*/
+  /* 播放卡片里的 MV 按钮 → 切到 MV 模块并直接起播 */
   player.addEventListener('ap-mv-open', function () {
     var t = AP.Store.track();
     if (!t || !t.mv || !t.mv.length) { showToast('这首没有 MV'); return; }
@@ -1546,7 +1546,7 @@ body.pg-anime-open{ overflow:hidden; }
   var lastSrc = '';
   player.addEventListener('ap-change', function (ev) {
     var t = ev.detail.track, i = ev.detail.index;
-    syncMvAvailability();                     /* 切歌后同�?MV 模块/按钮可见�?*/
+    syncMvAvailability();                     /* 切歌后同步 MV 模块/按钮可见性 */
     /* 需要在线取音频的条目：交给引擎（原「取音频」能力完整保留） */
     if (t && !t.src && t.setId && String(t.setId).indexOf('r2:') !== 0) {
       resolveOnline(t, i);
@@ -1570,19 +1570,19 @@ body.pg-anime-open{ overflow:hidden; }
   player.addEventListener('ap-play', function () { announce('播放'); });
   player.addEventListener('ap-pause', function () { announce('暂停'); });
   player.addEventListener('ap-error', function () {
-    showToast('这个音频浏览器放不了，换一首试�?);
+    showToast('这个音频浏览器放不了，换一首试试');
     announce('音频播放失败');
   });
 
-  /* 在线取音频：镜像搜索 �?流式解包 �?IndexedDB 缓存（原能力�?*/
+  /* 在线取音频：镜像搜索 → 流式解包 → IndexedDB 缓存（原能力） */
   var resolving = {};
   async function resolveOnline(t, index) {
     var key = tid(t);
     if (resolving[key]) return;
     resolving[key] = true;
-    showToast('正在从镜像取音频�?);
+    showToast('正在从镜像取音频…');
     try {
-      /* 90s 总闸：镜像限�?超慢时不再无限转圈，直接报错让用户重�?*/
+      /* 90s 总闸：镜像限流/超慢时不再无限转圈，直接报错让用户重试 */
       var got = await Promise.race([
         APEngine.loadTrack(t, function (msg) { showToast(msg); }),
         new Promise(function (_, rej) { setTimeout(function () { rej(new Error('镜像响应超时，请稍后重试')) }, 90000); }),
@@ -1592,7 +1592,7 @@ body.pg-anime-open{ overflow:hidden; }
       player.tracks = queue;
       persist();
       if (player.currentIndex === index) player.play();
-      showToast(got.fromCache ? '已从本机缓存载入' : '已存到本机缓�?);
+      showToast(got.fromCache ? '已从本机缓存载入' : '已存到本机缓存');
     } catch (e) {
       showToast('没取到音频：' + e.message);
     } finally {
@@ -1608,12 +1608,12 @@ body.pg-anime-open{ overflow:hidden; }
       src: '', cover: 'https://assets.ppy.sh/beatmaps/' + d.setId + '/covers/cover.jpg',
       setId: d.setId
     });
-    showToast('已加入�? + d.title + '�?);
-    announce('已加�?' + d.title);
+    showToast('已加入《' + d.title + '》');
+    announce('已加入 ' + d.title);
     if (player.currentIndex < 0) playIndex(i, false);
   });
 
-  /* 常驻模块�?toast 接线（懒加载模块�?modEl 内接线） */
+  /* 常驻模块的 toast 接线（懒加载模块在 modEl 内接线） */
   ['search', 'player'].forEach(function (id) {
     var elc = $(id);
     if (!elc) return;
@@ -1626,7 +1626,7 @@ body.pg-anime-open{ overflow:hidden; }
     lyrics: $('panel-lyrics'), comments: $('panel-comments'), mv: $('panel-mv')
   };
   var activeMod = 'lyrics';
-  var scrollMemo = {};           /* 切模块保留滚动位�?[183] */
+  var scrollMemo = {};           /* 切模块保留滚动位置 [183] */
 
   function isWide() { return window.matchMedia('(min-width:1100px)').matches; }
 
@@ -1639,7 +1639,7 @@ body.pg-anime-open{ overflow:hidden; }
     var has = mvHasContent();
     var tab = $('tab-mv');
     if (tab) tab.hidden = !has;
-    if (typeof panels === 'undefined' || !panels) return;   /* 模块导航初始化前调用时安全退�?*/
+    if (typeof panels === 'undefined' || !panels) return;   /* 模块导航初始化前调用时安全退出 */
     if (!has && activeMod === 'mv') { setMod('lyrics'); return; }
     var panel = panels.mv;
     if (!panel) return;
@@ -1653,7 +1653,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (prev && panels[prev]) scrollMemo[prev] = window.scrollY;
     activeMod = mod;
     modEl(mod);
-    /* 全屏 CSS 用它决定显示歌词还是 MV�?pg-root[data-fs][data-mod="mv"]�?*/
+    /* 全屏 CSS 用它决定显示歌词还是 MV（.pg-root[data-fs][data-mod="mv"]） */
     try { root.setAttribute('data-mod', mod); } catch (e) { }
     tabs.forEach(function (b) {
       var on = b.dataset.mod === mod;
@@ -1664,15 +1664,15 @@ body.pg-anime-open{ overflow:hidden; }
     Object.keys(panels).forEach(function (k) {
       if (!panels[k]) return;
       var show = (isWide() && (k !== 'mv' || mvHasContent())) || k === mod;
-      /* 宽屏并列时全部显�?[135] */
+      /* 宽屏并列时全部显示 [135] */
       if (show) panels[k].removeAttribute('hidden');
       else panels[k].setAttribute('hidden', '');
     });
-    /* 宽屏标签栏隐藏、三个模块并列，因此必须一次性全部挂�?*/
+    /* 宽屏标签栏隐藏、三个模块并列，因此必须一次性全部挂载 */
     if (isWide()) { ['lyrics', 'comments', 'mv'].forEach(modEl); }
-    syncMvFs();                                  /* �?�?MV 时同步沉浸布局 */
+    syncMvFs();                                  /* 进/出 MV 时同步沉浸布局 */
     syncMvAvailability();
-    /* 恢复该模块上次的滚动位置（[183]�?*/
+    /* 恢复该模块上次的滚动位置（[183]） */
     if (scrollMemo[mod] != null && !isWide()) {
       window.scrollTo({ top: scrollMemo[mod], behavior: 'auto' });
     }
@@ -1698,11 +1698,11 @@ body.pg-anime-open{ overflow:hidden; }
 
   setMod('lyrics');
 
-  /* ------------------------------------------------- 全屏：左卡片 + 右字�?*/
+  /* ------------------------------------------------- 全屏：左卡片 + 右字幕 */
   var rootEl = $('root');
   var fsOn = false, fsTriggerEl = null, fsListWasOpen = false;
 
-  /* 全屏 + MV 模块时给 <ap-mv> �?fs，让组件切成沉浸布局（独占整屏） */
+  /* 全屏 + MV 模块时给 <ap-mv> 打 fs，让组件切成沉浸布局（独占整屏） */
   function syncMvFs() {
     var mv = null;
     try { mv = modEl('mv'); } catch (e) { }
@@ -1732,11 +1732,11 @@ body.pg-anime-open{ overflow:hidden; }
     if (ly) requestAnimationFrame(function () {
       requestAnimationFrame(function () { if (ly._measure) ly._measure(); });
     });
-    rootEl.setAttribute('data-fs', '');         /* 页面切两栏：左卡�?/ 右字�?*/
+    rootEl.setAttribute('data-fs', '');         /* 页面切两栏：左卡片 / 右字幕 */
     /* 电脑使用正常封面虚化铺底，手机优先使用独立沉浸图 */
     syncFsArtwork();
     try { player.setAttribute('fs', ''); } catch (e) { }   /* 播放卡片切到玻璃全屏样式 */
-    /* 卡片内列表收起，待播改到最底一排，竖向空间留给字幕（退出时还原�?*/
+    /* 卡片内列表收起，待播改到最底一排，竖向空间留给字幕（退出时还原） */
     try {
       fsListWasOpen = !player.shadowRoot.getElementById('plist').hasAttribute('hidden');
       player.setAttribute('playlist-open', 'false');
@@ -1776,7 +1776,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (ly && ly._measure) { try { ly._measure(); } catch (e) { } }
   }
 
-  /* 最底待播列表：横向 chips，点击直接切�?*/
+  /* 最底待播列表：横向 chips，点击直接切歌 */
   function renderFsQueue() {
     var bar = $('fsQueue');
     if (!bar) return;
@@ -1784,8 +1784,8 @@ body.pg-anime-open{ overflow:hidden; }
     bar.hidden = false;
     var idx = player.currentIndex;
 
-    /* 队列内容签名：没变就只移动高亮，不重�?DOM�?
-       重建会让下划线动画重播、焦点丢失、横向滚动位置被打断�?*/
+    /* 队列内容签名：没变就只移动高亮，不重建 DOM。
+       重建会让下划线动画重播、焦点丢失、横向滚动位置被打断。 */
     var sig = queue.map(function (t) { return tid(t); }).join('|');
     if (bar.dataset.sig === sig && bar.children.length === queue.length) {
       for (var j = 0; j < bar.children.length; j++) {
@@ -1805,7 +1805,7 @@ body.pg-anime-open{ overflow:hidden; }
           '<span class="t"></span><span class="x" aria-hidden="true">×</span>';
         b.querySelector('.t').textContent = t.zh || t.label || '';
         b.addEventListener('click', function () { playIndex(i, true); renderFsQueue(); });
-        /* 键盘：Delete/Backspace 从队列移除本条（替代嵌套按钮�?*/
+        /* 键盘：Delete/Backspace 从队列移除本条（替代嵌套按钮） */
         b.addEventListener('keydown', function (ev) {
           if (ev.key !== 'Delete' && ev.key !== 'Backspace') return;
           ev.preventDefault();
@@ -1837,11 +1837,11 @@ body.pg-anime-open{ overflow:hidden; }
     else enterFs(trigger);
   }
 
-  /* 播放器的全屏按钮 / 双击封面 �?页面级全屏布局 */
+  /* 播放器的全屏按钮 / 双击封面 → 页面级全屏布局 */
   player._fsDelegate = true;
   player.addEventListener('ap-fs-toggle', function () { toggleFs(player); });
 
-  /* 全屏中切歌或队列变化 �?重绘底部待播�?*/
+  /* 全屏中切歌或队列变化 → 重绘底部待播栏 */
   AP.Store.on(function (st) {
     if (!fsOn) return;
     var qb = $('fsQueue');
@@ -1852,7 +1852,7 @@ body.pg-anime-open{ overflow:hidden; }
     }
   });
 
-  /* 拖动封面 �?背景预演目标曲目（进度越大越明显，松手回落） */
+  /* 拖动封面 → 背景预演目标曲目（进度越大越明显，松手回落） */
   var fsPeek = $('fsPeek');
   document.addEventListener('ap-swipe', function (ev) {
     if (!fsPeek) return;
@@ -1873,7 +1873,7 @@ body.pg-anime-open{ overflow:hidden; }
   fsExitBtn.innerHTML = AP.ICON.compress;
   fsExitBtn.addEventListener('click', function () { exitFs(); });
 
-  /* 全屏�?MV 时回到歌词（不退出全屏） */
+  /* 全屏看 MV 时回到歌词（不退出全屏） */
   var fsBackBtn = $('fsBack');
   if (fsBackBtn) {
     fsBackBtn.addEventListener('click', function () {
@@ -1885,7 +1885,7 @@ body.pg-anime-open{ overflow:hidden; }
 
   document.addEventListener('fullscreenchange', function () {
     if (document.fullscreenElement === rootEl) { fsOn = true; return; }
-    if (fsOn && document.fullscreenElement === null) exitFs();   /* ESC / 系统退�?*/
+    if (fsOn && document.fullscreenElement === null) exitFs();   /* ESC / 系统退出 */
   });
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && fsOn) exitFs();
@@ -1940,7 +1940,7 @@ body.pg-anime-open{ overflow:hidden; }
       b.type = 'button';
       b.className = 'pg-art' + (extra ? ' extra' : '');
       b.setAttribute('aria-pressed', String(artistFilter === name));
-      if (name) b.title = label + ' · ' + n + ' �?;
+      if (name) b.title = label + ' · ' + n + ' 首';
       var sp = document.createElement('span');
       sp.textContent = label;
       b.appendChild(sp);
@@ -1962,7 +1962,7 @@ body.pg-anime-open{ overflow:hidden; }
       t.type = 'button';
       t.className = 'pg-art more';
       var ts = document.createElement('span');
-      ts.textContent = artistListOpen ? '收起' : ('更多作�?+' + (names.length - ART_SHOW));
+      ts.textContent = artistListOpen ? '收起' : ('更多作者 +' + (names.length - ART_SHOW));
       t.appendChild(ts);
       t.addEventListener('click', function () { artistListOpen = !artistListOpen; renderArtists(); });
       bar.appendChild(t);
@@ -1988,9 +1988,9 @@ body.pg-anime-open{ overflow:hidden; }
     }
     if (stats) {
       var bits = [];
-      if (data.artist.musicSize) bits.push(data.artist.musicSize + ' 首单�?);
-      if (data.artist.albumSize) bits.push(data.artist.albumSize + ' 张专�?);
-      stats.textContent = '网易云音�? + (bits.length ? ' · ' + bits.join(' · ') : '');
+      if (data.artist.musicSize) bits.push(data.artist.musicSize + ' 首单曲');
+      if (data.artist.albumSize) bits.push(data.artist.albumSize + ' 张专辑');
+      stats.textContent = '网易云音乐' + (bits.length ? ' · ' + bits.join(' · ') : '');
       stats.hidden = false;
     }
   }
@@ -2004,7 +2004,7 @@ body.pg-anime-open{ overflow:hidden; }
     if (!data || !data.matched || (!data.bio && !(data.topSongs || []).length)) {
       var empty = document.createElement('p');
       empty.className = 'pg-ap-empty';
-      empty.textContent = '网易云暂未匹配到这位歌手，下面是本站收录的曲目�?;
+      empty.textContent = '网易云暂未匹配到这位歌手，下面是本站收录的曲目。';
       box.appendChild(empty);
       return;
     }
@@ -2013,7 +2013,7 @@ body.pg-anime-open{ overflow:hidden; }
       var head = document.createElement('div');
       head.className = 'pg-ap-head';
       var title = document.createElement('h3');
-      title.textContent = '网易云简�?;
+      title.textContent = '网易云简介';
       head.appendChild(title);
       box.appendChild(head);
       var bio = document.createElement('p');
@@ -2024,11 +2024,11 @@ body.pg-anime-open{ overflow:hidden; }
         var more = document.createElement('button');
         more.type = 'button';
         more.className = 'pg-ap-more';
-        more.textContent = '展开完整简�?;
+        more.textContent = '展开完整简介';
         more.setAttribute('aria-expanded', 'false');
         more.addEventListener('click', function () {
           var open = bio.classList.toggle('is-clamped');
-          more.textContent = open ? '展开完整简�? : '收起简�?;
+          more.textContent = open ? '展开完整简介' : '收起简介';
           more.setAttribute('aria-expanded', String(!open));
         });
         box.appendChild(bio);
@@ -2062,7 +2062,7 @@ body.pg-anime-open{ overflow:hidden; }
       link.href = 'https://music.163.com/song?id=' + id;
       link.target = '_blank';
       link.rel = 'noreferrer';
-      link.title = '在网易云打开�? + (song.name || '') + '�?;
+      link.title = '在网易云打开《' + (song.name || '') + '》';
       if (song.cover) {
         var cover = document.createElement('img');
         cover.src = song.cover + (song.cover.indexOf('?') === -1 ? '?param=120y120' : '');
@@ -2117,7 +2117,7 @@ body.pg-anime-open{ overflow:hidden; }
     box.textContent = '';
     var loading = document.createElement('p');
     loading.className = 'pg-ap-loading';
-    loading.textContent = '正在读取网易云简介与代表作�?;
+    loading.textContent = '正在读取网易云简介与代表作…';
     box.appendChild(loading);
 
     var cacheKey = 'mfhry-artist-profile:' + name;
@@ -2146,7 +2146,7 @@ body.pg-anime-open{ overflow:hidden; }
         box.textContent = '';
         var failed = document.createElement('p');
         failed.className = 'pg-ap-empty';
-        failed.textContent = '网易云简介暂时加载失败，请稍后再试�?;
+        failed.textContent = '网易云简介暂时加载失败，请稍后再试。';
         box.appendChild(failed);
       });
   }
@@ -2167,14 +2167,14 @@ body.pg-anime-open{ overflow:hidden; }
         return !('divider' in h) && artistsOf(h).includes(name);
       }).length;
     });
-    $('artistMeta').textContent = count + ' 首本站收录曲�?· 点击即播';
+    $('artistMeta').textContent = count + ' 首本站收录曲目 · 点击即播';
     document.title = name + ' · 音乐 · mfhry.store';
     renderArtists();
     renderCatalog($('artistCatalog'));
     loadArtistProfile(name);
     if (push) history.pushState({ artist: name }, '', '/music/?artist=' + encodeURIComponent(name));
     window.scrollTo({ top: 0, behavior: 'auto' });
-    announce('已打开作�?' + name + ' 的详情，�?' + count + ' �?);
+    announce('已打开作者 ' + name + ' 的详情，共 ' + count + ' 首');
   }
 
   function closeArtist(push) {
@@ -2268,8 +2268,8 @@ body.pg-anime-open{ overflow:hidden; }
     if (!target) {
       var numEl = $('cat-n');
       if (numEl) numEl.textContent = artistFilter
-        ? (artistFilter + ' · ' + shown + ' �?)
-        : (query ? ('筛出 ' + shown + ' �?) : ('�?' + shown + ' �?));
+        ? (artistFilter + ' · ' + shown + ' 首')
+        : (query ? ('筛出 ' + shown + ' 首') : ('共 ' + shown + ' 首'));
     }
     wrap.classList.remove('pg-skel');
     wrap.removeAttribute('aria-busy');
@@ -2315,7 +2315,7 @@ body.pg-anime-open{ overflow:hidden; }
       section.appendChild(row);
       wrap.appendChild(section);
       items.forEach(function (h) {
-        if ('divider' in h) {                            /* 分隔线（保留�?*/
+        if ('divider' in h) {                            /* 分隔线（保留） */
           var dv = document.createElement('div');
           dv.className = 'pg-gdiv';
           row.appendChild(dv);
@@ -2337,7 +2337,7 @@ body.pg-anime-open{ overflow:hidden; }
           img.decoding = 'async';
           cover.appendChild(img);
         } else {
-          cover.textContent = '�?;
+          cover.textContent = '♪';
         }
         song.appendChild(cover);
 
@@ -2349,17 +2349,17 @@ body.pg-anime-open{ overflow:hidden; }
         if (h.zh && h.zh !== h.label) {
           var zh = document.createElement('span');
           zh.className = 'pg-zh';
-          zh.textContent = '�? + h.zh + '�?;            /* 日文名（中文名）保留 */
+          zh.textContent = '（' + h.zh + '）';            /* 日文名（中文名）保留 */
           name.appendChild(zh);
         }
         copy.appendChild(name);
         var movie = window.MFHRY_movieOf ? window.MFHRY_movieOf(h) : null;
-        if (movie) {                                       /* 电影主题曲：🎬 徽标 �?影片资料 */
+        if (movie) {                                       /* 电影主题曲：🎬 徽标 → 影片资料 */
           var mb = document.createElement('button');
           mb.className = 'pg-movie-badge';
           mb.type = 'button';
           mb.textContent = '🎬 电影';
-          mb.setAttribute('aria-label', '查看电影�? + movie.zh + '》的资料');
+          mb.setAttribute('aria-label', '查看电影《' + movie.zh + '》的资料');
           mb.addEventListener('click', function (ev) {
             ev.stopPropagation();
             openMovie(h, movie);
@@ -2367,12 +2367,12 @@ body.pg-anime-open{ overflow:hidden; }
           name.appendChild(mb);
         }
         var anime = window.MFHRY_animeOf ? window.MFHRY_animeOf(h) : null;
-        if (anime) {                                       /* 动漫主题曲：📺 徽标 �?动画资料 */
+        if (anime) {                                       /* 动漫主题曲：📺 徽标 → 动画资料 */
           var ab = document.createElement('button');
           ab.className = 'pg-anime-badge';
           ab.type = 'button';
           ab.textContent = '📺 动漫';
-          ab.setAttribute('aria-label', '查看动漫�? + anime.zh + '》的资料');
+          ab.setAttribute('aria-label', '查看动漫《' + anime.zh + '》的资料');
           ab.addEventListener('click', function (ev) {
             ev.stopPropagation();
             openAnime(h, anime);
@@ -2408,7 +2408,7 @@ body.pg-anime-open{ overflow:hidden; }
         var play = document.createElement('span');
         play.className = 'pg-song-play';
         play.setAttribute('aria-hidden', 'true');
-        play.textContent = '�?;
+        play.textContent = '▶';
         acts.appendChild(play);
         song.appendChild(acts);
 
@@ -2417,25 +2417,25 @@ body.pg-anime-open{ overflow:hidden; }
           if (ht.src) {                                   /* 站内 R2 直链：点开即播 */
             var i = addTrack(ht);
             playIndex(i, true);
-            showToast('正在播放�? + (h.zh || h.label) + '�?);
+            showToast('正在播放《' + (h.zh || h.label) + '》');
             return;
           }
           if (!h.r2 && h.setId) {                         /* 镜像库有谱面：本站内直接播放 */
             var t0 = trackFromChip(h);
             var i0 = addTrack(t0);
             playIndex(i0, true);
-            showToast('正在播放�? + (h.zh || h.label) + '�?);
+            showToast('正在播放《' + (h.zh || h.label) + '》');
             return;
           }
           if (!h.r2 && h.nc) {                            /* 无直链：页面内嵌官方播放器（不跳转） */
             openNc(h);
             return;
           }
-          if (h.r2) {                                     /* 直链：直接进队播�?*/
+          if (h.r2) {                                     /* 直链：直接进队播放 */
             var t = trackFromChip(h);
             var i = addTrack(t);
             playIndex(i, true);
-            showToast('正在播放�? + (h.zh || h.label) + '�?);
+            showToast('正在播放《' + (h.zh || h.label) + '》');
           } else {                                        /* 无直链：自动挑镜像里最合适的一份直接播 */
             autoResolve(h);
           }
@@ -2449,7 +2449,7 @@ body.pg-anime-open{ overflow:hidden; }
       });
     });
     if (!visible) {
-      wrap.innerHTML = '<div class="pg-gtitle">没有找到匹配的曲�?/div>';
+      wrap.innerHTML = '<div class="pg-gtitle">没有找到匹配的曲目</div>';
     }
   }
 
@@ -2486,8 +2486,8 @@ body.pg-anime-open{ overflow:hidden; }
     });
   }
 
-  /* 自动取音频：先试上次命中的谱面包（本机缓存命中就秒开），否则搜镜像按相关度取前几名逐个试�?
-     目的是点歌即播，不再把关键词塞进 osu 搜索框等人手点�?*/
+  /* 自动取音频：先试上次命中的谱面包（本机缓存命中就秒开），否则搜镜像按相关度取前几名逐个试。
+     目的是点歌即播，不再把关键词塞进 osu 搜索框等人手点。 */
   var autoMap = loadJSON(LSSET, {});
   /* 站内预解析表：每首曲子已挑好的谱面包 id，点歌直接命中，不用再搜 */
   fetch('/music/setids.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; })
@@ -2502,13 +2502,13 @@ body.pg-anime-open{ overflow:hidden; }
     if (t.src) {                                       /* 已经有了就直接播 */
       var i0 = addTrack(t);
       playIndex(i0, true);
-      showToast('正在播放�? + (h.zh || h.label) + '�?);
+      showToast('正在播放《' + (h.zh || h.label) + '》');
       return;
     }
     var idx = addTrack(t);
     player.currentIndex = idx;
     persist();
-    showToast('正在取�? + (h.zh || h.label) + '》�?);
+    showToast('正在取《' + (h.zh || h.label) + '》…');
     (async function () {
       var cands = [];
       if (autoMap[h.label]) cands.push({ setId: autoMap[h.label], title: h.q || h.label, artist: h.artist || '' });
@@ -2535,7 +2535,7 @@ body.pg-anime-open{ overflow:hidden; }
     })();
   }
 
-  /* 内嵌官方播放器：在本站页面里播，不跳�?*/
+  /* 内嵌官方播放器：在本站页面里播，不跳转 */
   function openNc(h) {
     var box = $('ncbox'), fr = $('ncframe');
     if (!box || !fr) return;
@@ -2543,7 +2543,7 @@ body.pg-anime-open{ overflow:hidden; }
     fr.src = 'https://music.163.com/outchain/player?type=2&id=' + encodeURIComponent(h.nc) +
       '&auto=1&height=66';
     box.hidden = false;
-    showToast('在本页播放�? + (h.zh || h.label) + '�?);
+    showToast('在本页播放《' + (h.zh || h.label) + '》');
   }
   document.addEventListener('click', function (ev) {
     if (ev.target && ev.target.id === 'ncclose') {
@@ -2553,7 +2553,7 @@ body.pg-anime-open{ overflow:hidden; }
     }
   });
 
-  /* setids.json 里带上传�?R2 的直链后，这些曲子就不用再找镜像�?*/
+  /* setids.json 里带上传进 R2 的直链后，这些曲子就不用再找镜像了 */
   var hosted = {};
   (function loadHosted() {
     fetch('/music/setids.json', { cache: 'no-cache' })
@@ -2595,8 +2595,8 @@ body.pg-anime-open{ overflow:hidden; }
   queue.forEach(function (t) {
     var h = (t.nc && catalogCovers[String(t.nc)]) || (t.src && catalogSources[t.src]);
     if (!h) return;
-    /* 恢复队列时用当前 songs.js 回填元数据：否则 localStorage 里的旧快�?
-       会缺 lyrics/mv 等字段（修复前入队的歌永远显示无歌词�?*/
+    /* 恢复队列时用当前 songs.js 回填元数据：否则 localStorage 里的旧快照
+       会缺 lyrics/mv 等字段（修复前入队的歌永远显示无歌词） */
     ['cover', 'immersive', 'lyrics', 'mv', 'q', 'artist', 'zh'].forEach(function (k) {
       if (h[k] && t[k] !== h[k]) { t[k] = h[k]; coversChanged = true; }
     });
@@ -2607,18 +2607,18 @@ body.pg-anime-open{ overflow:hidden; }
   var idx = loadJSON(LSI, 0) | 0;
   if (queue.length) {
     if (idx < 0 || idx >= queue.length) idx = 0;
-    player.currentIndex = idx;      /* 恢复上次的歌，但不自动出声（[74]�?*/
+    player.currentIndex = idx;      /* 恢复上次的歌，但不自动出声（[74]） */
   }
 
-  /* 曲单在下一帧渲染，保证首屏骨架屏立即出现（[197]�?*/
+  /* 曲单在下一帧渲染，保证首屏骨架屏立即出现（[197]） */
   requestAnimationFrame(function () {
     renderCatalog();
     if (window.MFHRY_SONGS && window.MFHRY_SONGS.length) {
-      showToast('曲单已就�?);
+      showToast('曲单已就绪');
     }
   });
 
-  /* deep link ?track=N（[199]�?*/
+  /* deep link ?track=N（[199]） */
   (function deepLink() {
     var m = /[?&]track=(\d+)/.exec(location.search);
     if (!m) return;
@@ -2660,7 +2660,7 @@ body.pg-anime-open{ overflow:hidden; }
     }
   });
 
-  /* 音量持久�?*/
+  /* 音量持久化 */
   var saveVol = function () {
     try { localStorage.setItem(LSV, String(AP.Store.state.volume)); } catch (e) { }
   };
@@ -2669,13 +2669,13 @@ body.pg-anime-open{ overflow:hidden; }
     if (document.title.indexOf('·') > 0) return;
   });
 
-  /* 清理：页面卸载时停掉 Media Session �?observer（[212][213]�?*/
+  /* 清理：页面卸载时停掉 Media Session 与 observer（[212][213]） */
   window.addEventListener('pagehide', function () {
     themeMo.disconnect();
     try { player.pause(); } catch (e) { }
   });
 
-  /* 供其它页�?/ 调试调用（不产生 console 输出 [202]�?*/
+  /* 供其它页面 / 调试调用（不产生 console 输出 [202]） */
   window.__music = {
     queue: function () { return queue.slice(); },
     play: function (i) { playIndex(i, true); },
@@ -2686,7 +2686,7 @@ body.pg-anime-open{ overflow:hidden; }
 })();
 </script>
 <div id="ncbox" hidden>
-  <div class="nchead"><b id="nctitle">网易�?/b><span>官方播放�?/span><button class="ncx" id="ncclose" type="button" aria-label="关闭播放�?>�?/button></div>
+  <div class="nchead"><b id="nctitle">网易云</b><span>官方播放器</span><button class="ncx" id="ncclose" type="button" aria-label="关闭播放器">✕</button></div>
   <iframe id="ncframe" title="网易云官方播放器" loading="lazy" allow="autoplay; encrypted-media"></iframe>
 </div>
 <script>
@@ -2702,10 +2702,10 @@ body.pg-anime-open{ overflow:hidden; }
 
   function clamp(v) { return v < 0 ? 0 : v > 255 ? 255 : Math.round(v); }
 
-  /* 全屏背景 = 封面模糊(62% 亮度) + 暗角�?
-     固定定位层在部分移动�?WebView 里铺不到状态栏/手势栏区域，
-     �?<html> 画布能铺满整�?WebView 表面，因此这里把封面
-     压成 96px 的模糊小图（dataURL）铺�?html 上兜底�?*/
+  /* 全屏背景 = 封面模糊(62% 亮度) + 暗角。
+     固定定位层在部分移动端 WebView 里铺不到状态栏/手势栏区域，
+     但 <html> 画布能铺满整个 WebView 表面，因此这里把封面
+     压成 96px 的模糊小图（dataURL）铺到 html 上兜底。 */
   function backdrop(url, cb) {
     if (edgeCache[url] !== undefined) return cb(edgeCache[url]);
     var img = new Image();
@@ -2722,7 +2722,7 @@ body.pg-anime-open{ overflow:hidden; }
         ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, n, n);
         ctx.filter = 'none';
         var px = ctx.getImageData(0, 0, n, n).data;
-        /* 取四�?16x16 的平均色，作为状态栏主题�?*/
+        /* 取四角 16x16 的平均色，作为状态栏主题色 */
         var r = 0, g = 0, b = 0, c = 0;
         var corners = [[0, 0], [n - 16, 0], [0, n - 16], [n - 16, n - 16]];
         for (var k = 0; k < corners.length; k++) {
@@ -2744,7 +2744,7 @@ body.pg-anime-open{ overflow:hidden; }
     img.src = url;
   }
 
-  /* 封面缺失时退回封面主�?--pg-tint */
+  /* 封面缺失时退回封面主色 --pg-tint */
   function edgeFromTint() {
     var s = root.style.getPropertyValue('--pg-tint') || getComputedStyle(root).getPropertyValue('--pg-tint');
     var m = /(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)/.exec(s || '');
@@ -2757,7 +2757,7 @@ body.pg-anime-open{ overflow:hidden; }
   }
 
   function paintFs(c) {
-    if (meta) meta.setAttribute('content', c.color);   /* 状态栏/宿主工具栏跟着封面�?*/
+    if (meta) meta.setAttribute('content', c.color);   /* 状态栏/宿主工具栏跟着封面走 */
     htmlEl.style.backgroundColor = c.color;
     bodyEl.style.backgroundColor = c.color;
     htmlEl.style.backgroundImage = c.data
