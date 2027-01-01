@@ -391,18 +391,21 @@ export const onRequestPost = async ({ env, request }: any) => {
     const system = String(env.AI_SYSTEM || DEFAULT_SYSTEM);
     const started = Date.now();
     const wantWeb = body?.web !== false;
-    // 思考程度：深度推理（更多搜索结果 + 更大上限）vs 快速回答
-    const think = body?.think === 'low' || body?.think === 'high' ? body.think : 'mid';
-    const defaultMax = think === 'low' ? 1024 : think === 'high' ? 4096 : 2048;
+    // 思考程度（5 档）：minimal 极速 | low 快速 | mid 均衡 | high 深度 | xhigh 极限
+    const THINK_SET = ['minimal', 'low', 'mid', 'high', 'xhigh'];
+    const think = THINK_SET.includes(String(body?.think || '')) ? String(body.think) : 'mid';
+    const maxMap: Record<string, number> = { minimal: 768, low: 1024, mid: 2048, high: 4096, xhigh: 8192 };
+    const searchMap: Record<string, number> = { minimal: 4, low: 8, mid: 20, high: 45, xhigh: 60 };
+    const defaultMax = maxMap[think] ?? 2048;
     const maxTokens = Number(env.AI_MAX_TOKENS || defaultMax);
-    const searchLimit = think === 'low' ? 8 : think === 'high' ? 45 : 20;
+    const searchLimit = searchMap[think] ?? 20;
 
     // 模型选择：用户指定了具体模型 → 只用它（尊重选择，不竞速）；
     // 未指定（auto）→ 按思考程度选竞速池，谁先出内容用谁
     const chosen = typeof body?.model === 'string' && MODELS.some((m) => m.id === body.model)
       ? body.model
       : '';
-    const pool = think === 'low' ? FAST_POOL : think === 'high' ? HIGH_POOL : MID_POOL;
+    const pool = (think === 'minimal' || think === 'low') ? FAST_POOL : (think === 'high' || think === 'xhigh') ? HIGH_POOL : MID_POOL;
     const order = chosen
       ? [chosen]
       : [String(env.AI_MODEL || MODELS[0].id), ...pool.filter((id) => id !== String(env.AI_MODEL || MODELS[0].id))];
