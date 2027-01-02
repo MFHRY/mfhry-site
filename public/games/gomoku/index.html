@@ -2,156 +2,128 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>五子棋 · mfhry.store</title>
 <style>
-  :root{--bg:#0b0e11;--fg:#eaecef;--muted:#8b939c;--accent:#7fd1b0}
+  :root{
+    --bg:#090d12; --accent:#7fd1b0; --wood:#d9a96a; --wood2:#b88343;
+    --panel:rgba(15,23,32,.84); --border:rgba(148,163,184,.18); --text:#f1f5f9; --muted:#94a3b8;
+  }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-  .wrap{width:min(96vw,520px)}
-  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px;flex-wrap:wrap}
-  h1{font-size:22px}
-  .stat{background:#161d24;border-radius:10px;padding:6px 14px;font-size:14px;color:var(--muted)}
-  .stat b{color:var(--fg)}
-  .bar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
-  button{font:inherit;padding:7px 14px;border-radius:10px;border:1px solid #2a3540;background:#161d24;
-    color:var(--fg);cursor:pointer;font-size:13px}
-  button:hover{background:rgba(127,209,176,.12)}
-  button.on{border-color:var(--accent);color:var(--accent);background:rgba(127,209,176,.1)}
-  .bar .spacer{margin-left:auto}
-  .stage{position:relative;border-radius:14px;overflow:hidden;background:#1a1512}
-  canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-  .msg{margin-top:10px;font-size:13px;color:var(--muted);min-height:20px}
-  .msg b{color:var(--accent)}
-  .hint{margin-top:4px;font-size:12px;color:var(--muted)}
-  .back{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted);text-decoration:none}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#231c14 0%,var(--bg) 65%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:12px 10px 16px;overflow:hidden;user-select:none;gap:8px;
+  }
+  header{display:flex;align-items:center;gap:10px}
+  h1{color:#fff;font-size:20px;font-weight:750;letter-spacing:4px;text-indent:4px}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(127,209,176,.14);color:var(--accent);border:1px solid rgba(127,209,176,.3)}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 11px;border-radius:999px;font-size:12.5px;color:var(--muted)}
+  .pill b{color:var(--accent);margin-left:3px}
+  .seg{display:flex;gap:3px;background:var(--panel);border:1px solid var(--border);padding:3px;border-radius:999px}
+  .sbtn{font:inherit;font-size:12px;border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:999px;cursor:pointer}
+  .sbtn.on{background:rgba(127,209,176,.2);color:var(--accent);font-weight:650}
+  .ubtn{font:inherit;font-size:12px;border:1px solid var(--border);background:var(--panel);color:var(--text);padding:4px 11px;border-radius:999px;cursor:pointer}
+  .ubtn:disabled{opacity:.4;cursor:not-allowed}
+  .stage{position:relative;line-height:0}
+  canvas{
+    display:block;border-radius:14px;cursor:pointer;touch-action:manipulation;
+    box-shadow:0 20px 55px rgba(0,0,0,.6),inset 0 0 0 2px rgba(92,58,24,.5);
+  }
+  .overlay{
+    position:absolute;inset:0;background:rgba(6,10,15,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    display:flex;align-items:center;justify-content:center;border-radius:14px;line-height:1.45;
+  }
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(15,23,32,.94);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(86%,280px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .box h2{color:var(--accent);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#7fd1b0,#4cb893);color:#062119;
+    font:inherit;font-size:15px;font-weight:750;border:none;border-radius:12px;padding:10px 20px;cursor:pointer;
+  }
+  .hint{font-size:11.5px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>五子棋</h1>
-    <div class="stat">胜 <b id="win">0</b> · 负 <b id="lose">0</b></div>
+<header>
+  <h1>五子棋</h1>
+  <span class="badge">重制版</span>
+</header>
+<div class="bar">
+  <span class="pill" id="turnPill">黑棋先行</span>
+  <span class="pill">胜场<b id="wins">0</b></span>
+  <div class="seg" role="group" aria-label="对战模式">
+    <button class="sbtn on" type="button" data-m="ai" aria-pressed="true">人机</button>
+    <button class="sbtn" type="button" data-m="pvp" aria-pressed="false">双人</button>
   </div>
-  <div class="bar">
-    <button id="modeAi" class="on">人机</button>
-    <button id="modeTwo">双人</button>
-    <button id="undo">悔棋</button>
-    <button id="restart" class="spacer">重开</button>
-  </div>
-  <div class="stage"><canvas id="cv"></canvas></div>
-  <div class="msg" id="msg">你执黑先行，点棋盘落子</div>
-  <div class="hint">横、竖、斜任意方向连成五子即胜</div>
-  <a class="back" href="/games/">← 返回小游戏</a>
+  <button class="ubtn" type="button" id="undoBtn" disabled>↩ 悔棋</button>
 </div>
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div id="overlay" class="overlay hidden">
+    <div class="box">
+      <h2 id="ovTitle"></h2>
+      <p id="ovText"></p>
+      <button id="ovBtn" type="button">再来一局</button>
+    </div>
+  </div>
+</div>
+<p class="hint">点击交叉点落子 · 先连成五子者胜 · Z 悔棋 · R 重开</p>
+<a class="back" href="/games/">← 返回小游戏</a>
+
+<script src="/games/score.js"></script>
 <script>
 (() => {
+  'use strict';
   const N = 15;
-  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  const $msg = document.getElementById('msg');
-  const $win = document.getElementById('win');
-  const $lose = document.getElementById('lose');
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const turnPill = document.getElementById('turnPill');
+  const winsEl = document.getElementById('wins');
+  const undoBtn = document.getElementById('undoBtn');
+  const overlay = document.getElementById('overlay');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovText = document.getElementById('ovText');
+  const ovBtn = document.getElementById('ovBtn');
 
-  const EMPTY = 0, BLACK = 1, WHITE = 2;
-  const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
-
-  let board, turn, over, mode = 'ai', history = [], thinking = false, cell = 30, pad = 18, size = 480;
-  let gen = 0; // 重开后使旧的 AI 定时器失效
-  // 累计胜场统一读 mfhry_best_gomoku（回退旧 key，不写旧 key）
-  function getBest() {
-    try {
-      if (window.mfKit && window.mfKit.getBest) return window.mfKit.getBest('gomoku') || 0;
-      return +(localStorage.getItem('mfhry_best_gomoku') || localStorage.getItem('mfhry_gomoku_win') || 0) || 0;
-    } catch (e) { return 0; }
-  }
-  let winCount = getBest();
-  let loseCount = +(localStorage.getItem('mfhry_gomoku_lose') || 0);
-  $win.textContent = winCount;
-  $lose.textContent = loseCount;
+  let size = 450, pad = 22, step = 28, dpr = 1;
+  let board = [], history = [], turn = 1, mode = 'ai', over = false, winLine = null, thinking = false;
 
   function sfx(name) {
-    try { if (window.mfKit && window.mfKit.sfx) window.mfKit.sfx(name); } catch (e) {}
+    const k = window.mfKit;
+    if (k && typeof k.sfx === 'function') { try { k.sfx(name); } catch (e) {} }
   }
-
-  // ---------- 对局持久化 ----------
-  const SAVE_KEY = 'mfhry_gomoku_state';
-
-  function saveState() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ board, turn, over, history, mode }));
-    } catch (e) { /* 存储失败静默 */ }
+  function readWins() {
+    try { return +(localStorage.getItem('mfhry_best_gomoku') || localStorage.getItem('mfhry_gomoku_win') || 0) || 0; } catch (e) { return 0; }
   }
-
-  function clearSaved() {
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* 忽略 */ }
-  }
-
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return false;
-      const s = JSON.parse(raw);
-      // 校验结构，版本不符/损坏则回退新局
-      if (!s || !Array.isArray(s.board) || s.board.length !== N) return false;
-      for (let i = 0; i < N; i++) {
-        if (!Array.isArray(s.board[i]) || s.board[i].length !== N) return false;
-        for (let j = 0; j < N; j++) {
-          const v = s.board[i][j];
-          if (v !== EMPTY && v !== BLACK && v !== WHITE) return false;
-        }
-      }
-      if (s.turn !== BLACK && s.turn !== WHITE) return false;
-      if (typeof s.over !== 'boolean') return false;
-      if (s.mode !== 'ai' && s.mode !== 'two') return false;
-      if (!Array.isArray(s.history)) return false;
-      for (const h of s.history) {
-        if (!h || typeof h.x !== 'number' || typeof h.y !== 'number' ||
-            (h.who !== BLACK && h.who !== WHITE)) return false;
-      }
-
-      board = s.board;
-      turn = s.turn;
-      over = s.over;
-      history = s.history;
-      mode = s.mode;
-      thinking = false;
-      document.getElementById('modeAi').classList.toggle('on', mode === 'ai');
-      document.getElementById('modeTwo').classList.toggle('on', mode === 'two');
-
-      const last = history[history.length - 1];
-      if (over) {
-        if (mode === 'ai') {
-          $msg.innerHTML = (last && last.who === BLACK) ? '<b>你赢了</b> · 五子连珠' : '<b>电脑赢了</b> · 再来一局？';
-        } else {
-          const w = last ? last.who : BLACK;
-          $msg.innerHTML = (w === BLACK ? '<b>黑棋</b>' : '<b>白棋</b>') + ' 获胜';
-        }
-      } else if (mode === 'ai' && turn === WHITE) {
-        $msg.textContent = '电脑思考中…';
-      } else if (mode === 'ai') {
-        $msg.textContent = '你的回合';
-      } else {
-        $msg.textContent = turn === BLACK ? '黑棋回合' : '白棋回合';
-      }
-
-      if (over) clearSaved();
-      draw();
-      // 恢复时若轮到 AI，继续思考
-      if (!over && mode === 'ai' && turn === WHITE) aiMove();
-      return true;
-    } catch (e) {
-      return false;
-    }
+  function addWin() {
+    const w = readWins() + 1;
+    try { localStorage.setItem('mfhry_best_gomoku', String(w)); } catch (e) {}
+    winsEl.textContent = w;
+    if (window.mfhryScore) window.mfhryScore('gomoku', w);
+    try { if (window.mfKit) { window.mfKit.setScore(w); window.mfKit.gameOver(); } } catch (e) {}
   }
 
   function fit() {
-    const w = cv.parentElement.clientWidth;
-    size = w;
-    cell = (size - pad * 2) / (N - 1);
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = size * dpr;
-    cv.height = size * dpr;
+    const availW = document.documentElement.clientWidth - 20;
+    const availH = window.innerHeight - 190;
+    size = Math.max(280, Math.min(480, Math.min(availW, availH)));
+    pad = Math.round(size * 0.055);
+    step = (size - pad * 2) / (N - 1);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(size * dpr);
+    cv.height = Math.round(size * dpr);
     cv.style.width = size + 'px';
     cv.style.height = size + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -159,234 +131,204 @@
   }
 
   function reset() {
-    gen++;
-    board = Array.from({ length: N }, () => Array(N).fill(EMPTY));
-    turn = BLACK; over = false; history = []; thinking = false;
-    clearSaved();
-    $msg.textContent = mode === 'ai' ? '你执黑先行，点棋盘落子' : '黑棋先行';
+    board = Array.from({ length: N }, () => Array(N).fill(0));
+    history = [];
+    turn = 1;
+    over = false;
+    winLine = null;
+    thinking = false;
+    overlay.classList.add('hidden');
+    winsEl.textContent = readWins();
+    updateUI();
     draw();
   }
 
-  const inBoard = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
+  function updateUI() {
+    turnPill.textContent = over ? '本局结束' : turn === 1 ? '轮到 黑棋 ●' : '轮到 白棋 ○';
+    undoBtn.disabled = history.length === 0 || over || thinking;
+  }
 
-  function wins(x, y, who) {
-    for (const [dx, dy] of DIRS) {
-      let count = 1;
+  function checkWin(r, c, p) {
+    const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+    for (const [dr, dc] of dirs) {
+      const line = [[r, c]];
       for (const s of [1, -1]) {
-        let step = 1;
-        while (true) {
-          const nx = x + dx * step * s, ny = y + dy * step * s;
-          if (!inBoard(nx, ny) || board[ny][nx] !== who) break;
-          count++; step++;
+        let nr = r + dr * s, nc = c + dc * s;
+        while (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === p) {
+          line.push([nr, nc]);
+          nr += dr * s; nc += dc * s;
         }
       }
-      if (count >= 5) return true;
+      if (line.length >= 5) return line;
     }
-    return false;
+    return null;
   }
 
-  function place(x, y, who) {
-    board[y][x] = who;
-    history.push({ x, y, who });
-    sfx('move');
-    draw();
-    return wins(x, y, who);
-  }
-
-  function endGame(winner) {
-    over = true;
-    gen++;
-    clearSaved();
-    if (mode === 'ai') {
-      if (winner === BLACK) {
-        const prev = getBest();
-        winCount++;
-        // 本站无五子棋榜：mfhryScore 包装只记本机最佳（累计胜场越大越好）
-        try { if (window.mfhryScore) window.mfhryScore('gomoku', winCount); } catch (e) {}
-        if (winCount <= prev) sfx('win'); // 新纪录时 kit 包装会播 win，避免双重音效
-        $msg.innerHTML = '<b>你赢了</b> · 五子连珠';
-      } else {
-        loseCount++;
-        try { localStorage.setItem('mfhry_gomoku_lose', loseCount); } catch (e) {}
-        try { if (window.mfKit) window.mfKit.gameOver(); } catch (e) {}
-        $msg.innerHTML = '<b>电脑赢了</b> · 再来一局？';
+  function scorePoint(r, c, p) {
+    const dirs = [[1,0],[0,1],[1,1],[1,-1]];
+    let total = 0;
+    for (const [dr, dc] of dirs) {
+      let count = 1, open = 0;
+      for (const s of [1, -1]) {
+        let nr = r + dr * s, nc = c + dc * s;
+        while (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === p) {
+          count++; nr += dr * s; nc += dc * s;
+        }
+        if (nr >= 0 && nr < N && nc >= 0 && nc < N && board[nr][nc] === 0) open++;
       }
-      $win.textContent = winCount;
-      $lose.textContent = loseCount;
-    } else {
-      if (winner === BLACK || winner === WHITE) sfx('win');
-      $msg.innerHTML = (winner === BLACK ? '<b>黑棋</b>' : '<b>白棋</b>') + ' 获胜';
+      if (count >= 5) total += 100000;
+      else if (count === 4 && open === 2) total += 12000;
+      else if (count === 4 && open === 1) total += 2500;
+      else if (count === 3 && open === 2) total += 1400;
+      else if (count === 3 && open === 1) total += 220;
+      else if (count === 2 && open === 2) total += 90;
+      else if (count === 2 && open === 1) total += 16;
     }
+    return total;
+  }
+
+  function aiMove() {
+    let bestPt = null, bestScore = -1;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (board[r][c] !== 0) continue;
+        const atk = scorePoint(r, c, 2);
+        const def = scorePoint(r, c, 1);
+        const center = 14 - (Math.abs(r - 7) + Math.abs(c - 7));
+        const val = atk * 1.1 + def + center * 0.6;
+        if (val > bestScore) { bestScore = val; bestPt = [r, c]; }
+      }
+    }
+    thinking = false;
+    if (bestPt) place(bestPt[0], bestPt[1]);
+  }
+
+  function place(r, c) {
+    if (over || board[r][c] !== 0) return;
+    board[r][c] = turn;
+    history.push([r, c, turn]);
+    sfx('click');
+    const line = checkWin(r, c, turn);
+    if (line) {
+      over = true;
+      winLine = line;
+      draw();
+      updateUI();
+      if (mode === 'ai' && turn === 1) addWin();
+      sfx(turn === 1 ? 'win' : 'fail');
+      ovTitle.textContent = turn === 1 ? '黑棋获胜！' : '白棋获胜！';
+      ovText.textContent = mode === 'ai' && turn === 1 ? `累计胜场 ${readWins()}` : '精彩对局，再来一盘？';
+      overlay.classList.remove('hidden');
+      return;
+    }
+    turn = turn === 1 ? 2 : 1;
+    updateUI();
+    draw();
+    if (mode === 'ai' && turn === 2 && !over) {
+      thinking = true;
+      updateUI();
+      setTimeout(aiMove, 220);
+    }
+  }
+
+  function undo() {
+    if (!history.length || over || thinking) return;
+    const steps = mode === 'ai' && history.length >= 2 ? 2 : 1;
+    for (let i = 0; i < steps; i++) {
+      const last = history.pop();
+      if (last) { board[last[0]][last[1]] = 0; turn = last[2]; }
+    }
+    sfx('flip');
+    updateUI();
+    draw();
   }
 
   function draw() {
-    // 木纹底
     const g = ctx.createLinearGradient(0, 0, size, size);
-    g.addColorStop(0, '#241c16');
-    g.addColorStop(1, '#1a1512');
+    g.addColorStop(0, '#deb373'); g.addColorStop(1, '#b98344');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = 'rgba(200,180,150,.22)';
+    ctx.strokeStyle = 'rgba(56,34,12,.72)';
     ctx.lineWidth = 1;
     for (let i = 0; i < N; i++) {
-      const p = pad + i * cell;
+      const p = pad + i * step;
       ctx.beginPath(); ctx.moveTo(pad, p); ctx.lineTo(size - pad, p); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(p, pad); ctx.lineTo(p, size - pad); ctx.stroke();
     }
 
     // 星位
-    ctx.fillStyle = 'rgba(200,180,150,.5)';
-    for (const [x, y] of [[3, 3], [11, 3], [3, 11], [11, 11], [7, 7]]) {
-      ctx.beginPath();
-      ctx.arc(pad + x * cell, pad + y * cell, Math.max(2, cell * 0.08), 0, Math.PI * 2);
-      ctx.fill();
+    for (const [r, c] of [[3,3],[3,11],[7,7],[11,3],[11,11]]) {
+      ctx.fillStyle = '#472b0f';
+      ctx.beginPath(); ctx.arc(pad + c * step, pad + r * step, 3.2, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 棋子
-    const r = cell * 0.44;
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const v = board[y][x];
-      if (!v) continue;
-      const cx = pad + x * cell, cy = pad + y * cell;
-      const grad = ctx.createRadialGradient(cx - r * .35, cy - r * .35, r * .15, cx, cy, r);
-      if (v === BLACK) { grad.addColorStop(0, '#5a626b'); grad.addColorStop(1, '#0d1117'); }
-      else { grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#b9c3cc'); }
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // 最后一手标记
     const last = history[history.length - 1];
-    if (last) {
-      ctx.strokeStyle = '#e57b6b';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(pad + last.x * cell, pad + last.y * cell, r * 0.4, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  }
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = board[r][c];
+        if (!v) continue;
+        const x = pad + c * step, y = pad + r * step, sr = step * 0.43;
+        ctx.fillStyle = 'rgba(0,0,0,.28)';
+        ctx.beginPath(); ctx.arc(x + 1.5, y + 2, sr, 0, Math.PI * 2); ctx.fill();
 
-  // ---------- AI ----------
-  function evaluate(x, y, who) {
-    let score = 0;
-    for (const [dx, dy] of DIRS) {
-      for (let off = -4; off <= 0; off++) {
-        let own = 0, opp = 0, ok = true;
-        for (let i = 0; i < 5; i++) {
-          const nx = x + (off + i) * dx, ny = y + (off + i) * dy;
-          if (!inBoard(nx, ny)) { ok = false; break; }
-          const v = board[ny][nx];
-          if (v === who) own++;
-          else if (v !== EMPTY) opp++;
+        const sg = ctx.createRadialGradient(x - sr * 0.3, y - sr * 0.3, sr * 0.1, x, y, sr);
+        if (v === 1) { sg.addColorStop(0, '#52525b'); sg.addColorStop(1, '#09090b'); }
+        else { sg.addColorStop(0, '#ffffff'); sg.addColorStop(1, '#cbd5e1'); }
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(x, y, sr, 0, Math.PI * 2); ctx.fill();
+
+        if (last && last[0] === r && last[1] === c) {
+          ctx.strokeStyle = v === 1 ? '#7fd1b0' : '#ef4444';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, sr * 0.42, 0, Math.PI * 2); ctx.stroke();
         }
-        if (!ok || opp) continue;
-        if (own >= 4) score += 1000000;
-        else if (own === 3) score += 6000;
-        else if (own === 2) score += 400;
-        else if (own === 1) score += 25;
       }
     }
-    return score;
-  }
 
-  function candidates() {
-    const out = [];
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if (board[y][x] !== EMPTY) continue;
-      let near = false;
-      for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2; dx++) {
-        const nx = x + dx, ny = y + dy;
-        if (inBoard(nx, ny) && board[ny][nx] !== EMPTY) { near = true; break; }
+    if (winLine) {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      for (const [r, c] of winLine) {
+        ctx.beginPath(); ctx.arc(pad + c * step, pad + r * step, step * 0.22, 0, Math.PI * 2); ctx.stroke();
       }
-      if (near) out.push({ x, y });
     }
-    if (!out.length) out.push({ x: (N >> 1), y: (N >> 1) });
-    return out;
   }
 
-  function aiMove() {
-    thinking = true;
-    const myGen = gen;
-    $msg.textContent = '电脑思考中…';
-    setTimeout(() => {
-      if (myGen !== gen) return; // 已重开/已结束，丢弃本次思考
-      let bestScore = -1, best = null;
-      for (const c of candidates()) {
-        const attack = evaluate(c.x, c.y, WHITE);
-        const defend = evaluate(c.x, c.y, BLACK);
-        const center = 10 - (Math.abs(c.x - 7) + Math.abs(c.y - 7));
-        const s = attack + defend * 0.9 + center;
-        if (s > bestScore) { bestScore = s; best = c; }
-      }
-      thinking = false;
-      if (!best || over) return;
-      if (place(best.x, best.y, WHITE)) endGame(WHITE);
-      else {
-        turn = BLACK;
-        $msg.textContent = '你的回合';
-        saveState();
-      }
-    }, 180);
-  }
-
-  // ---------- 交互 ----------
-  function clickAt(px, py) {
-    const x = Math.round((px - pad) / cell);
-    const y = Math.round((py - pad) / cell);
-    if (!inBoard(x, y) || board[y][x] !== EMPTY) return;
+  cv.addEventListener('click', (e) => {
     if (over || thinking) return;
-    if (mode === 'ai' && turn !== BLACK) return;
-
-    if (place(x, y, turn)) { endGame(turn); return; }
-    if (mode === 'ai') { turn = WHITE; aiMove(); }
-    else { turn = turn === BLACK ? WHITE : BLACK; $msg.textContent = turn === BLACK ? '黑棋回合' : '白棋回合'; }
-    saveState();
-  }
-
-  cv.addEventListener('pointerup', (e) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    const r = cv.getBoundingClientRect();
-    clickAt(e.clientX - r.left, e.clientY - r.top);
+    const rect = cv.getBoundingClientRect();
+    const c = Math.round(((e.clientX - rect.left) - pad) / step);
+    const r = Math.round(((e.clientY - rect.top) - pad) / step);
+    if (r >= 0 && r < N && c >= 0 && c < N) place(r, c);
   });
 
-  document.getElementById('undo').addEventListener('click', () => {
-    if (!history.length || thinking) return;
-    const back = mode === 'ai' && history.length >= 2 ? 2 : 1;
-    for (let i = 0; i < back; i++) {
-      const last = history.pop();
-      if (!last) break;
-      board[last.y][last.x] = EMPTY;
-    }
-    over = false;
-    turn = BLACK;
-    $msg.textContent = mode === 'ai' ? '你的回合' : '黑棋回合';
-    draw();
-    saveState();
+  document.querySelectorAll('.sbtn[data-m]').forEach((b) => {
+    b.addEventListener('click', () => {
+      mode = b.dataset.m;
+      document.querySelectorAll('.sbtn[data-m]').forEach((x) => {
+        const on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', String(on));
+      });
+      reset();
+    });
   });
 
-  const setMode = (m) => {
-    mode = m;
-    document.getElementById('modeAi').classList.toggle('on', m === 'ai');
-    document.getElementById('modeTwo').classList.toggle('on', m === 'two');
-    reset();
-  };
-  document.getElementById('modeAi').addEventListener('click', () => setMode('ai'));
-  document.getElementById('modeTwo').addEventListener('click', () => setMode('two'));
-  document.getElementById('restart').addEventListener('click', reset);
+  undoBtn.addEventListener('click', undo);
+  ovBtn.addEventListener('click', reset);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'z' || e.key === 'Z') undo();
+    if (e.key === 'r' || e.key === 'R') reset();
+  });
+  window.addEventListener('resize', fit);
   window.mfRestart = reset;
 
-  window.addEventListener('resize', fit);
-  window.addEventListener('load', () => {
-    winCount = getBest();
-    $win.textContent = winCount;
-  }); // kit 加载完再按统一 key 刷新一次
-
-  if (!loadState()) reset();
   fit();
+  reset();
 })();
 </script>
 <script src="/games/kit.js"></script>
-<script src="/errlog.js"></script>
 </body>
 </html>

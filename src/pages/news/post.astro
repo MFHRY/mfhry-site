@@ -84,26 +84,38 @@ import Base from '../../layouts/Base.astro';
     });
 
     async function load() {
-      const data = await (await fetch('/api/news', { cache: 'no-store' })).json();
-      listEl.innerHTML = (data.news || [])
-        .map(
-          (n) =>
-            '<article class="newscard"><header><span class="ntitle">' + esc(n.title) + '</span><time>' + esc(fmt(n.created_at)) + '</time></header>' +
-            '<div class="nbody">' + esc(n.body || '').replace(/\n/g, '<br>') + '</div>' +
-            '<div class="muted" style="font-size:12px;margin-top:6px">' +
-            (n.images || []).length + ' 张图' + (n.video ? ' · 有视频链接' : '') +
-            '</div>' +
-            '<button class="del" data-id="' + n.id + '">删除</button></article>'
-        )
-        .join('');
-      listEl.querySelectorAll('.del').forEach((b) =>
-        b.addEventListener('click', async () => {
-          if (!confirm('删除这条新闻？')) return;
-          const r = await fetch('/api/news/' + b.dataset.id, { method: 'DELETE', headers: { 'x-admin-key': keyEl.value.trim() } });
-          if (!r.ok) { alert((await r.json()).error || '删除失败'); return; }
-          load();
-        })
-      );
+      try {
+        const res = await fetch('/api/news', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json().catch(() => ({}));
+        listEl.innerHTML = (data.news || [])
+          .map(
+            (n) =>
+              '<article class="newscard"><header><span class="ntitle">' + esc(n.title) + '</span><time>' + esc(fmt(n.created_at)) + '</time></header>' +
+              '<div class="nbody">' + esc(n.body || '').replace(/\n/g, '<br>') + '</div>' +
+              '<div class="muted" style="font-size:12px;margin-top:6px">' +
+              (n.images || []).length + ' 张图' + (n.video ? ' · 有视频链接' : '') +
+              '</div>' +
+              '<button type="button" class="del" data-id="' + n.id + '">删除</button></article>'
+          )
+          .join('');
+        listEl.querySelectorAll('.del').forEach((b) =>
+          b.addEventListener('click', async () => {
+            if (!confirm('删除这条新闻？')) return;
+            try {
+              const r = await fetch('/api/news/' + b.dataset.id, { method: 'DELETE', headers: { 'x-admin-key': keyEl.value.trim() } });
+              if (!r.ok) {
+                const err = await r.json().catch(() => ({}));
+                alert(err.error || '删除失败（HTTP ' + r.status + '）');
+                return;
+              }
+              load();
+            } catch (e) { alert('网络错误'); }
+          })
+        );
+      } catch (e) {
+        listEl.innerHTML = '<p class="muted">列表加载失败：' + esc(e.message) + '</p>';
+      }
     }
 
     sendEl.addEventListener('click', async () => {
@@ -118,8 +130,8 @@ import Base from '../../layouts/Base.astro';
           headers: { 'content-type': 'application/json', 'x-admin-key': key },
           body: JSON.stringify({ key, title: titleEl.value.trim(), body: bodyEl.value.trim(), video: videoEl.value.trim(), x: xEl.value.trim(), images }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || '发布失败');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || '发布失败（HTTP ' + res.status + '）');
         localStorage.setItem('mfhry_admin', key);
         titleEl.value = ''; bodyEl.value = ''; videoEl.value = ''; xEl.value = '';
         images = []; renderPreview(); hintEl.textContent = '已发布';

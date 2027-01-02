@@ -3,3 +3,13 @@ node_modules/
 .wrangler/
 .astro/
 dist/
+
+# 本地辅助脚本（不入库）
+filter_tmp.bat
+filter_tmp.ps1
+push.bat
+
+# R2 已镜像的 AIZO 媒体原件（保留本地副本，不入库）
+public/music/aizo-op.mp3
+public/music/cover-aizo.jpg
+public/music/aizo-op-lyrics.json

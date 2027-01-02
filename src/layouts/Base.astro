@@ -16,6 +16,7 @@ const pageTitle = `${title} · ${site.name}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <link rel="alternate" type="application/rss+xml" title="mfhry.store" href="/rss.xml" />
@@ -29,6 +30,7 @@ const pageTitle = `${title} · ${site.name}`;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
@@ -106,11 +108,13 @@ const pageTitle = `${title} · ${site.name}`;
         }
         window.mfhryLog = send;
         window.addEventListener('error', function (e) {
+          var msg = String(e.message || '');
+          if (msg.indexOf('ResizeObserver loop') !== -1) return;
           var t = e.target;
           if (t && t !== window && t.tagName && !/^(SCRIPT|IMG|LINK|VIDEO|AUDIO|SOURCE)$/.test(t.tagName)) return;
           send({
             kind: 'error',
-            msg: e.message || ('resource: ' + ((t && (t.src || t.href)) || '')),
+            msg: msg || ('resource: ' + ((t && (t.src || t.href)) || '')),
             src: e.filename || '',
             line: e.lineno || 0,
             col: e.colno || 0,

@@ -99,8 +99,8 @@ import Base from '../layouts/Base.astro';
           credentials: 'same-origin',
           body: JSON.stringify({ action: mode, identifier: $('identifier').value.trim(), email: $('email').value.trim(), password: $('password').value }),
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || '操作失败');
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || '操作失败（HTTP ' + response.status + '）');
         storage.set('mfhry_account', data.user.username);
         $('password').value = '';
         showUser(data.user);

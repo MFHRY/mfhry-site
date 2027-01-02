@@ -295,6 +295,81 @@
     :host([fs]) .ap-times{ color:rgba(245,245,247,.55); }
 
     :host([fs]) .ap-status:empty{ display:none; }
+    /* 桌面宽屏全屏：封面与歌名移到左列居中放大，进度条与控制栏留在底部居中横排 */
+    @media (min-width:900px) and (min-height:561px){
+      :host([fs]){
+        display:flex;
+        width:100%;
+        height:100%;
+        pointer-events:none;
+      }
+      :host([fs]) .ap-card{
+        flex:1 1 auto;
+        width:100%;
+        height:100%;
+        max-width:none;
+        margin:0;
+        padding:0;
+        display:flex;
+        flex-direction:column;
+        pointer-events:none;
+      }
+      :host([fs]) .ap-body{
+        flex:1 1 auto;
+        width:100%;
+        height:100%;
+        display:grid;
+        grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows:minmax(0, 1fr) auto auto auto auto;
+        column-gap:clamp(16px, 2.4vw, 36px);
+        row-gap:6px;
+        align-items:end;
+        pointer-events:none;
+      }
+      :host([fs]) .ap-head{
+        grid-column:1;
+        grid-row:1;
+        align-self:center;
+        justify-self:center;
+        width:100%;
+        max-width:500px;
+        padding:8px 12px;
+        box-sizing:border-box;
+        gap:14px;
+        pointer-events:auto;
+      }
+      :host([fs]) .ap-art{
+        width:clamp(240px, min(30vw, 46vh), 420px);
+        height:clamp(240px, min(30vw, 46vh), 420px);
+        border-radius:24px;
+        box-shadow:0 26px 64px rgba(0,0,0,.54), 0 0 0 1px rgba(255,255,255,.10) inset;
+      }
+      :host([fs]) .ap-title{
+        font-size:clamp(20px, 1.8vw, 26px);
+        line-height:1.28;
+      }
+      :host([fs]) .ap-artist{
+        font-size:clamp(13px, 1.05vw, 15px);
+      }
+      :host([fs]) .ap-seekwrap,
+      :host([fs]) .ap-controls,
+      :host([fs]) .ap-status,
+      :host([fs]) .ap-plist{
+        grid-column:1 / -1;
+        width:min(1160px, calc(100% - 32px));
+        max-width:100%;
+        justify-self:center;
+        pointer-events:auto;
+      }
+      :host([fs]) .ap-seekwrap{ grid-row:2; }
+      :host([fs]) .ap-controls{
+        grid-row:3;
+        gap:4px 12px;
+        row-gap:4px;
+      }
+      :host([fs]) .ap-status{ grid-row:4; }
+      :host([fs]) .ap-plist{ grid-row:5; }
+    }
 
     /* 全屏（[136]–[150]） */
     :host(:fullscreen){ background:transparent; }

@@ -356,7 +356,7 @@ import Base from '../layouts/Base.astro';
       if (!file) return;
       try {
         cover = await compress(file);
-        prevEl.innerHTML = '<span class="thumb"><img src="' + cover + '" alt="" /><button type="button" id="rmcover">×</button></span>';
+        prevEl.innerHTML = '<span class="thumb"><img src="' + cover + '" alt="封面预览" /><button type="button" id="rmcover" aria-label="移除封面">×</button></span>';
         hintEl.textContent = '已选封面';
         $('rmcover').addEventListener('click', () => { cover = ''; prevEl.innerHTML = ''; hintEl.textContent = '封面可选（不填就用播放图标代替）'; });
       } catch (e) {
@@ -373,7 +373,7 @@ import Base from '../layouts/Base.astro';
 
     function showCoverPreview() {
       if (!cover) { prevEl.innerHTML = ''; return; }
-      prevEl.innerHTML = '<span class="thumb"><img src="' + cover + '" alt="" /><button type="button" id="rmcover">×</button></span>';
+      prevEl.innerHTML = '<span class="thumb"><img src="' + cover + '" alt="封面预览" /><button type="button" id="rmcover" aria-label="移除封面">×</button></span>';
       $('rmcover').addEventListener('click', () => {
         cover = '';
         prevEl.innerHTML = '';

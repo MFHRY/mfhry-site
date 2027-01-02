@@ -50,39 +50,41 @@
     }
     .ap-lybox::-webkit-scrollbar{ width:0; height:0; display:none; }
     .ap-lyinner{
-      display:flex; flex-direction:column; gap:clamp(10px,2.2vh,26px);
+      display:flex; flex-direction:column; gap:clamp(10px,2.2vh,24px);
       /* 上下留白≈半个容器高：当前行能滚到正中，与全屏字幕同构 */
-      padding:150px 0;
+      padding:170px 0;
       /* 只用 transform 滚动，不触发重排（[87][92][208]） */
       will-change:transform;
-      transition:transform 360ms var(--ap-ease);         /* 合成器线程跑动画，主线程忙也不抖 */
+      transition:transform 420ms cubic-bezier(.22,1,.36,1);   /* 合成器线程跑动画，丝滑减速 */
     }
-    /* 非全屏与全屏同一套字幕排版：字号/行高/景深/阴影全对齐，只换主题色变量 */
+    /* 用 GPU transform:scale 代替 font-size 过渡：彻底避免每帧重排导致的卡顿和 ResizeObserver 抖动 */
     .ap-line{
-      font-size:clamp(16px,2.1vw,24px); line-height:1.45; letter-spacing:0.005em;
+      font-size:clamp(16px,2.1vw,22px); line-height:1.45; letter-spacing:0.005em;
       color:var(--ap-text-2); opacity:.62;
       text-align:center; cursor:pointer;
-      padding:2px 6px;
+      padding:4px 8%;
       text-wrap:balance;
-      transition:color 520ms var(--ap-ease),
-                 opacity 520ms var(--ap-ease),
-                 font-size 520ms var(--ap-ease);
+      transform:scale(1); transform-origin:center center;
+      transition:color 360ms var(--ap-ease),
+                 opacity 360ms var(--ap-ease),
+                 transform 360ms cubic-bezier(.22,1,.36,1);
+      will-change:transform, opacity;
       word-break:break-word;                                     /* [84] 长行不撑破 */
     }
     .ap-line:hover{ opacity:.9; }
-    .ap-line .ap-zh{ font-size:clamp(14px,1.7vw,20px); opacity:.78; }
+    .ap-line .ap-zh{ font-size:clamp(13px,1.6vw,18px); opacity:.78; }
     /* 景深：离当前行越远越淡，与全屏同参数 */
     .ap-line[data-dist="0"]{ opacity:1; }
     .ap-line[data-dist="1"]{ opacity:.46; }
     .ap-line[data-dist="2"]{ opacity:.30; }
     .ap-line[data-dist="3"]{ opacity:.20; }
     .ap-line.ap-cur{
-      font-size:clamp(22px,3.1vw,34px);
       font-weight:650; letter-spacing:-0.012em;
-      line-height:1.34; color:var(--ap-text); opacity:1;
+      color:var(--ap-text); opacity:1;
+      transform:scale(1.16);
       text-shadow:0 2px 20px rgba(0,0,0,.25);
     }
-    .ap-line.ap-cur .ap-zh{ font-size:clamp(18px,2.5vw,28px); color:var(--ap-text-2); opacity:1; }
+    .ap-line.ap-cur .ap-zh{ color:var(--ap-text-2); opacity:1; }
     /* 空状态不与真实歌词互抢布局（[82]） */
     .ap-lyempty{ padding:var(--ap-space-7) var(--ap-space-4);
       text-align:center; color:var(--ap-text-2); font-size:13px; }
@@ -97,7 +99,7 @@
     }
     @container (max-width:340px){
       .ap-line{ font-size:14px; }
-      .ap-line.ap-cur{ font-size:16px; }
+      .ap-line.ap-cur{ transform:scale(1.08); }
     }
 
     /* ------------------------------------------------------------------
@@ -131,12 +133,13 @@
     }
     :host([fs]) .ap-lyinner{
       width:100%; padding:34vh 0;
-      gap:clamp(10px, 2.2vh, 26px);                  /* 行距随屏高呼吸 */
+      gap:clamp(12px, 2.4vh, 28px);                  /* 行距随屏高呼吸 */
     }
     :host([fs]) .ap-line{
-      font-size:clamp(16px,2.1vw,24px); line-height:1.45;
+      font-size:clamp(17px,2.1vw,24px); line-height:1.45;
       letter-spacing:0.005em;
       color:#e8e8ed; opacity:.62;
+      padding:4px 9%;
       text-wrap:balance;                             /* 长句折行更匀 */
       text-shadow:0 1px 12px rgba(0,0,0,.35);        /* 压在模糊背景上也可读 */
     }
@@ -147,15 +150,22 @@
     :host([fs]) .ap-line[data-dist="3"]{ opacity:.20; }
     :host([fs]) .ap-line .ap-zh{ font-size:clamp(14px,1.7vw,20px); opacity:.78; }
     :host([fs]) .ap-line.ap-cur{
-      font-size:clamp(22px,3.1vw,34px);              /* 当前行放大，演员字幕感 */
       font-weight:650; letter-spacing:-0.012em;
-      line-height:1.34; color:#fff; opacity:1;
+      color:#fff; opacity:1;
+      transform:scale(1.18);
       text-shadow:0 2px 20px rgba(0,0,0,.45);
     }
     :host([fs]) .ap-line.ap-cur .ap-zh{
-      font-size:clamp(18px,2.5vw,28px); color:#e5e5ea; opacity:1;
+      color:#e5e5ea; opacity:1;
     }
     :host([fs]) .ap-lyempty{ color:#98989d; padding:40vh 0; font-size:clamp(14px,1.8vw,18px); }
+    @media (min-width:900px) and (min-height:561px){
+      :host([fs]) .ap-card{ padding:0 clamp(12px, 2vw, 36px); }
+      :host([fs]) .ap-lyinner{ padding:32vh 0; }
+      :host([fs]) .ap-line{ font-size:clamp(17px, 1.75vw, 23px); }
+      :host([fs]) .ap-line .ap-zh{ font-size:clamp(14px, 1.4vw, 19px); }
+      :host([fs]) .ap-line.ap-cur{ transform:scale(1.16); }
+    }
     @media (prefers-reduced-motion:reduce){
       :host([fs]) .ap-lyinner{ transition:none; }
     }
@@ -248,19 +258,21 @@
       inner.addEventListener('click', onClick);
       this._onCleanup(function () { inner.removeEventListener('click', onClick); });
 
-      /* 位置缓存：容器尺寸变化时重算（不进 timeupdate 路径）[214] */
+      /* 位置缓存：容器尺寸变化时用 rAF 节流重算，避免抖动和多次强制回流 */
+      this._roRaf = 0;
       this._ro = new ResizeObserver(function () {
-        self._measure();
-        /* 尺寸变化后按当前播放时间重新对齐，避免滚动目标用的是旧高度 */
-        self._sync(AP.Store.state.time, true);
+        if (self._roRaf) return;
+        self._roRaf = requestAnimationFrame(function () {
+          self._roRaf = 0;
+          self._measure();
+          self._sync(AP.Store.state.time, true);
+        });
       });
       this._ro.observe(box);
-      /* 内容层也要观察：字体异步加载、长句折行都会改变各行的 offsetTop，
-         只观察外层容器的话滚动目标会一直用旧位置 */
-      try { this._ro.observe(this._q('inner')); } catch (e) { }
-      this._onCleanup(function () { self._ro.disconnect(); });
       this._onCleanup(function () {
-
+        if (self._roRaf) cancelAnimationFrame(self._roRaf);
+        self._roRaf = 0;
+        self._ro.disconnect();
       });
 
       /* 订阅 store：曲目变了就换歌词，时间变了就同步（[90] 误差 ≤200ms 由 timeupdate 保证） */
@@ -417,10 +429,13 @@
         cur.classList.add('ap-cur');
         cur.setAttribute('aria-current', 'true');   /* [91] */
       }
-      /* 景深标记：只标最近 3 行，全屏下按距离渐隐 */
+      /* 景深标记：仅在值变化时写入 DOM，避免每行切歌全量重设属性 */
       for (var kk = 0; kk < lines.length; kk++) {
         var d = Math.abs(kk - ni);
-        lines[kk].setAttribute('data-dist', String(d > 3 ? 3 : d));
+        var val = String(d > 3 ? 3 : d);
+        if (lines[kk].getAttribute('data-dist') !== val) {
+          lines[kk].setAttribute('data-dist', val);
+        }
       }
 
       /* 用户刚滚过 → 3s 内不抢滚动位置 */
@@ -428,47 +443,21 @@
 
       var p = this._positions[ni];
       var h = box.clientHeight || 320;
-      /* 位置缓存会在字号/容器变化后过期（如进入全屏），
-         所以对目标行直接读实时布局，保证当前行一定滚到可视区中部 */
-      var live = cur ? { top: cur.offsetTop, h: cur.offsetHeight } : p;
+      /* 改用 transform:scale 后行高稳定，优先用缓存位置，仅在缓存缺失或 force 时读实时布局 */
+      var live = (!force && p) ? p : (cur ? { top: cur.offsetTop, h: cur.offsetHeight } : p);
       if (!live) return;
+      var inner = this._q('inner');
       var last = this._positions[this._positions.length - 1];
       var contentH = Math.max(
-        this._q('inner').scrollHeight,
-        last ? last.top + 80 : 0
+        inner.scrollHeight,
+        last ? last.top + last.h + 80 : 0
       );
       var target = live.top + live.h / 2 - h / 2;
       var max = Math.max(0, contentH - h);
       target = clamp(target, 0, max);
 
-      var inner = this._q('inner');
-      var self2 = this;
-      var ty = target;
-      var apply = function (v) {
-        ty = clamp(v, 0, max);
-        inner.style.transform = 'translate3d(0,' + (-ty) + 'px,0)';  /* [87][208] */
-      };
-      /* 用 rAF 缓动代替 CSS transition：新的目标值只是改 this._tyTarget，
-         动画不会重启，所以连续同步 / 跳转时不会出现"顿一下" */
       this._tyMax = max;
       this._animateTo(target);
-
-      /* 对齐校验放在过渡结束之后：260ms 的平滑滚动期间读矩形会读到中间态，
-         等动画停下来再量一次偏差，有就补一帧修正（保证当前行真的落在正中） */
-      /* 进入/退出全屏、卡片尺寸变化会让容器高度晚一步才定下来，
-         这里在 300ms / 900ms 各重算一次（用当时的真实高度，而不是拿矩形反推），
-         保证当前行最终落在字幕区正中。 */
-      if (this._realign) { clearTimeout(this._realign[0]); clearTimeout(this._realign[1]); }
-      if (cur) {
-        var realign = function () {
-          if (!cur.isConnected) return;
-          var hh = box.clientHeight || h;
-          var mt = Math.max(0, Math.max(inner.scrollHeight, live.top + live.h) - hh);
-          self2._tyMax = mt;
-          self2._animateTo(clamp(live.top + live.h / 2 - hh / 2, 0, mt));
-        };
-        this._realign = [setTimeout(realign, 300), setTimeout(realign, 900)];
-      }
     }
   }
 

@@ -222,6 +222,7 @@ import Base from '../layouts/Base.astro';
       async function load() {
         try {
           const r = await fetch('/api/files', { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
           const d = await r.json().catch(() => ({}));
           const items = Array.isArray(d.items) ? d.items : [];
           listEl.innerHTML = items.map((f) => {
@@ -230,13 +231,13 @@ import Base from '../layouts/Base.astro';
             return '<div class="fitem">' +
               '<span class="fico">' + iconOf(f.name, f.type) + '</span>' +
               '<div class="fmeta">' +
-                '<div class="fname"><a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.name) + '</a>' + badge + '</div>' +
+                '<div class="fname"><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' + esc(f.name) + '</a>' + badge + '</div>' +
                 '<div class="finfo">' + fmtSize(f.size) + ' · ' + fmtT(f.uploaded) + '</div>' +
               '</div>' +
-              '<button class="fopen" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '" data-type="' + esc(f.type) + '">' +
+              '<button type="button" class="fopen" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '" data-type="' + esc(f.type) + '">' +
               btnText(kindOf(f.name, f.type)) +
               '</button>' +
-              '<button class="fdel" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">删除</button>' +
+              '<button type="button" class="fdel" data-key="' + esc(f.key) + '" data-name="' + esc(f.name) + '">删除</button>' +
             '</div>';
           }).join('');
           emptyEl.hidden = items.length > 0;

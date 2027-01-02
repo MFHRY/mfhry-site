@@ -103,7 +103,7 @@ try {
     const note = document.getElementById('tlnote');
 
     fetch('/data/jensen-history.json', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then((d) => {
         const pts = (d.points || []).slice(-96).reverse();
         if (!pts.length) {

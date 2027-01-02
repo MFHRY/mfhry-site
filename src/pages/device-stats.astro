@@ -8,24 +8,24 @@ import Base from '../layouts/Base.astro';
       <h1>设备性能统计</h1>
       <p class="muted">来看看访问这个网站的设备，性能大致是什么水平。</p>
     </div>
-    <span class="live"><i></i>匿名统计</span>
+    <span class="live"><i aria-hidden="true"></i>匿名统计</span>
   </section>
 
   <div class="tier-grid">
     <article class="tier-card strong">
-      <div class="tier-title"><span class="tier-icon">↗</span><h2>性能强劲</h2></div>
+      <div class="tier-title"><span class="tier-icon" aria-hidden="true">↗</span><h2>性能强劲</h2></div>
       <p class="tier-value" data-tier="strong">—<small>%</small></p>
       <p class="tier-desc">高负载游戏、剪辑和创作更从容</p>
       <div class="tier-count" data-count="strong">等待数据</div>
     </article>
     <article class="tier-card medium">
-      <div class="tier-title"><span class="tier-icon">→</span><h2>性能适中</h2></div>
+      <div class="tier-title"><span class="tier-icon" aria-hidden="true">→</span><h2>性能适中</h2></div>
       <p class="tier-value" data-tier="medium">—<small>%</small></p>
       <p class="tier-desc">网页、影音和日常应用流畅运行</p>
       <div class="tier-count" data-count="medium">等待数据</div>
     </article>
     <article class="tier-card weak">
-      <div class="tier-title"><span class="tier-icon">↘</span><h2>性能较弱</h2></div>
+      <div class="tier-title"><span class="tier-icon" aria-hidden="true">↘</span><h2>性能较弱</h2></div>
       <p class="tier-value" data-tier="weak">—<small>%</small></p>
       <p class="tier-desc">大型游戏或高负载任务容易受限</p>
       <div class="tier-count" data-count="weak">等待数据</div>
@@ -152,10 +152,10 @@ import Base from '../layouts/Base.astro';
         document.getElementById('sample').textContent = total ? `已收集 ${format(total)} 台设备的匿名测试` : '还没有设备样本，第一台设备正在测试后才会显示。';
         document.getElementById('updated').textContent = data.updatedAt ? '更新于 ' + new Date(data.updatedAt).toLocaleString('zh-CN') : '';
         const avg = data.average || {};
-        document.getElementById('mobile').textContent = total ? avg.mobile.toFixed(1) + '%' : '—';
-        document.getElementById('cpu').textContent = total ? format(Math.round(avg.cpu)) : '—';
-        document.getElementById('fps').textContent = total ? avg.fps.toFixed(1) + ' FPS' : '—';
-        document.getElementById('jank').textContent = total ? avg.jank.toFixed(1) + ' ms' : '—';
+        document.getElementById('mobile').textContent = total ? Number(avg.mobile || 0).toFixed(1) + '%' : '—';
+        document.getElementById('cpu').textContent = total ? format(Math.round(Number(avg.cpu || 0))) : '—';
+        document.getElementById('fps').textContent = total ? Number(avg.fps || 0).toFixed(1) + ' FPS' : '—';
+        document.getElementById('jank').textContent = total ? Number(avg.jank || 0).toFixed(1) + ' ms' : '—';
       }
 
       async function load() {
@@ -171,6 +171,9 @@ import Base from '../layouts/Base.astro';
       setInterval(() => {
         if (document.visibilityState === 'visible') load();
       }, 60000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') load();
+      });
     })();
   </script>
 

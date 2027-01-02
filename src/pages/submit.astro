@@ -337,7 +337,7 @@ import Base from '../layouts/Base.astro';
       try {
         const r = await fetch('/api/submit?limit=50', { cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        const d = await r.json();
+        const d = await r.json().catch(() => ({}));
         if (!d.ok) return;
         const items = d.items || [];
         let html = '';
@@ -356,16 +356,17 @@ import Base from '../layouts/Base.astro';
       box.innerHTML = '<div class="cmt-empty">加载评论…</div>';
       try {
         const r = await fetch('/api/submit?action=comments&id=' + postId, { cache: 'no-store' });
-        const d = await r.json();
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json().catch(() => ({}));
         let html = '';
         if (d.ok && d.items && d.items.length) {
           html += d.items.map((c) =>
             '<div class="cmt"><b>' + esc(c.author) + '</b><span class="t">' + tm(c.created_at) + '</span>' +
             '<span class="b">' + esc(c.body) + '</span></div>').join('');
         } else html += '<div class="cmt-empty">还没有评论，说点什么。</div>';
-        html += '<div class="cmt-form"><input maxlength="24" placeholder="昵称（可选）" class="c-nick" data-id="' + postId + '">' +
-          '<input maxlength="500" placeholder="写评论…" class="c-body" data-id="' + postId + '">' +
-          '<button class="c-send" data-id="' + postId + '">发表</button></div>';
+        html += '<div class="cmt-form"><input maxlength="24" placeholder="昵称（可选）" aria-label="评论昵称" class="c-nick" data-id="' + postId + '">' +
+          '<input maxlength="500" placeholder="写评论…" aria-label="评论内容" class="c-body" data-id="' + postId + '">' +
+          '<button type="button" class="c-send" data-id="' + postId + '">发表</button></div>';
         box.innerHTML = html;
       } catch (e) { box.innerHTML = '<div class="cmt-empty">评论加载失败</div>'; }
     }
@@ -381,8 +382,8 @@ import Base from '../layouts/Base.astro';
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ title: titleEl.value, body, author: nickEl.value, tag: tagEl.value, link: linkEl.value, x }),
         });
-        const d = await r.json();
-        if (d.ok) {
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
           statusEl.textContent = d.tweet ? '已发布 ✓（推文已抓成卡片）' : '已发布 ✓';
           bodyEl.value = ''; titleEl.value = ''; tagEl.value = ''; linkEl.value = ''; xEl.value = '';
           load();
@@ -423,19 +424,23 @@ import Base from '../layouts/Base.astro';
         const span = likeBtn.querySelector('span');
         const cur = Number(span.textContent) || 0;
         span.textContent = cur + 1;
-        try { await fetch('/api/submit?action=like&id=' + likeBtn.dataset.id); } catch (err) { span.textContent = cur; }
+        try {
+          const lr = await fetch('/api/submit?action=like&id=' + likeBtn.dataset.id);
+          if (!lr.ok) span.textContent = cur;
+        } catch (err) { span.textContent = cur; }
         return;
       }
       const rpBtn = e.target.closest('.rp-btn');
       if (rpBtn) {
+        const author = prompt('转贴用昵称（可留空）');
+        if (author === null) return;
         rpBtn.disabled = true;
-        const author = prompt('转贴用昵称（可留空）') || '';
         const span = rpBtn.querySelector('span');
         const cur = Number(span.textContent) || 0;
         try {
           const r = await fetch('/api/submit?action=repost&id=' + rpBtn.dataset.id + '&author=' + encodeURIComponent(author));
-          const d = await r.json();
-          if (d.ok) { span.textContent = cur + 1; load(); }
+          const d = await r.json().catch(() => ({}));
+          if (r.ok && d.ok) { span.textContent = cur + 1; load(); }
           else { alert(d.error || '转贴失败'); rpBtn.disabled = false; }
         } catch (err) { rpBtn.disabled = false; }
         return;
@@ -463,8 +468,8 @@ import Base from '../layouts/Base.astro';
             method: 'POST', headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ id: Number(id), author: nick, body }),
           });
-          const d = await r.json();
-          if (d.ok) {
+          const d = await r.json().catch(() => ({}));
+          if (r.ok && d.ok) {
             const counter = box.closest('.sub').querySelector('.cmt-btn span');
             counter.textContent = (Number(counter.textContent) || 0) + 1;
             loadComments(id, box);

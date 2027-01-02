@@ -27,7 +27,7 @@ import Base from '../layouts/Base.astro';
 
       <div class="ai-search-box">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="chatSearch" type="search" placeholder="搜索任务…  Ctrl+K" autocomplete="off" />
+        <input id="chatSearch" type="search" placeholder="搜索任务…  Ctrl+K" autocomplete="off" aria-label="搜索任务" />
       </div>
 
       <div id="chatList" class="ai-chats"></div>
@@ -81,7 +81,7 @@ import Base from '../layouts/Base.astro';
           <div class="ai-capsule" id="aiCapsule">
             <div id="attachChips" class="ai-chips" hidden></div>
             <div class="ai-input-wrap">
-              <textarea id="ask" rows="1" placeholder="描述任务，或输入 / 呼出快捷指令…" maxlength="8000"></textarea>
+              <textarea id="ask" rows="1" placeholder="描述任务，或输入 / 呼出快捷指令…" maxlength="8000" aria-label="描述任务"></textarea>
             </div>
             <div class="ai-toolbar">
               <div class="ai-tb-left">
@@ -124,7 +124,7 @@ import Base from '../layouts/Base.astro';
     <aside class="ai-inspector" id="aiInspector" aria-label="Agent 活动面板">
       <div class="ai-insp-head">
         <div class="ai-insp-title">
-          <span class="ai-insp-dot" id="inspDot"></span>
+          <span class="ai-insp-dot" id="inspDot" aria-hidden="true"></span>
           <span>活动</span>
         </div>
         <button id="inspCloseBtn" class="ai-iconbtn" type="button" aria-label="关闭活动面板">
@@ -135,7 +135,7 @@ import Base from '../layouts/Base.astro';
     </aside>
 
     <!-- Sandboxed HTML/SVG Preview Modal -->
-    <div id="previewModal" class="ai-preview-modal" hidden>
+    <div id="previewModal" class="ai-preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle" hidden>
       <div class="ai-preview-dialog">
         <div class="ai-preview-head">
           <span id="previewTitle">代码预览</span>

@@ -181,8 +181,8 @@ import Base from '../../layouts/Base.astro';
         : `game=${encodeURIComponent(current)}&limit=20&t=${Date.now()}`;
       const url = `/api/score?${q}`;
       const res = await fetch(url, { headers: { accept: 'application/json' }, cache: 'no-store' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || '加载失败');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || '加载失败（HTTP ' + res.status + '）');
       render(data);
       $refresh.textContent = '↻ 刷新';
     } catch (err: any) {

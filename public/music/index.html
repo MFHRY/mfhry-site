@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
 <meta name="theme-color" id="themeColor" content="#0b0b10" />
 <title>音乐 · mfhry.store</title>
 <meta name="description" content="二次元曲库 · Apple 风格播放器" />
@@ -638,6 +639,61 @@
   }
   @media (max-height:420px){
     .pg-root[data-fs] #col-player{ width:min(320px,46vw); max-width:min(320px,46vw); }
+  }
+  /* 桌面宽屏全屏（歌词模式）：左大图封面与歌名 / 右大字幕 / 底部进度条与控制 + 待播条 */
+  @media (min-width:900px) and (min-height:561px){
+    .pg-root[data-fs]:not([data-mod="mv"]) .pg-grid{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows:minmax(0, 1fr) auto auto;
+      column-gap:clamp(16px, 2.4vw, 36px);
+      row-gap:clamp(6px, 1.2vh, 14px);
+      align-items:stretch;
+      position:relative;
+    }
+    .pg-root[data-fs]:not([data-mod="mv"]) #col-modules{
+      order:initial;
+      grid-column:2;
+      grid-row:1;
+      width:100%;
+      max-width:none;
+      margin:0;
+      min-width:0;
+      min-height:0;
+      z-index:2;
+    }
+    .pg-root[data-fs]:not([data-mod="mv"]) #col-player{
+      order:initial;
+      grid-column:1 / -1;
+      grid-row:1 / 3;
+      width:100%;
+      max-width:none;
+      margin:0;
+      height:100%;
+      align-self:stretch;
+      pointer-events:none;
+      z-index:1;
+    }
+    .pg-root[data-fs]:not([data-mod="mv"]) #col-player .pg-sticky{
+      flex:1 1 auto;
+      height:100%;
+      width:100%;
+      gap:0;
+      pointer-events:none;
+    }
+    .pg-root[data-fs]:not([data-mod="mv"]) #col-player ap-player{
+      flex:1 1 auto;
+      display:flex;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+    }
+    .pg-root[data-fs]:not([data-mod="mv"]) .pg-fs-queue{
+      order:initial;
+      grid-column:1 / -1;
+      grid-row:3;
+      z-index:2;
+    }
   }
 
   /* 窄屏字号降 1px [31] */
