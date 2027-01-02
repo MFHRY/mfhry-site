@@ -7,13 +7,13 @@
   };
 
   function frame(src, extra) {
-    return '<div class="nvideo"><iframe src="' + esc(src) + '" scrolling="no" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>' + (extra || '');
+    return '<div class="nvideo"><iframe src="' + esc(src) + '" title="视频播放器" loading="lazy" scrolling="no" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>' + (extra || '');
   }
   function video(src) {
-    return '<div class="nvideo"><video controls autoplay playsinline src="' + esc(src) + '"></video></div>';
+    return '<div class="nvideo"><video controls autoplay playsinline preload="metadata" src="' + esc(src) + '"></video></div>';
   }
   function link(url, text, note) {
-    return '<p class="nvlink"><a href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(text) + ' ↗</a></p>' + (note ? '<p class="vnote">' + esc(note) + '</p>' : '');
+    return '<p class="nvlink"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(text) + ' ↗</a></p>' + (note ? '<p class="vnote">' + esc(note) + '</p>' : '');
   }
   function note(t) {
     return '<p class="vnote">' + esc(t) + '</p>';

@@ -66,7 +66,7 @@ import Base from '../../layouts/Base.astro';
 
     function renderPreview() {
       previewEl.innerHTML = images
-        .map((d, i) => '<span class="thumb"><img src="' + d + '" alt="" /><button data-i="' + i + '">×</button></span>')
+        .map((d, i) => '<span class="thumb"><img src="' + d + '" decoding="async" alt="" /><button type="button" aria-label="移除图片 ' + (i + 1) + '" data-i="' + i + '">×</button></span>')
         .join('');
       previewEl.querySelectorAll('button').forEach((b) =>
         b.addEventListener('click', () => { images.splice(Number(b.dataset.i), 1); renderPreview(); })

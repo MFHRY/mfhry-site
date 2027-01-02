@@ -43,7 +43,7 @@ const date = (s: string) => (s ? new Date(s).toISOString().slice(0, 10) : '');
 const mb = (n: number) => `${(n / 1024 / 1024).toFixed(2)} MB`;
 const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB`);
 ---
-<Base title={repo.name}>
+<Base title={title} description={desc}>
   <p class="crumb"><a href="/projects">← 项目</a></p>
 
   <h1>{title}</h1>
@@ -61,11 +61,11 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
 
   <div class="actions">
     {repo.homepage && (
-      <a class="btn primary" href={repo.homepage} target="_blank" rel="noreferrer">
+      <a class="btn primary" href={repo.homepage} target="_blank" rel="noopener noreferrer">
         打开网站
       </a>
     )}
-    <a class={repo.homepage ? 'btn' : 'btn primary'} href={repo.url} target="_blank" rel="noreferrer">
+    <a class={repo.homepage ? 'btn' : 'btn primary'} href={repo.url} target="_blank" rel="noopener noreferrer">
       在 GitHub 查看源码
     </a>
   </div>
@@ -80,7 +80,7 @@ const kb = (n: number) => (n > 1024 * 1024 ? mb(n) : `${Math.round(n / 1024)} KB
         {media.gallery.map((g: any) => (
           <figure class:list={{ 'span-all': !!g.hero }}>
             <a href={g.hi ?? g.full ?? '#'} data-hi={g.hi ?? ''}>
-              <img src={g.src} alt={g.label} loading="lazy" />
+              <img src={g.src} alt={g.label} loading="lazy" decoding="async" />
             </a>
             <figcaption>{g.label}</figcaption>
           </figure>

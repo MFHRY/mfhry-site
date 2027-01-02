@@ -1,356 +1,356 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>2048</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>2048 · mfhry.store</title>
 <style>
   :root{
-    --bg:#0b0e11; --accent:#ffb454; --panel:#14181d; --text:#e8f0ec;
-    --muted:#8a9a92; --cellEmpty:#1a2129; --boardBg:#10141a;
+    --bg:#090d12; --accent:#fbbf24; --panel:rgba(15,23,32,.82);
+    --border:rgba(148,163,184,.18); --text:#f1f5f9; --muted:#94a3b8;
+    --boardBg:#0e141b; --cellEmpty:#1a222d;
   }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
   body{
-    background:var(--bg); color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh; display:flex; flex-direction:column; align-items:center;
-    padding:14px 12px 12px; overflow:hidden; user-select:none;
+    background:radial-gradient(circle at 50% 0%,#1f1c14 0%,var(--bg) 62%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:14px 12px 18px;overflow:hidden;user-select:none;gap:10px;
   }
-  h1{color:var(--accent); font-size:22px; letter-spacing:6px; text-indent:6px; margin:2px 0 6px; font-weight:700;}
-  .hint{font-size:12px; color:var(--muted); margin-bottom:12px; text-align:center; line-height:1.5;}
-  .status{display:flex; align-items:center; gap:8px; font-size:13px; color:#cfe0d8; margin-bottom:12px; flex-wrap:wrap; justify-content:center;}
-  .status .pill{background:var(--panel); padding:5px 12px; border-radius:8px; white-space:nowrap;}
-  .status .pill b{color:var(--accent); font-variant-numeric:tabular-nums; font-weight:700;}
-  #boardWrap{flex:1; width:100%; display:flex; justify-content:center; align-items:center;}
+  header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+  h1{color:#fff;font-size:24px;font-weight:800;letter-spacing:3px}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--accent);border:1px solid rgba(251,191,36,.32)}
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pill{position:relative;background:var(--panel);border:1px solid var(--border);padding:5px 13px;border-radius:999px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--accent);margin-left:4px;font-weight:800}
+  .gain{position:absolute;right:8px;top:-6px;font-size:12px;font-weight:800;color:#fde68a;pointer-events:none;animation:rise .65s ease-out forwards}
+  @keyframes rise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
+  .ubtn{
+    font:inherit;font-size:12.5px;border:1px solid var(--border);background:var(--panel);
+    color:var(--text);padding:5px 12px;border-radius:999px;cursor:pointer;transition:all .15s;
+  }
+  .ubtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .ubtn:disabled{opacity:.4;cursor:not-allowed}
+  #boardWrap{flex:1;width:100%;display:flex;justify-content:center;align-items:center;min-height:0}
   #board{
-    display:grid; grid-template-columns:repeat(4,var(--cell));
-    grid-auto-rows:var(--cell); gap:8px; padding:8px; border-radius:12px;
-    background:var(--boardBg); border:1px solid #1d242c; touch-action:none;
-    box-shadow:0 10px 30px rgba(0,0,0,.35);
+    display:grid;grid-template-columns:repeat(4,var(--cell));grid-auto-rows:var(--cell);
+    gap:9px;padding:9px;border-radius:16px;background:var(--boardBg);
+    border:1px solid var(--border);touch-action:none;
+    box-shadow:0 20px 55px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset;
   }
   .cell{
-    display:flex; align-items:center; justify-content:center; border-radius:8px;
-    background:var(--cellEmpty); font-weight:800; color:var(--text);
+    display:flex;align-items:center;justify-content:center;border-radius:11px;
+    background:var(--cellEmpty);font-weight:800;color:var(--text);
+    transition:background-color .1s ease;
   }
-  .cell.t2{background:#2b333d; color:#cfd8dd; font-size:calc(var(--cell)*.42);}
-  .cell.t4{background:#37424d; color:#dde5ea; font-size:calc(var(--cell)*.42);}
-  .cell.t8{background:#b06a34; color:#fff; font-size:calc(var(--cell)*.38);}
-  .cell.t16{background:#c97936; color:#fff; font-size:calc(var(--cell)*.34);}
-  .cell.t32{background:#d9873c; color:#fff; font-size:calc(var(--cell)*.34);}
-  .cell.t64{background:#e69a42; color:#fff; font-size:calc(var(--cell)*.30);}
-  .cell.t128{background:#f0ae4e; color:#241a0a; font-size:calc(var(--cell)*.28);}
-  .cell.t256{background:#f6bd5e; color:#241a0a; font-size:calc(var(--cell)*.26);}
-  .cell.t512{background:#f8c86e; color:#241a0a; font-size:calc(var(--cell)*.26);}
-  .cell.t1024{background:#fbd47e; color:#241a0a; font-size:calc(var(--cell)*.24);}
-  .cell.t2048{
-    background:var(--accent); color:#241a0a; font-size:calc(var(--cell)*.22);
-    box-shadow:0 0 14px rgba(255,180,84,.55);
+  .cell.t2{background:#283341;color:#e2e8f0;font-size:calc(var(--cell)*.42)}
+  .cell.t4{background:#344354;color:#f1f5f9;font-size:calc(var(--cell)*.42)}
+  .cell.t8{background:#c26d2e;color:#fff;font-size:calc(var(--cell)*.39)}
+  .cell.t16{background:#d97728;color:#fff;font-size:calc(var(--cell)*.35)}
+  .cell.t32{background:#e06332;color:#fff;font-size:calc(var(--cell)*.35)}
+  .cell.t64{background:#e5483a;color:#fff;font-size:calc(var(--cell)*.32)}
+  .cell.t128{background:#f59e0b;color:#231807;font-size:calc(var(--cell)*.29)}
+  .cell.t256{background:#fbbf24;color:#231807;font-size:calc(var(--cell)*.27)}
+  .cell.t512{background:#facc15;color:#231807;font-size:calc(var(--cell)*.27)}
+  .cell.t1024{background:#fde047;color:#1e1606;font-size:calc(var(--cell)*.24);box-shadow:0 0 14px rgba(253,224,71,.35)}
+  .cell.t2048{background:linear-gradient(135deg,#fde047,#f59e0b);color:#1e1606;font-size:calc(var(--cell)*.23);box-shadow:0 0 22px rgba(251,191,36,.65)}
+  .cell.t4096{background:linear-gradient(135deg,#7fd1b0,#2dd4bf);color:#062119;font-size:calc(var(--cell)*.22);box-shadow:0 0 22px rgba(45,212,191,.55)}
+  .cell.t8192{background:linear-gradient(135deg,#c084fc,#f472b6);color:#fff;font-size:calc(var(--cell)*.21);box-shadow:0 0 24px rgba(192,132,252,.65)}
+  @keyframes pop{0%{transform:scale(.2);opacity:.4}65%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+  @keyframes bump{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+  .cell.pop{animation:pop .18s ease-out}
+  .cell.bump{animation:bump .16s ease-out}
+  .overlay{
+    position:fixed;inset:0;background:rgba(6,10,15,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;z-index:10;
   }
-  @keyframes pop{0%{transform:scale(0);}60%{transform:scale(1.14);}100%{transform:scale(1);}}
-  .cell.pop{animation:pop .18s ease-out;}
-  @keyframes bump{0%{transform:scale(1);}50%{transform:scale(1.18);}100%{transform:scale(1);}}
-  .cell.bump{animation:bump .16s ease-out;}
-  .overlay{position:fixed; inset:0; background:rgba(5,8,10,.72); display:flex; align-items:center; justify-content:center; z-index:10; backdrop-filter:blur(3px);}
-  .overlay.hidden{display:none;}
-  .overlay-box{background:#12171c; border:1px solid #26303a; border-radius:16px; padding:26px 30px; text-align:center; max-width:86%;}
-  .overlay-box h2{color:var(--accent); font-size:20px; margin-bottom:10px;}
-  .overlay-box p{color:var(--muted); font-size:14px; margin-bottom:18px;}
-  .overlay-box button{background:var(--accent); color:#241a0a; font-size:15px; font-weight:700; border:none; border-radius:10px; padding:10px 22px; cursor:pointer;}
-  .overlay-box button:active{transform:scale(.96);}
-  .overlay-box .cont{display:inline-block; margin-left:12px; background:var(--panel); color:var(--text); border:1px solid #26303a; font-size:14px; font-weight:600; border-radius:10px; padding:10px 16px; cursor:pointer;}
-  .overlay-box .cont.hidden{display:none;}
-  @keyframes winpop{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.05)}100%{transform:scale(1)}}
-  .overlay-box.win{animation:winpop .5s ease-out; box-shadow:0 0 48px rgba(255,180,84,.45);}
-  .overlay-box.win h2{animation:blinkGlow 1s ease-in-out 2;}
-  @keyframes blinkGlow{50%{text-shadow:0 0 22px rgba(255,180,84,.9);}}
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(15,23,32,.94);border:1px solid var(--border);border-radius:18px;
+    padding:24px 28px;text-align:center;width:min(86vw,295px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+    box-shadow:0 18px 45px rgba(0,0,0,.5);
+  }
+  .box h2{color:var(--accent);font-size:22px;font-weight:800}
+  .box p{color:var(--muted);font-size:13.5px}
+  .acts{display:flex;gap:8px;width:100%}
+  .btn{
+    flex:1;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#231807;font:inherit;
+    font-size:15px;font-weight:750;border:none;border-radius:12px;padding:10px 16px;cursor:pointer;
+  }
+  .btn.sec{background:transparent;border:1px solid var(--border);color:var(--text)}
+  .hint{font-size:12px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-<h1>2048</h1>
-<p class="hint">方向键 / WASD / 触屏滑动合并相同数字 · 凑到 2048 获胜 · R 键重开</p>
-<div class="status">
-  <span class="pill">得分 <b id="scoreLabel">0</b></span>
-  <span class="pill">最佳 <b id="bestLabel">0</b></span>
+<header>
+  <h1>2048</h1>
+  <span class="badge">重制版</span>
+</header>
+<div class="bar">
+  <span class="pill" id="ptsPill">得分<b id="pts">0</b></span>
+  <span class="pill">最佳<b id="best">0</b></span>
+  <button class="ubtn" id="undoBtn" type="button" disabled title="撤回上一步 (Z)">↩ 撤回</button>
 </div>
-<div id="boardWrap">
-  <div id="board"></div>
-</div>
+<div id="boardWrap"><div id="board" role="grid" aria-label="2048 棋盘"></div></div>
+<p class="hint">方向键 / WASD · 触屏滑动 · Z 键撤回 · R 键重开</p>
+<a class="back" href="/games/">← 返回小游戏</a>
+
 <div id="overlay" class="overlay hidden">
-  <div class="overlay-box">
-    <h2 id="overlayTitle"></h2>
-    <p id="overlayText"></p>
-    <button id="overlayBtn"></button>
-    <button class="cont hidden" id="overlayContinue">继续挑战</button>
+  <div class="box">
+    <h2 id="ovTitle"></h2>
+    <p id="ovText"></p>
+    <div class="acts">
+      <button id="ovCont" class="btn sec" type="button" hidden>继续挑战</button>
+      <button id="ovBtn" class="btn" type="button">再来一局</button>
+    </div>
   </div>
 </div>
+
 <script src="/games/score.js"></script>
 <script>
-(function () {
+(() => {
   'use strict';
-
-  // ---- DOM ----
+  const N = 4;
   const boardEl = document.getElementById('board');
-  const wrapEl = document.getElementById('boardWrap');
-  const scoreLabel = document.getElementById('scoreLabel');
-  const bestLabel = document.getElementById('bestLabel');
+  const ptsEl = document.getElementById('pts');
+  const ptsPill = document.getElementById('ptsPill');
+  const bestEl = document.getElementById('best');
+  const undoBtn = document.getElementById('undoBtn');
   const overlay = document.getElementById('overlay');
-  const overlayTitle = document.getElementById('overlayTitle');
-  const overlayText = document.getElementById('overlayText');
-  const overlayBtn = document.getElementById('overlayBtn');
-  const overlayContinue = document.getElementById('overlayContinue');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovText = document.getElementById('ovText');
+  const ovBtn = document.getElementById('ovBtn');
+  const ovCont = document.getElementById('ovCont');
 
-  // ---- kit 音效 / 成绩（kit 在页面末尾加载，运行时懒取）----
-  function sfx(n) {
-    var k = window.mfKit;
-    if (k && typeof k.sfx === 'function') { try { k.sfx(n); } catch (e) {} }
+  let grid = [], score = 0, best = 0, won = false, over = false;
+  let prev = null, tStart = null;
+
+  function sfx(name) {
+    const k = window.mfKit;
+    if (k && typeof k.sfx === 'function') { try { k.sfx(name); } catch (e) {} }
   }
   function readBest() {
-    var b = 0;
     try {
-      b = +(localStorage.getItem('mfhry_best_2048') || 0) || 0;
+      let b = +(localStorage.getItem('mfhry_best_2048') || 0) || 0;
       if (!b) b = +(localStorage.getItem('mfhry_2048_best') || 0) || 0;
-    } catch (e) {}
-    return b;
+      return b;
+    } catch (e) { return 0; }
   }
-  function refreshBest() { bestLabel.textContent = readBest(); }
-  // 只在整局结束 / 达成 2048 时提交一次，避免每步都发请求
-  function submitScore() {
-    if (typeof window.mfhryScore === 'function') { try { window.mfhryScore('2048', score); } catch (e) {} }
-    try { window.mfKit && window.mfKit.setScore(score); } catch (e) {}
-    refreshBest();
+  function saveBest(v) {
+    try { if (v > readBest()) localStorage.setItem('mfhry_best_2048', String(v)); } catch (e) {}
+  }
+  function syncBest() {
+    best = Math.max(readBest(), score);
+    bestEl.textContent = best;
+    saveBest(best);
   }
 
-  // ---- 状态 ----
-  let grid = new Array(16).fill(0);
-  let score = 0;
-  let won = false;        // 已达成 2048（且未重开）
-  let over = false;       // 无路可走
-  let newIdx = -1;        // 新生成格子（弹入动画）
-  let mergedIndices = new Set(); // 本次合并的格子（放大动画）
+  function fit() {
+    const availW = Math.min(410, document.documentElement.clientWidth - 28);
+    const availH = window.innerHeight - 230;
+    const size = Math.max(220, Math.min(availW, availH));
+    const cell = Math.floor((size - 9 * 5) / N);
+    document.documentElement.style.setProperty('--cell', cell + 'px');
+  }
 
-  // ---- 合并一行（line 按移动方向从边缘到远端排列）----
-  function mergeLine(line) {
-    const nums = line.filter(function (v) { return v !== 0; });
+  function emptyCells() {
+    const list = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) list.push([r, c]);
+    return list;
+  }
+
+  function addRandom() {
+    const list = emptyCells();
+    if (!list.length) return null;
+    const [r, c] = list[(Math.random() * list.length) | 0];
+    grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+    return [r, c];
+  }
+
+  function showGain(n) {
+    if (n <= 0) return;
+    const el = document.createElement('span');
+    el.className = 'gain';
+    el.textContent = '+' + n;
+    ptsPill.appendChild(el);
+    setTimeout(() => el.remove(), 680);
+  }
+
+  function render(popPos, bumpSet) {
+    ptsEl.textContent = score;
+    syncBest();
+    undoBtn.disabled = !prev || over;
+    const frag = document.createDocumentFragment();
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = grid[r][c];
+        const d = document.createElement('div');
+        d.className = 'cell';
+        if (v) {
+          d.classList.add('t' + Math.min(8192, v));
+          d.textContent = v;
+          if (popPos && popPos[0] === r && popPos[1] === c) d.classList.add('pop');
+          if (bumpSet && bumpSet.has(r * N + c)) d.classList.add('bump');
+        }
+        frag.appendChild(d);
+      }
+    }
+    boardEl.innerHTML = '';
+    boardEl.appendChild(frag);
+  }
+
+  function slideLine(arr) {
+    const nz = arr.filter(Boolean);
     const out = [];
-    const merged = [false, false, false, false];
     let gained = 0;
-    for (let i = 0; i < nums.length; i++) {
-      if (i + 1 < nums.length && nums[i] === nums[i + 1]) {
-        const v = nums[i] * 2;
+    const mergedIdx = [];
+    for (let i = 0; i < nz.length; i++) {
+      if (i + 1 < nz.length && nz[i] === nz[i + 1]) {
+        const v = nz[i] * 2;
         out.push(v);
+        mergedIdx.push(out.length - 1);
         gained += v;
-        merged[out.length - 1] = true;
         i++;
       } else {
-        out.push(nums[i]);
+        out.push(nz[i]);
       }
     }
-    while (out.length < 4) out.push(0);
-    const moved = out.some(function (v, i) { return v !== line[i]; });
-    return { line: out, gained: gained, moved: moved, merged: merged };
-  }
-
-  // 每个方向的 4 条线，每条线是 4 个格子下标（从移动边缘向外）
-  function linesFor(dir) {
-    const lines = [];
-    for (let i = 0; i < 4; i++) {
-      const line = [];
-      for (let j = 0; j < 4; j++) {
-        let idx;
-        if (dir === 'left') idx = i * 4 + j;
-        else if (dir === 'right') idx = i * 4 + (3 - j);
-        else if (dir === 'up') idx = j * 4 + i;
-        else idx = (3 - j) * 4 + i;
-        line.push(idx);
-      }
-      lines.push(line);
-    }
-    return lines;
-  }
-
-  function spawnTile() {
-    const empty = [];
-    for (let i = 0; i < 16; i++) { if (grid[i] === 0) empty.push(i); }
-    if (!empty.length) return;
-    const idx = empty[Math.floor(Math.random() * empty.length)];
-    grid[idx] = Math.random() < 0.9 ? 2 : 4;
-    newIdx = idx;
+    while (out.length < N) out.push(0);
+    return { out, gained, mergedIdx };
   }
 
   function canMove() {
-    if (grid.some(function (v) { return v === 0; })) return true;
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        const v = grid[r * 4 + c];
-        if (c < 3 && grid[r * 4 + c + 1] === v) return true;
-        if (r < 3 && grid[(r + 1) * 4 + c] === v) return true;
+    if (emptyCells().length) return true;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = grid[r][c];
+        if (r + 1 < N && grid[r + 1][c] === v) return true;
+        if (c + 1 < N && grid[r][c + 1] === v) return true;
       }
     }
     return false;
   }
 
-  // ---- 渲染 ----
-  function cellSize() {
-    const availW = Math.max(160, wrapEl.clientWidth - 12);
-    const availH = Math.max(200, window.innerHeight - 210);
-    let s = Math.floor(Math.min(availW / 4, availH / 4, 92));
-    s = Math.max(48, Math.min(s, 92));
-    return s;
-  }
-  function render() {
-    const cell = cellSize();
-    boardEl.style.setProperty('--cell', cell + 'px');
-    for (let i = 0; i < 16; i++) {
-      const el = cells[i];
-      const v = grid[i];
-      let cls = v === 0 ? 'cell' : 'cell t' + v;
-      if (v > 0 && i === newIdx) cls += ' pop';
-      if (mergedIndices.has(i)) cls += ' bump';
-      el.className = cls;
-      el.textContent = v === 0 ? '' : v;
-    }
-    newIdx = -1;
-    mergedIndices = new Set();
-  }
-
-  // ---- 覆盖层 ----
-  function hideOverlay() { overlay.classList.add('hidden'); }
-  function showOverlay(title, text, btnText, canContinue) {
-    overlayTitle.textContent = title;
-    overlayText.textContent = text;
-    overlayBtn.textContent = btnText;
-    overlayBtn.onclick = restartGame;
-    overlayContinue.classList.toggle('hidden', !canContinue);
-    overlayContinue.onclick = hideOverlay;
-    overlay.classList.remove('hidden');
-  }
-
-  // ---- 胜负判定 ----
-  function checkWin() {
-    if (won) return;
-    if (grid.indexOf(2048) !== -1) {
-      won = true;
-      try { window.mfKit && window.mfKit.win(); } catch (e) {}
-      submitScore();
-      const box = overlay.querySelector('.overlay-box');
-      if (box) box.classList.add('win');
-      showOverlay('🎉 达成 2048！', '得分 ' + score, '再玩一次', true);
-    }
-  }
-  function checkLose() {
+  function move(dir) {
     if (over) return;
+    const snap = grid.map((r) => r.slice());
+    const snapScore = score;
+    let moved = false, gained = 0;
+    const bumps = new Set();
+
+    for (let i = 0; i < N; i++) {
+      let line = [];
+      for (let j = 0; j < N; j++) {
+        if (dir === 'left') line.push(grid[i][j]);
+        else if (dir === 'right') line.push(grid[i][N - 1 - j]);
+        else if (dir === 'up') line.push(grid[j][i]);
+        else line.push(grid[N - 1 - j][i]);
+      }
+      const { out, gained: g, mergedIdx } = slideLine(line);
+      gained += g;
+      for (let j = 0; j < N; j++) {
+        let r, c;
+        if (dir === 'left') { r = i; c = j; }
+        else if (dir === 'right') { r = i; c = N - 1 - j; }
+        else if (dir === 'up') { r = j; c = i; }
+        else { r = N - 1 - j; c = i; }
+        if (grid[r][c] !== out[j]) moved = true;
+        grid[r][c] = out[j];
+        if (mergedIdx.includes(j)) bumps.add(r * N + c);
+      }
+    }
+
+    if (!moved) return;
+    prev = { grid: snap, score: snapScore };
+    score += gained;
+    showGain(gained);
+    sfx(gained > 0 ? 'score' : 'move');
+    const pop = addRandom();
+    render(pop, bumps);
+
+    if (!won && grid.some((row) => row.some((v) => v >= 2048))) {
+      won = true;
+      sfx('win');
+      ovTitle.textContent = '达成 2048！';
+      ovText.textContent = `当前得分 ${score}，要继续冲击 4096 吗？`;
+      ovCont.hidden = false;
+      ovBtn.textContent = '重新开始';
+      overlay.classList.remove('hidden');
+      return;
+    }
+
     if (!canMove()) {
       over = true;
-      try { window.mfKit && window.mfKit.gameOver(); } catch (e) {}
-      submitScore();
-      showOverlay('游戏结束', '得分 ' + score, '再玩一次', false);
+      sfx('fail');
+      if (window.mfhryScore) window.mfhryScore('2048', score);
+      try {
+        if (window.mfKit) { window.mfKit.setScore(score); window.mfKit.gameOver(); }
+      } catch (e) {}
+      ovTitle.textContent = '无法移动';
+      ovText.textContent = `最终得分 ${score} · 历史最佳 ${best}`;
+      ovCont.hidden = true;
+      ovBtn.textContent = '再来一局';
+      overlay.classList.remove('hidden');
+      undoBtn.disabled = true;
     }
   }
 
-  // ---- 移动 ----
-  function move(dir) {
-    if (over || !overlay.classList.contains('hidden')) return;
-    const lines = linesFor(dir);
-    let changed = false;
-    let gained = 0;
-    const next = grid.slice();
-    const mergeSet = new Set();
-    for (let li = 0; li < 4; li++) {
-      const line = lines[li];
-      const vals = line.map(function (i) { return next[i]; });
-      const r = mergeLine(vals);
-      if (r.gained) gained += r.gained;
-      if (r.moved) changed = true;
-      line.forEach(function (idx, k) {
-        next[idx] = r.line[k];
-        if (r.merged[k]) mergeSet.add(idx);
-      });
-    }
-    if (!changed) { sfx('hit'); return; }
-    grid = next;
-    mergedIndices = mergeSet;
-    if (gained > 0) {
-      score += gained;
-      sfx('pop');
-    }
-    spawnTile();
-    updateStatus();
-    render();
-    checkWin();
-    checkLose();
+  function undo() {
+    if (!prev || over) return;
+    grid = prev.grid.map((r) => r.slice());
+    score = prev.score;
+    prev = null;
+    sfx('click');
+    render(null, null);
   }
 
-  // ---- 重开（HUD / R 键 / 覆盖层按钮调用）----
-  function restartGame() {
-    grid = new Array(16).fill(0);
-    score = 0;
-    won = false;
-    over = false;
-    newIdx = -1;
-    mergedIndices = new Set();
-    spawnTile();
-    spawnTile();
-    hideOverlay();
-    const box = overlay.querySelector('.overlay-box');
-    if (box) box.classList.remove('win');
-    updateStatus();
-    refreshBest();
-    render();
+  function start() {
+    grid = Array.from({ length: N }, () => Array(N).fill(0));
+    score = 0; won = false; over = false; prev = null;
+    overlay.classList.add('hidden');
+    addRandom();
+    const pop = addRandom();
+    render(pop, null);
   }
 
-  function updateStatus() { scoreLabel.textContent = score; }
+  undoBtn.addEventListener('click', undo);
+  ovBtn.addEventListener('click', start);
+  ovCont.addEventListener('click', () => overlay.classList.add('hidden'));
 
-  // ---- 键盘（方向键 / WASD；R 键由 kit.js 接管）----
-  const keyMap = {
-    ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
-    w: 'up', W: 'up', s: 'down', S: 'down', a: 'left', A: 'left', d: 'right', D: 'right'
-  };
-  document.addEventListener('keydown', function (e) {
-    const dir = keyMap[e.key];
-    if (dir) { e.preventDefault(); move(dir); }
+  document.addEventListener('keydown', (e) => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); move('left'); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); move('right'); }
+    else if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); move('up'); }
+    else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); move('down'); }
+    else if (k === 'z' || k === 'Z') { e.preventDefault(); undo(); }
+    else if (k === 'r' || k === 'R') { start(); }
   });
 
-  // ---- 触屏 / 鼠标滑动（Pointer Events，配合 touch-action:none 防页面滚动）----
-  let tStart = null;
-  boardEl.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+  boardEl.addEventListener('pointerdown', (e) => {
     tStart = { x: e.clientX, y: e.clientY };
     try { boardEl.setPointerCapture(e.pointerId); } catch (err) {}
   });
-  boardEl.addEventListener('pointerup', function (e) {
+  boardEl.addEventListener('pointerup', (e) => {
     if (!tStart) return;
-    const s = tStart;
+    const dx = e.clientX - tStart.x, dy = e.clientY - tStart.y;
     tStart = null;
-    const dx = e.clientX - s.x, dy = e.clientY - s.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+    if (Math.hypot(dx, dy) < 22) return;
     if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
     else move(dy > 0 ? 'down' : 'up');
   });
-  boardEl.addEventListener('pointercancel', function () { tStart = null; });
+  boardEl.addEventListener('pointercancel', () => { tStart = null; });
 
-  // ---- 构建 4×4 格子 ----
-  const cells = [];
-  (function buildCells() {
-    const frag = document.createDocumentFragment();
-    for (let i = 0; i < 16; i++) {
-      const d = document.createElement('div');
-      d.className = 'cell';
-      cells.push(d);
-      frag.appendChild(d);
-    }
-    boardEl.appendChild(frag);
-  })();
+  window.addEventListener('resize', fit);
+  window.mfRestart = start;
 
-  // ---- 窗口变化重排 ----
-  window.addEventListener('resize', render);
-  window.addEventListener('orientationchange', function () { setTimeout(render, 200); });
-
-  // ---- 暴露给 kit.js（HUD ⟲ 与 R 键调用）----
-  window.mfRestart = restartGame;
-
-  // ---- 启动 ----
-  restartGame();
+  fit();
+  start();
 })();
 </script>
 <script src="/games/kit.js"></script>

@@ -74,9 +74,10 @@
       };
       requestAnimationFrame(sample);
     });
-    if (!frames.length) return null;
+    if (frames.length <= 15) return null;
     const intervals = frames.slice(10);
     const elapsed = intervals.reduce((a, b) => a + b, 0);
+    if (!elapsed) return null;
     const sorted = intervals.slice().sort((a, b) => a - b);
     const slow = sorted.slice(Math.floor(sorted.length * 0.9));
     return {

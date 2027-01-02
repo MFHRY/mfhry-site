@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import site from '../data/site.json';
 
-const { title = '首页', description = site.tagline, noindex = false } = Astro.props;
+const { title = '首页', description = site.tagline, noindex = false, jsonLd = null } = Astro.props;
 const path = Astro.url.pathname;
 const year = new Date().getFullYear();
 const ORIGIN = 'https://mfhry.store';
@@ -16,6 +16,8 @@ const pageTitle = `${title} · ${site.name}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#fbfbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
     <link rel="alternate" type="application/rss+xml" title="mfhry.store" href="/rss.xml" />
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
@@ -34,28 +36,30 @@ const pageTitle = `${title} · ${site.name}`;
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline src="/vplayer.js"></script>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script is:inline src="/vplayer.js" defer></script>
     <title>{pageTitle}</title>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
     <header class="site-header">
       <div class="container bar">
         <a class="brand" href="/">{site.name}</a>
-        <nav>
-          <a href="/" class:list={[{ on: path === '/' }]}>首页</a>
-          <a href="/projects" class:list={[{ on: path.startsWith('/projects') }]}>项目</a>
-          <a href="/games" class:list={[{ on: path.startsWith('/games') }]}>小游戏</a>
-          <a href="/music" class:list={[{ on: path.startsWith('/music') }]}>音乐</a>
-          <a href="/videos" class:list={[{ on: path.startsWith('/videos') }]}>视频</a>
-          <a href="/ai" class:list={[{ on: path.startsWith('/ai') }]}>AI</a>
-          <a href="/records" class:list={[{ on: path.startsWith('/records') }]}>记录</a>
-          <a href="/files" class:list={[{ on: path.startsWith('/files') }]}>文件</a>
-          <a href="/submit" class:list={[{ on: path.startsWith('/submit') }]}>投稿</a>
+        <nav aria-label="主导航">
+          <a href="/" class:list={[{ on: path === '/' }]} aria-current={path === '/' ? 'page' : undefined}>首页</a>
+          <a href="/projects" class:list={[{ on: path.startsWith('/projects') }]} aria-current={path.startsWith('/projects') ? 'page' : undefined}>项目</a>
+          <a href="/games" class:list={[{ on: path.startsWith('/games') }]} aria-current={path.startsWith('/games') ? 'page' : undefined}>小游戏</a>
+          <a href="/music" class:list={[{ on: path.startsWith('/music') }]} aria-current={path.startsWith('/music') ? 'page' : undefined}>音乐</a>
+          <a href="/videos" class:list={[{ on: path.startsWith('/videos') }]} aria-current={path.startsWith('/videos') ? 'page' : undefined}>视频</a>
+          <a href="/ai" class:list={[{ on: path.startsWith('/ai') }]} aria-current={path.startsWith('/ai') ? 'page' : undefined}>AI</a>
+          <a href="/records" class:list={[{ on: path.startsWith('/records') }]} aria-current={path.startsWith('/records') ? 'page' : undefined}>记录</a>
+          <a href="/files" class:list={[{ on: path.startsWith('/files') }]} aria-current={path.startsWith('/files') ? 'page' : undefined}>文件</a>
+          <a href="/submit" class:list={[{ on: path.startsWith('/submit') }]} aria-current={path.startsWith('/submit') ? 'page' : undefined}>投稿</a>
         </nav>
       </div>
     </header>
 
-    <main class="container">
+    <main id="main-content" class="container">
       <slot />
     </main>
 

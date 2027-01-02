@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 ---
-<Base title="排行榜">
+<Base title="排行榜" description="MFHRY 网页小游戏全站排行榜，按 IP 记录最佳成绩并展示所属地区。">
   <h1>小游戏排行榜</h1>
   <p class="muted">
     每个 IP 只留一条最好成绩，右边是你的名次。地区由 Cloudflare 边缘节点判断，可能不太准。
@@ -9,8 +9,8 @@ import Base from '../../layouts/Base.astro';
   </p>
 
   <div class="tabbar">
-    <div class="tabs" id="tabs"></div>
-    <button class="refresh" id="refresh" title="刷新榜单">↻ 刷新</button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="游戏榜单切换"></div>
+    <button class="refresh" id="refresh" type="button" title="刷新榜单">↻ 刷新</button>
   </div>
 
   <div class="myrow" id="me" hidden></div>
@@ -117,6 +117,9 @@ import Base from '../../layouts/Base.astro';
     $tabs.innerHTML = '';
     for (const [slug, label] of GAMES) {
       const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(slug === current));
       b.textContent = label + (slug === lastGame ? ' ●' : '');
       b.className = slug === current ? 'tab on' : 'tab';
       b.title = slug === lastGame ? '你最近玩过的' : '';

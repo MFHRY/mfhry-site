@@ -2,7 +2,7 @@
 // 构建后根据 dist/ 实际产出的页面生成 sitemap.xml 与 rss.xml（静态兜底）
 // 动态的新闻 RSS 走 functions/rss.xml.ts，这里的 rss.xml 只放静态页面，功能接口会覆盖同路径吗？
 // 不会：Pages 里 functions 优先于静态资源，所以这里只写 sitemap。
-import { readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,8 +20,12 @@ function walk(dir, out = []) {
   return out;
 }
 
-const SKIP = /\/(404|500)\.html$/;
+const SKIP = /^\/(404|500|downloads|login|news\/post|records)(\/|$)/;
 const urls = walk(dist)
+  .filter((p) => {
+    const html = readFileSync(p, 'utf8');
+    return !/<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html);
+  })
   .map((p) => p.slice(dist.length).replace(/\\/g, '/').replace(/index\.html$/, ''))
   .filter((u) => !SKIP.test(u))
   .sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));

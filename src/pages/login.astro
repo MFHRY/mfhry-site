@@ -17,8 +17,8 @@ import Base from '../layouts/Base.astro';
     <div class="account-card">
       <div id="logged-out">
         <div class="tabs" role="tablist" aria-label="账户操作">
-          <button id="login-tab" class="on" role="tab" aria-selected="true" aria-controls="auth-form">登录</button>
-          <button id="register-tab" role="tab" aria-selected="false" aria-controls="auth-form">注册</button>
+          <button id="login-tab" class="on" type="button" role="tab" aria-selected="true" aria-controls="auth-form">登录</button>
+          <button id="register-tab" type="button" role="tab" aria-selected="false" aria-controls="auth-form">注册</button>
         </div>
         <form id="auth-form">
           <label>用户名或邮箱<input id="identifier" name="identifier" maxlength="254" autocomplete="username" required placeholder="输入用户名或邮箱" /></label>

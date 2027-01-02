@@ -4,7 +4,7 @@ import games from '../../data/games.json';
 
 const playable = games.filter((g) => g.status === 'play').length;
 ---
-<Base title="小游戏">
+<Base title="小游戏" description={`精选 ${playable} 款网页小游戏，大部分纯前端实现，点开即玩并支持本机最高分记录与全站排行榜。`}>
   <h1>小游戏</h1>
   <p class="muted">{playable} 个可以玩，大部分纯前端实现，点开即玩。</p>
   <p style="margin-top:10px">

@@ -10,17 +10,32 @@ const featured = site.featured?.length
   : repos.slice(0, 6);
 
 const latest = posts.slice(0, 3);
+const origin = Astro.site?.href ?? '/';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.name,
+  url: origin,
+  description: site.tagline,
+  author: {
+    '@type': 'Person',
+    name: site.name,
+    url: origin,
+    sameAs: site.links.filter((l) => l.url.startsWith('http')).map((l) => l.url),
+  },
+};
 ---
-<Base title="首页">
+<Base title="首页" description={`${site.name} — ${site.tagline} ${site.bio}`} jsonLd={jsonLd}>
   <section class="hero">
-    <img class="avatar" src={site.avatar} alt={site.name} width="88" height="88" />
+    <img class="avatar" src={site.avatar} alt={site.name} width="88" height="88" fetchpriority="high" decoding="async" />
     <div>
       <h1>{site.name}</h1>
       <p class="tagline">{site.tagline}</p>
       <p class="bio">{site.bio}</p>
       <ul class="links">
         {site.links.map((l) => (
-          <li><a href={l.url} target="_blank" rel="noreferrer">{l.label}</a></li>
+          <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a></li>
         ))}
       </ul>
     </div>
@@ -43,7 +58,7 @@ const latest = posts.slice(0, 3);
         {latest.map((p) => (
           <li>
             <a href={p.url ?? '#'}>
-              {p.image && <img src={p.image} alt={p.imageAlt ?? ''} width="72" height="52" loading="lazy" />}
+              {p.image && <img src={p.image} alt={p.imageAlt ?? ''} width="72" height="52" loading="lazy" decoding="async" />}
               <strong class="post-title">{p.title}</strong>
             </a>
             <span>{p.date ?? ''}</span>

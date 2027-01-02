@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="视频">
+<Base title="视频" description="MFHRY 站内视频精选，支持直接播放与受控上传管理。">
   <div class="vhead">
     <h1>视频</h1>
     <div class="vacts">
@@ -153,7 +153,7 @@ import Base from '../layouts/Base.astro';
         return '<video controls preload="metadata" playsinline src="' + esc(url) + '"></video>';
       }
       if (window.vplayerHtml) return window.vplayerHtml(url);
-      return '<p class="nvlink"><a href="' + esc(url) + '" target="_blank" rel="noreferrer">打开视频 ↗</a></p>';
+      return '<p class="nvlink"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">打开视频 ↗</a></p>';
     }
 
     let VIDEOS = [];
@@ -168,6 +168,7 @@ import Base from '../layouts/Base.astro';
       let remote = [], remoteError = false;
       try {
         const res = await fetch('/api/videos', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         remote = data.videos || [];
       } catch (e) { remoteError = true; }
@@ -186,10 +187,10 @@ import Base from '../layouts/Base.astro';
         const dd = dur(v.duration);
         const meta = [(v.author ? esc(v.author) : ''), fmt(v.created_at)].filter(Boolean).join(' · ');
         return '<article class="vid" data-id="' + esc(String(v.id)) + '">' +
-          '<div class="vthumb' + (c ? '' : ' noimg') + '">' + (c ? '<img loading="lazy" src="' + c + '" alt="" />' : '') +
-          '<span class="vplay">▶</span>' + (dd ? '<span class="vdur">' + dd + '</span>' : '') + '</div>' +
+          '<div class="vthumb' + (c ? '' : ' noimg') + '">' + (c ? '<img loading="lazy" decoding="async" src="' + c + '" alt="' + esc(v.title || '') + '" />' : '') +
+          '<span class="vplay" aria-hidden="true">▶</span>' + (dd ? '<span class="vdur">' + dd + '</span>' : '') + '</div>' +
           '<div class="vmeta"><h3>' + esc(v.title) + '</h3><p>' + meta + '</p></div>' +
-          (!String(v.id).startsWith('mv-') ? '<button class="vdel" data-del="' + esc(String(v.id)) + '" title="删除（需要口令）">×</button>' : '') +
+          (!String(v.id).startsWith('mv-') ? '<button class="vdel" type="button" data-del="' + esc(String(v.id)) + '" aria-label="删除 ' + esc(v.title || '') + '" title="删除（需要口令）">×</button>' : '') +
           '</article>';
       }).join('');
       if (!all.length) emptyEl.textContent = remoteError ? '站内视频加载失败。' : '还没有视频。';
@@ -210,7 +211,7 @@ import Base from '../layouts/Base.astro';
       ptitleEl.textContent = v.title || '';
       pbodyEl.innerHTML = playerHtml(v.url);
       pmetaEl.innerHTML = [v.author ? esc(v.author) : '', dur(v.duration), fmt(v.created_at)].filter(Boolean).join(' · ') +
-        ' · <a href="' + esc(v.url) + '" target="_blank" rel="noreferrer">原视频 ↗</a>';
+        ' · <a href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">原视频 ↗</a>';
       if (v.body) pmetaEl.innerHTML += '<br />' + esc(v.body);
       open(playEl);
     });

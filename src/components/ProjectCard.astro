@@ -39,7 +39,7 @@ const updated = repo.updated ? String(repo.updated).slice(0, 10) : '';
 <a class="card" href={`/projects/${repo.name}`}>
   {media?.cover && (
     <div class="cover">
-      <img src={media.cover} alt={media.coverAlt ?? title} loading="lazy" />
+      <img src={media.cover} alt={media.coverAlt ?? title} loading="lazy" decoding="async" />
     </div>
   )}
   <div class="card-head">

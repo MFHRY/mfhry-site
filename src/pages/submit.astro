@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="投稿">
+<Base title="投稿" description="在 MFHRY 发布短文、想法或 X（推特）链接卡片，支持公开浏览、转贴与评论。">
   <h1>投稿</h1>
   <p class="muted">投一篇短文 / 想法，或贴一条 X（推特）链接自动生成推文卡片。直接公开，可被转贴、评论。每 IP 每小时 3 条。</p>
 
@@ -14,7 +14,7 @@ import Base from '../layouts/Base.astro';
       <div class="crow">
         <input id="tag" class="key" type="text" maxlength="16" placeholder="标签（可选）" />
         <input id="link" class="key" type="url" maxlength="300" placeholder="普通链接（可选）" />
-        <button id="send" class="send">投稿</button>
+        <button id="send" class="send" type="button">投稿</button>
       </div>
       <div id="status" class="muted"></div>
     </div>
@@ -274,7 +274,7 @@ import Base from '../layouts/Base.astro';
           '<div class="tw-txt tw-err">推文抓取失败，点开原链接查看</div>' +
           '<div class="tw-foot"><a href="' + esc(tw.url) + '" target="_blank" rel="noreferrer noopener">' + esc(tw.url) + '</a></div></div>';
       }
-      const imgs = (tw.photos || []).map((p) => '<img src="data:' + p.mime + ';base64,' + p.b64 + '" loading="lazy" alt="">').join('');
+      const imgs = (tw.photos || []).map((p) => '<img src="data:' + p.mime + ';base64,' + p.b64 + '" loading="lazy" decoding="async" alt="">').join('');
       const langName = LANG_NAME[tw.lang] || tw.lang || '英语';
       const needTr = tw.text && (tw.lang && tw.lang !== 'zh');
       const st = tw.stats || {};
@@ -291,7 +291,7 @@ import Base from '../layouts/Base.astro';
         replies = '<div class="tw-replies"><div class="tw-replies-h">原帖评论</div>' + tw.replies.map(quoteCard).join('') + '</div>';
       }
       const avatarHtml = tw.avatar
-        ? '<img class="tw-av" src="' + esc(tw.avatar) + '" referrerpolicy="no-referrer" loading="lazy" alt="">'
+        ? '<img class="tw-av" src="' + esc(tw.avatar) + '" referrerpolicy="no-referrer" loading="lazy" decoding="async" alt="">'
         : '<div class="tw-av tw-av-0">' + esc((tw.author || '?')[0] || '?') + '</div>';
       return '<div class="tw" data-twid="' + esc(pid) + '">' +
         '<div class="tw-h">' + avatarHtml +
@@ -301,7 +301,7 @@ import Base from '../layouts/Base.astro';
         '</div>' +
         replyTag +
         (needTr ? '<div class="tw-tr"><span class="tw-tr-label">翻译自 ' + esc(langName) + '</span>' +
-            '<button class="tw-tr-btn" data-twid="' + esc(pid) + '" data-lang="' + esc(tw.lang) + '">翻译</button></div>' : '') +
+            '<button class="tw-tr-btn" type="button" data-twid="' + esc(pid) + '" data-lang="' + esc(tw.lang) + '">翻译</button></div>' : '') +
         (tw.text ? '<div class="tw-txt" data-orig="1">' + esc(tw.text) + '</div>' : '') +
         (tw.text ? '<div class="tw-txt tw-trans" hidden></div>' : '') +
         (imgs ? '<div class="tw-imgs">' + imgs + '</div>' : '') +
@@ -336,6 +336,7 @@ import Base from '../layouts/Base.astro';
     async function load() {
       try {
         const r = await fetch('/api/submit?limit=50', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
         if (!d.ok) return;
         const items = d.items || [];
@@ -345,7 +346,10 @@ import Base from '../layouts/Base.astro';
         html += items.map(card).join('');
         listEl.innerHTML = html;
         emptyEl.hidden = items.length > 0;
-      } catch (e) {}
+      } catch (e) {
+        emptyEl.textContent = '投稿加载失败，请稍后刷新重试。';
+        emptyEl.hidden = false;
+      }
     }
 
     async function loadComments(postId, box) {

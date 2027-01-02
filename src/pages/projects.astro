@@ -5,15 +5,15 @@ import repos from '../data/repos.json';
 
 const langs = [...new Set(repos.map((r) => r.lang).filter(Boolean))].sort();
 ---
-<Base title="项目">
+<Base title="项目" description={`MFHRY 的 ${repos.length} 个公开开源仓库，支持按名称、描述、话题和编程语言筛选。`}>
   <h1>项目</h1>
   <p class="muted">共 {repos.length} 个公开仓库，来自 GitHub API，构建时自动同步。</p>
 
   <div class="filters">
-    <input id="q" type="search" placeholder="搜索名称、描述、话题…" autocomplete="off" />
-    <div class="chips" id="langs">
-      <button class="chip on" data-lang="">全部</button>
-      {langs.map((l) => <button class="chip" data-lang={l}>{l}</button>)}
+    <input id="q" type="search" placeholder="搜索名称、描述、话题…" autocomplete="off" aria-label="搜索项目" />
+    <div class="chips" id="langs" role="group" aria-label="按编程语言筛选">
+      <button class="chip on" type="button" data-lang="" aria-pressed="true">全部</button>
+      {langs.map((l) => <button class="chip" type="button" data-lang={l} aria-pressed="false">{l}</button>)}
     </div>
   </div>
 
@@ -56,8 +56,12 @@ const langs = [...new Set(repos.map((r) => r.lang).filter(Boolean))].sort();
     chips.addEventListener('click', (e) => {
       const btn = e.target.closest('.chip');
       if (!btn) return;
-      for (const c of chips.children) c.classList.remove('on');
+      for (const c of chips.children) {
+        c.classList.remove('on');
+        c.setAttribute('aria-pressed', 'false');
+      }
       btn.classList.add('on');
+      btn.setAttribute('aria-pressed', 'true');
       lang = btn.dataset.lang;
       apply();
     });

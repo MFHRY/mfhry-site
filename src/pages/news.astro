@@ -1,15 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="新闻">
+<Base title="新闻" description="MFHRY 站内发布的新闻与动态，支持配图、视频播放与推文卡片一键翻译。">
   <h1>新闻</h1>
   <p class="muted">本站发布的消息。 <a href="/news/post">管理</a></p>
 
   <div id="list" class="news"></div>
+  <p class="muted" id="loading">正在加载新闻…</p>
   <p class="muted" id="empty" hidden>还没有新闻。</p>
 
   <script is:inline>
     const listEl = document.getElementById('list');
+    const loadingEl = document.getElementById('loading');
     const emptyEl = document.getElementById('empty');
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = (t) => {
@@ -24,21 +26,21 @@ import Base from '../layouts/Base.astro';
       if (!url) return '';
       if (window.vplayerHtml) return window.vplayerHtml(url);
       const u = esc(url);
-      return '<p class="nvlink"><a href="' + u + '" target="_blank" rel="noreferrer">打开视频 ↗</a></p>';
+      return '<p class="nvlink"><a href="' + u + '" target="_blank" rel="noopener noreferrer">打开视频 ↗</a></p>';
     }
 
     function xHtml(x, pid) {
       if (!x) return '';
-      if (x.error) return '<p class="nvlink"><a href="' + esc(x.url) + '" target="_blank" rel="noreferrer">X 链接（' + esc(x.error) + '）↗</a></p>';
+      if (x.error) return '<p class="nvlink"><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">X 链接（' + esc(x.error) + '）↗</a></p>';
       const pics = (x.images || [])
-        .map((id) => '<a href="/api/media/' + id + '" target="_blank" rel="noreferrer"><img loading="lazy" src="/api/media/' + id + '" alt="" /></a>')
+        .map((id) => '<a href="/api/media/' + id + '" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="/api/media/' + id + '" alt="" /></a>')
         .join('');
       return (
         '<div class="xcard">' +
         '<div class="xhead"><b>' + esc(x.author || 'X') + '</b><span>@' + esc(x.handle || '') + '</span></div>' +
-        (x.text ? '<p class="xtext" id="xt-' + pid + '" data-plain="' + esc(x.text) + '" data-tr="0">' + esc(x.text) + '</p><button class="trbtn" data-t="xt-' + pid + '">译</button>' : '') +
+        (x.text ? '<p class="xtext" id="xt-' + pid + '" data-plain="' + esc(x.text) + '" data-tr="0">' + esc(x.text) + '</p><button class="trbtn" type="button" data-t="xt-' + pid + '">译</button>' : '') +
         (pics ? '<div class="xgallery">' + pics + '</div>' : '') +
-        '<div class="xfoot"><a href="' + esc(x.url) + '" target="_blank" rel="noreferrer">' + esc(x.date || '查看原帖') + ' · X ↗</a></div>' +
+        '<div class="xfoot"><a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + esc(x.date || '查看原帖') + ' · X ↗</a></div>' +
         '</div>'
       );
     }
@@ -69,35 +71,41 @@ import Base from '../layouts/Base.astro';
     });
 
     (async () => {
-      const res = await fetch('/api/news', { cache: 'no-store' });
-      const data = await res.json();
-      const news = data.news || [];
-      emptyEl.hidden = news.length > 0;
+      try {
+        const res = await fetch('/api/news', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const news = data.news || [];
+        loadingEl.hidden = true;
+        emptyEl.hidden = news.length > 0;
 
-      listEl.innerHTML = news
-        .map((n) => {
-          const imgs = n.images || [];
-          const hero = imgs.length
-            ? '<div class="nhero"><a href="/api/media/' + imgs[0] + '" target="_blank" rel="noreferrer"><img loading="lazy" src="/api/media/' + imgs[0] + '" alt=""></a></div>'
-            : '';
-          const extra = imgs.length > 1
-            ? '<div class="ngallery">' + imgs.slice(1).map((id) => '<a href="/api/media/' + id + '" target="_blank" rel="noreferrer"><img loading="lazy" src="/api/media/' + id + '" alt=""></a>').join('') + '</div>'
-            : '';
-          return (
-            '<article class="newscard narticle" id="news-' + n.id + '">' +
-            '<div class="nmeta"><time>' + esc(fmt(n.created_at)) + '</time></div>' +
-            hero +
-            '<div class="nmain">' +
-            '<h2 class="ntitle">' + esc(n.title) + '</h2>' +
-            (n.body ? '<div class="nbody" id="nb-' + n.id + '" data-plain="' + esc(n.body) + '" data-tr="0">' + esc(n.body).replace(/\n/g, '<br>') + '</div><button class="trbtn" data-t="nb-' + n.id + '">译</button>' : '') +
-            extra +
-            videoHtml(n.video) +
-            xHtml(n.x, n.id) +
-            '</div>' +
-            '</article>'
-          );
-        })
-        .join('');
+        listEl.innerHTML = news
+          .map((n) => {
+            const imgs = n.images || [];
+            const hero = imgs.length
+              ? '<div class="nhero"><a href="/api/media/' + imgs[0] + '" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="/api/media/' + imgs[0] + '" alt=""></a></div>'
+              : '';
+            const extra = imgs.length > 1
+              ? '<div class="ngallery">' + imgs.slice(1).map((id) => '<a href="/api/media/' + id + '" target="_blank" rel="noopener noreferrer"><img loading="lazy" decoding="async" src="/api/media/' + id + '" alt=""></a>').join('') + '</div>'
+              : '';
+            return (
+              '<article class="newscard narticle" id="news-' + n.id + '">' +
+              '<div class="nmeta"><time>' + esc(fmt(n.created_at)) + '</time></div>' +
+              hero +
+              '<div class="nmain">' +
+              '<h2 class="ntitle">' + esc(n.title) + '</h2>' +
+              (n.body ? '<div class="nbody" id="nb-' + n.id + '" data-plain="' + esc(n.body) + '" data-tr="0">' + esc(n.body).replace(/\n/g, '<br>') + '</div><button class="trbtn" type="button" data-t="nb-' + n.id + '">译</button>' : '') +
+              extra +
+              videoHtml(n.video) +
+              xHtml(n.x, n.id) +
+              '</div>' +
+              '</article>'
+            );
+          })
+          .join('');
+      } catch {
+        loadingEl.textContent = '新闻加载失败，请稍后刷新重试。';
+      }
     })();
   </script>
 

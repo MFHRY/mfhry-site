@@ -215,14 +215,21 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight, false);
+cv.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(9,13,18,.88);color:#f1f5f9;font:15px/1.6 -apple-system,sans-serif;text-align:center;padding:24px';
+  msg.innerHTML = '<div><b>WebGL 渲染上下文已丢失</b><br><span style="color:#94a3b8;font-size:13px">显卡驱动或系统内存波动导致，请刷新页面恢复</span></div>';
+  document.body.appendChild(msg);
+}, false);
 
 // ====== 后期管线：HDR 场景 → 阈值提取 → 两级高斯泛光 → ACES 合成（暗角/颗粒/色散/调色）======
 // 老显卡不支持浮点渲染目标时自动退回直接渲染，不白屏
 let POST = null;
 try {
 POST = (() => {
-  const opts = { type: THREE.HalfFloatType, depthBuffer: true };
-  const rtScene = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: 4 });
+  const isCoarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const rtScene = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: isCoarse ? 0 : 2 });
   const rtBright = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
   const rtBlurA = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });
   const rtBlurB = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: false });

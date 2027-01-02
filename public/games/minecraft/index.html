@@ -431,6 +431,14 @@ try {
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.domElement.style.touchAction = 'none';
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  const msg = document.createElement('div');
+  msg.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(9,13,18,.88);color:#f1f5f9;font:15px/1.6 -apple-system,sans-serif;text-align:center;padding:24px';
+  msg.innerHTML = '<div><b>WebGL 渲染上下文已丢失</b><br><span style="color:#94a3b8;font-size:13px">显卡驱动或系统内存波动导致，请刷新页面恢复</span></div>';
+  document.body.appendChild(msg);
+}, false);
 $('#app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
