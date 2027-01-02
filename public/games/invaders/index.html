@@ -2,69 +2,100 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>太空侵略者 · mfhry.store</title>
 <style>
-  :root{--bg:#0b0e11;--fg:#eaecef;--muted:#8b939c;--accent:#7fd1b0}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-  .wrap{width:min(96vw,600px)}
-  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px;flex-wrap:wrap}
-  h1{font-size:22px}
-  .stat{background:#161d24;border-radius:10px;padding:6px 14px;font-size:14px}
-  .stat b{color:var(--accent)}
-  .stage{position:relative;border-radius:14px;overflow:hidden;background:#0d1218}
+  :root{
+    --bg:#050811; --accent:#22d3ee; --green:#4ade80; --red:#fb7185;
+    --panel:rgba(12,18,30,.86); --border:rgba(148,163,184,.18); --text:#f1f5f9; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#0f1c3d 0%,var(--bg) 68%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:12px 10px 14px;overflow:hidden;user-select:none;gap:8px;
+  }
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;font-weight:800;letter-spacing:3px;color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(34,211,238,.14);color:var(--accent);border:1px solid rgba(34,211,238,.34)}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 11px;border-radius:999px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--accent);margin-left:4px}
+  .pill.g b{color:var(--green)}
+  .pill.r b{color:var(--red)}
+  .stage{
+    position:relative;width:min(96vw,540px);border-radius:16px;overflow:hidden;
+    border:1px solid var(--border);box-shadow:0 22px 58px rgba(0,0,0,.62);line-height:0;
+  }
   canvas{display:block;width:100%;height:auto;touch-action:none}
-  .overlay{position:absolute;inset:0;background:rgba(0,0,0,.76);display:none;flex-direction:column;
-    align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px}
-  .overlay.on{display:flex}
-  .overlay h2{font-size:20px}
-  .overlay p{color:var(--muted);font-size:13px}
-  button{font:inherit;padding:9px 22px;border-radius:10px;border:1px solid var(--accent);
-    background:transparent;color:var(--fg);cursor:pointer}
-  button:hover{background:rgba(127,209,176,.12)}
-  .hint{margin-top:10px;font-size:12px;color:var(--muted)}
-  .back{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted);text-decoration:none}
+  .overlay{
+    position:absolute;inset:0;background:rgba(4,8,16,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;padding:18px;line-height:1.45;
+  }
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(12,18,30,.95);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(88%,290px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 18px 46px rgba(0,0,0,.55);
+  }
+  .box h2{color:var(--accent);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#22d3ee,#0ea5e9);color:#041521;
+    font:inherit;font-size:15px;font-weight:800;border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  }
+  .pad{display:flex;gap:10px;width:min(96vw,540px);justify-content:center}
+  .pad button{
+    flex:1;max-width:120px;height:44px;border-radius:12px;border:1px solid var(--border);
+    background:var(--panel);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation;
+  }
+  .pad button.fire{background:rgba(34,211,238,.18);border-color:rgba(34,211,238,.45);color:var(--accent)}
+  .hint{font-size:12px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>太空侵略者</h1>
-    <div class="stat">分数 <b id="score">0</b> · 命 <b id="lives">3</b> · 最高 <b id="best">0</b></div>
-  </div>
-  <div class="stage">
-    <canvas id="cv"></canvas>
-    <div class="overlay" id="ov"><h2 id="ovt">太空侵略者</h2><p id="ovs">← → 移动 · 空格射击</p><button id="btn">开始</button></div>
-  </div>
-  <div class="hint">← → / A D 移动，空格开火；手机可拖动飞船、点按射击</div>
-  <a class="back" href="/games/">← 返回小游戏</a>
+<header><h1>太空侵略者</h1><span class="badge">重制版</span></header>
+<div class="hud">
+  <span class="pill">得分<b id="sc">0</b></span>
+  <span class="pill g">波次<b id="wv">1</b></span>
+  <span class="pill r">生命<b id="lv">3</b></span>
+  <span class="pill">最佳<b id="best">0</b></span>
 </div>
+<div class="stage">
+  <canvas id="cv"></canvas>
+  <div id="overlay" class="overlay">
+    <div class="box">
+      <h2 id="ovTitle">太空侵略者</h2>
+      <p id="ovText">消灭来袭外星舰队 · 击落红碟获高分 · 善用护盾掩体</p>
+      <button id="ovBtn" type="button">出击</button>
+    </div>
+  </div>
+</div>
+<div class="pad" aria-label="触控按钮">
+  <button id="btnL" type="button">◀</button>
+  <button id="btnF" type="button" class="fire">开火</button>
+  <button id="btnR" type="button">▶</button>
+</div>
+<p class="hint">← / → 或 A / D 移动 · 空格自动连发 · 也可直接在画面上拖动 · R 重开</p>
+<a class="back" href="/games/">← 返回小游戏</a>
+
 <script src="/games/score.js"></script>
 <script>
 (() => {
-  const W = 480, H = 360;
+  'use strict';
+  const W = 520, H = 560;
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  const $score = document.getElementById('score');
-  const $lives = document.getElementById('lives');
-  const $best = document.getElementById('best');
-  const ov = document.getElementById('ov'), ovt = document.getElementById('ovt'), ovs = document.getElementById('ovs'), btn = document.getElementById('btn');
+  const scEl = document.getElementById('sc'), wvEl = document.getElementById('wv');
+  const lvEl = document.getElementById('lv'), bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay'), ovTitle = document.getElementById('ovTitle');
+  const ovText = document.getElementById('ovText'), ovBtn = document.getElementById('ovBtn');
 
-  const COLS = 8, ROWS = 5;
-  const IW = 24, IH = 16, GAPX = 14, GAPY = 14;
-
-  let ship, bullets, bombs, invaders, dirX, gx, gy, score, lives, wave, running, raf = null;
-  let best = 0, keys = {}, bombTimer = 0, lastTime = 0, msg = '', msgT = 0, lastSfx = 0;
-
-  function sfx(n, minGap) {
-    const k = window.mfKit;
-    if (!k || typeof k.sfx !== 'function') return;
-    const now = performance.now();
-    if (now - lastSfx < (minGap || 40)) return;
-    lastSfx = now;
-    try { k.sfx(n); } catch (e) {}
-  }
+  const sfx = (n) => { try { window.mfKit && mfKit.sfx(n); } catch (e) {} };
+  const buzz = (n) => { try { window.mfKit && mfKit.vibrate(n); } catch (e) {} };
   function readBest() {
     try {
       let b = +(localStorage.getItem('mfhry_best_invaders') || 0) || 0;
@@ -72,271 +103,306 @@
       return b;
     } catch (e) { return 0; }
   }
-  function refreshBest() { best = readBest(); $best.textContent = best; }
-  refreshBest();
+  function saveBest(v) {
+    try { if (v > readBest()) localStorage.setItem('mfhry_best_invaders', String(v)); } catch (e) {}
+  }
 
-  function fit() {
-    const w = cv.parentElement.clientWidth;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = W * dpr;
-    cv.height = H * dpr;
-    cv.style.width = w + 'px';
-    cv.style.height = (H * w / W) + 'px';
+  let best = readBest(); bestEl.textContent = best;
+  let state = 'idle', score = 0, wave = 1, lives = 3;
+  let player, aliens = [], bullets = [], eBullets = [], shields = [], particles = [], stars = [], ufo = null;
+  let alienDir = 1, alienMoveT = 0, alienStep = 0.55, ufoT = 10, fireCd = 0, invuln = 0, shake = 0;
+  let keys = {}, touchMove = 0, touchFire = false, raf = null, lastTs = 0, animFrame = 0;
+
+  for (let i = 0; i < 70; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.4, s: 12 + Math.random() * 28, a: 0.3 + Math.random() * 0.65 });
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (ship) draw();
   }
+  resize();
+  window.addEventListener('resize', resize);
 
-  function newWave() {
-    invaders = [];
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-      invaders.push({ c, r, alive: true, x: 60 + c * (IW + GAPX), y: 44 + r * (IH + GAPY) });
+  function spawn(x, y, col, n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 50 + Math.random() * 150;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 1.8 + Math.random() * 2.4, life: 0.32 + Math.random() * 0.25, max: 0.57, col });
     }
-    gx = 0; gy = 0; dirX = 1;
   }
 
-  function reset(full) {
-    ship = { x: W / 2 - 14, y: H - 34, w: 28, h: 12 };
-    bullets = [];
-    bombs = [];
-    newWave();
-    if (full) { score = 0; lives = 3; wave = 1; $score.textContent = 0; $lives.textContent = 3; }
-    bombTimer = 0;
-    msg = ''; msgT = 0; keys = {};
-    running = true;
-    ov.classList.remove('on');
-    lastTime = 0;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(loop);
-  }
-
-  const speedOf = () => 22 + wave * 8 + (ROWS * COLS - alive()) * 0.9;
-
-  function alive() { return invaders.filter((i) => i.alive).length; }
-
-  function gameOver() {
-    if (!running) return;
-    running = false;
-    if (window.mfhryScore) mfhryScore('invaders', score);
-    try {
-      if (window.mfKit) { window.mfKit.setScore(score); window.mfKit.gameOver(); }
-    } catch (e) {}
-    cancelAnimationFrame(raf);
-    raf = null;
-    refreshBest();
-    ovt.textContent = '游戏结束 · ' + score + ' 分';
-    ovs.textContent = '到达第 ' + wave + ' 波';
-    btn.textContent = '再来一局';
-    ov.classList.add('on');
-  }
-
-  function nextWave() {
-    wave++;
-    newWave();
-    bombs = [];
-    msg = '第 ' + wave + ' 波';
-    msgT = 1400;
-    sfx('score', 0);
-  }
-
-  function fire() {
-    if (!running) return;
-    if (bullets.length >= 2) return;
-    bullets.push({ x: ship.x + ship.w / 2, y: ship.y, vy: -420 });
-    sfx('shoot', 0);
-  }
-
-  function dropBombs(dt) {
-    bombTimer -= dt;
-    if (bombTimer > 0) return;
-    bombTimer = Math.max(0.28, 1.05 - wave * 0.09);
-    // 随机挑一个最靠下的侵略者开火
-    const cols = {};
-    for (const inv of invaders) {
-      if (!inv.alive) continue;
-      const key = inv.c;
-      if (!cols[key] || inv.r > cols[key].r) cols[key] = inv;
+  function makeWave(w) {
+    aliens = [];
+    const cols = 9, rows = 5;
+    const colors = ['#f472b6', '#a78bfa', '#38bdf8', '#4ade80', '#facc15'];
+    const pts = [50, 40, 30, 20, 10];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        aliens.push({ x: 64 + c * 44, y: 74 + r * 36, w: 30, h: 22, type: r, col: colors[r], pts: pts[r], alive: true });
+      }
     }
-    const pool = Object.values(cols);
-    if (!pool.length) return;
-    const shooter = pool[(Math.random() * pool.length) | 0];
-    bombs.push({ x: shooter.x + IW / 2 + gx, y: shooter.y + gy + IH, vy: 130 + wave * 8 });
-  }
-
-  function loop(t) {
-    if (!running) return;
-    const dt = lastTime ? Math.min(0.05, (t - lastTime) / 1000) : 0.016;
-    lastTime = t;
-    if (msgT > 0) msgT -= dt * 1000;
-
-    // 移动飞船
-    if (keys.left) ship.x -= 260 * dt;
-    if (keys.right) ship.x += 260 * dt;
-    ship.x = Math.max(8, Math.min(W - ship.w - 8, ship.x));
-
-    // 侵略者整体移动
-    const sp = speedOf();
-    gx += dirX * sp * dt;
-    let minX = Infinity, maxX = -Infinity;
-    for (const inv of invaders) {
-      if (!inv.alive) continue;
-      minX = Math.min(minX, inv.x + gx);
-      maxX = Math.max(maxX, inv.x + gx + IW);
-    }
-    if (minX < 8 || maxX > W - 8) {
-      dirX *= -1;
-      gy += 14;
-    }
-
-    // 侵略者是否压到底线
-    let lowest = 0;
-    for (const inv of invaders) if (inv.alive) lowest = Math.max(lowest, inv.y + gy + IH);
-    if (lowest >= ship.y) { gameOver(); return; }
-
-    // 子弹
-    for (const b of bullets) b.y += b.vy * dt;
-    bullets = bullets.filter((b) => b.y > -10);
-    for (const b of bombs) b.y += b.vy * dt;
-    bombs = bombs.filter((b) => b.y < H + 10);
-
-    // 子弹命中
-    for (const b of bullets) {
-      for (const inv of invaders) {
-        if (!inv.alive) continue;
-        const ix = inv.x + gx, iy = inv.y + gy;
-        if (b.x > ix && b.x < ix + IW && b.y > iy && b.y < iy + IH) {
-          inv.alive = false;
-          b.dead = true;
-          score += 10;
-          $score.textContent = score;
-          sfx('hit', 35);
-          break;
+    alienDir = 1;
+    alienStep = Math.max(0.14, 0.54 - (w - 1) * 0.055);
+    alienMoveT = alienStep;
+    ufo = null; ufoT = 9 + Math.random() * 7;
+    if (w === 1) {
+      shields = [];
+      for (let i = 0; i < 4; i++) {
+        const bx = 58 + i * 116;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) {
+          if (r === 2 && (c === 2 || c === 3)) continue;
+          shields.push({ x: bx + c * 9, y: H - 118 + r * 9, w: 9, h: 9, hp: 3 });
         }
       }
     }
-    bullets = bullets.filter((b) => !b.dead);
+  }
 
-    // 炸弹命中玩家
-    for (const b of bombs) {
-      if (b.x > ship.x && b.x < ship.x + ship.w && b.y > ship.y && b.y < ship.y + ship.h + 6) {
-        b.dead = true;
-        lives--;
-        $lives.textContent = Math.max(0, lives);
-        sfx('boom', 0);
-        if (lives <= 0) { gameOver(); return; }
+  function startGame() {
+    score = 0; wave = 1; lives = 3; invuln = 0; shake = 0;
+    bullets = []; eBullets = []; particles = [];
+    player = { x: W / 2, y: H - 46, w: 38, h: 20 };
+    makeWave(1);
+    scEl.textContent = 0; wvEl.textContent = 1; lvEl.textContent = 3;
+    overlay.classList.add('hidden');
+    state = 'play';
+    if (!raf) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+
+  function endGame() {
+    state = 'over';
+    saveBest(score); best = readBest(); bestEl.textContent = best;
+    try { if (window.mfKit) { mfKit.setScore(score); mfKit.gameOver(); } } catch (e) {}
+    ovTitle.textContent = '防线失守';
+    ovText.textContent = `得分 ${score} · 抵达第 ${wave} 波 · 最佳 ${best}`;
+    ovBtn.textContent = '重新出击';
+    overlay.classList.remove('hidden');
+    sfx('lose'); buzz(70);
+  }
+
+  function update(dt) {
+    for (const s of stars) { s.y += s.s * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } }
+    if (state !== 'play') return;
+
+    const dir = (keys['ArrowRight'] || keys['KeyD'] ? 1 : 0) - (keys['ArrowLeft'] || keys['KeyA'] ? 1 : 0) + touchMove;
+    player.x = Math.max(24, Math.min(W - 24, player.x + dir * 290 * dt));
+    invuln = Math.max(0, invuln - dt);
+    fireCd = Math.max(0, fireCd - dt);
+    if ((keys['Space'] || touchFire) && fireCd <= 0) {
+      bullets.push({ x: player.x, y: player.y - 14, vy: -520 });
+      fireCd = 0.21; sfx('click');
+    }
+
+    // UFO
+    ufoT -= dt;
+    if (!ufo && ufoT <= 0) {
+      const fromL = Math.random() < 0.5;
+      ufo = { x: fromL ? -40 : W + 40, y: 38, vx: fromL ? 115 : -115, pts: 150 + Math.floor(Math.random() * 4) * 50 };
+      ufoT = 14 + Math.random() * 8;
+    }
+    if (ufo) {
+      ufo.x += ufo.vx * dt;
+      if (ufo.x < -60 || ufo.x > W + 60) ufo = null;
+    }
+
+    // Aliens step
+    const alive = aliens.filter((a) => a.alive);
+    alienMoveT -= dt;
+    if (alienMoveT <= 0 && alive.length) {
+      animFrame ^= 1;
+      let hitEdge = false;
+      for (const a of alive) {
+        if ((alienDir > 0 && a.x + a.w + 10 > W - 12) || (alienDir < 0 && a.x - 10 < 12)) { hitEdge = true; break; }
+      }
+      if (hitEdge) {
+        alienDir *= -1;
+        for (const a of alive) a.y += 16;
+      } else {
+        for (const a of alive) a.x += alienDir * 12;
+      }
+      const ratio = alive.length / 45;
+      alienMoveT = Math.max(0.08, alienStep * (0.28 + 0.72 * ratio));
+
+      // Enemy shoot
+      if (Math.random() < Math.min(0.65, 0.28 + wave * 0.05)) {
+        const s = alive[Math.floor(Math.random() * alive.length)];
+        eBullets.push({ x: s.x + s.w / 2, y: s.y + s.h, vy: 210 + wave * 18 });
       }
     }
-    bombs = bombs.filter((b) => !b.dead);
 
-    dropBombs(dt);
+    // Check invasion
+    for (const a of alive) {
+      if (a.y + a.h >= player.y - 14) { endGame(); return; }
+    }
 
-    if (alive() === 0) nextWave();
+    // Player bullets
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i]; b.y += b.vy * dt;
+      if (b.y < -12) { bullets.splice(i, 1); continue; }
+      let hit = false;
+      if (ufo && Math.abs(b.x - ufo.x) < 22 && Math.abs(b.y - ufo.y) < 12) {
+        score += ufo.pts; spawn(ufo.x, ufo.y, '#fb7185', 18); ufo = null; hit = true; shake = 5; sfx('score');
+      }
+      if (!hit) {
+        for (const a of aliens) {
+          if (a.alive && b.x > a.x && b.x < a.x + a.w && b.y > a.y && b.y < a.y + a.h) {
+            a.alive = false; score += a.pts; spawn(a.x + a.w / 2, a.y + a.h / 2, a.col, 10); hit = true; shake = 2.5; sfx('pop'); break;
+          }
+        }
+      }
+      if (!hit) {
+        for (let j = shields.length - 1; j >= 0; j--) {
+          const sh = shields[j];
+          if (b.x > sh.x && b.x < sh.x + sh.w && b.y > sh.y && b.y < sh.y + sh.h) {
+            sh.hp--; if (sh.hp <= 0) shields.splice(j, 1); hit = true; break;
+          }
+        }
+      }
+      if (hit) { bullets.splice(i, 1); scEl.textContent = score; }
+    }
 
-    draw();
-    raf = requestAnimationFrame(loop);
+    // Enemy bullets
+    for (let i = eBullets.length - 1; i >= 0; i--) {
+      const b = eBullets[i]; b.y += b.vy * dt;
+      if (b.y > H + 12) { eBullets.splice(i, 1); continue; }
+      let hit = false;
+      for (let j = shields.length - 1; j >= 0; j--) {
+        const sh = shields[j];
+        if (b.x > sh.x && b.x < sh.x + sh.w && b.y > sh.y && b.y < sh.y + sh.h) {
+          sh.hp--; if (sh.hp <= 0) shields.splice(j, 1); hit = true; break;
+        }
+      }
+      if (!hit && invuln <= 0 && Math.abs(b.x - player.x) < 18 && Math.abs(b.y - player.y) < 11) {
+        lives--; lvEl.textContent = lives; invuln = 1.6; shake = 9;
+        spawn(player.x, player.y, '#22d3ee', 20); buzz(50); sfx('miss'); hit = true;
+        if (lives <= 0) { eBullets.splice(i, 1); endGame(); return; }
+      }
+      if (hit) eBullets.splice(i, 1);
+    }
+
+    if (aliens.every((a) => !a.alive)) {
+      wave++; wvEl.textContent = wave; score += 100 * wave; scEl.textContent = score;
+      sfx('win'); makeWave(wave);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    shake = Math.max(0, shake - dt * 28);
   }
 
   function draw() {
-    ctx.fillStyle = '#0d1218';
-    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (shake > 0.2) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+    ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, W, H);
 
-    // 星星
-    for (let i = 0; i < 60; i++) {
-      const x = (i * 97 + 13) % W;
-      const y = (i * 53 + (performance.now() / 90) % 40 * (i % 3 + 1)) % H;
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.08 + (i % 5) * 0.05) + ')';
-      ctx.fillRect(x, y % H, 1.6, 1.6);
+    for (const s of stars) {
+      ctx.fillStyle = `rgba(226,232,240,${s.a.toFixed(2)})`;
+      ctx.fillRect(s.x, s.y, s.r, s.r);
     }
 
-    // 侵略者
-    const colors = ['#7fd1b0', '#e8c46a', '#c58ee0', '#6aa8e8', '#e57b6b'];
-    invaders.forEach((inv) => {
-      if (!inv.alive) return;
-      const x = inv.x + gx, y = inv.y + gy;
-      ctx.fillStyle = colors[inv.r % colors.length];
-      ctx.fillRect(x + 4, y, IW - 8, 5);
-      ctx.fillRect(x, y + 5, IW, 5);
-      ctx.fillRect(x + 2, y + 10, 4, 3);
-      ctx.fillRect(x + IW - 6, y + 10, 4, 3);
-      ctx.fillStyle = 'rgba(10,14,18,.85)';
-      ctx.fillRect(x + 7, y + 5, 3, 3);
-      ctx.fillRect(x + IW - 10, y + 5, 3, 3);
-    });
-
-    // 飞船
-    ctx.fillStyle = '#eaecef';
-    ctx.beginPath();
-    ctx.moveTo(ship.x + ship.w / 2, ship.y - 8);
-    ctx.lineTo(ship.x + ship.w, ship.y + ship.h);
-    ctx.lineTo(ship.x, ship.y + ship.h);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#7fd1b0';
-    ctx.fillRect(ship.x + ship.w / 2 - 2, ship.y + ship.h, 4, 4);
-
-    // 子弹
-    ctx.fillStyle = '#7fd1b0';
-    for (const b of bullets) ctx.fillRect(b.x - 1.5, b.y - 8, 3, 10);
-    ctx.fillStyle = '#e57b6b';
-    for (const b of bombs) ctx.fillRect(b.x - 1.5, b.y, 3, 9);
-
-    // 地面线
-    ctx.fillStyle = 'rgba(127,209,176,.35)';
-    ctx.fillRect(0, H - 4, W, 2);
-
-    if (msgT > 0) {
-      ctx.globalAlpha = Math.min(1, msgT / 450);
-      ctx.fillStyle = '#7fd1b0';
-      ctx.font = 'bold 26px -apple-system,"PingFang SC",sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(msg, W / 2, H / 2 - 10);
-      ctx.globalAlpha = 1;
+    // Shields
+    for (const sh of shields) {
+      ctx.fillStyle = sh.hp === 3 ? '#22c55e' : sh.hp === 2 ? '#84cc16' : '#facc15';
+      ctx.fillRect(sh.x, sh.y, sh.w - 1, sh.h - 1);
     }
+
+    // Aliens
+    for (const a of aliens) {
+      if (!a.alive) continue;
+      ctx.save();
+      ctx.fillStyle = a.col;
+      ctx.shadowColor = a.col; ctx.shadowBlur = 8;
+      const dx = animFrame ? 2 : 0;
+      ctx.beginPath(); ctx.roundRect(a.x + 3, a.y + 4, a.w - 6, a.h - 6, 5); ctx.fill();
+      ctx.fillRect(a.x + dx, a.y + 9, a.w - dx * 2, 6);
+      ctx.fillRect(a.x + 5, a.y + a.h - 4 - dx, 5, 4);
+      ctx.fillRect(a.x + a.w - 10, a.y + a.h - 4 + dx - 2, 5, 4);
+      ctx.shadowBlur = 0; ctx.fillStyle = '#050811';
+      ctx.fillRect(a.x + 8, a.y + 9, 4, 4);
+      ctx.fillRect(a.x + a.w - 12, a.y + 9, 4, 4);
+      ctx.restore();
+    }
+
+    // UFO
+    if (ufo) {
+      ctx.save();
+      ctx.fillStyle = '#fb7185'; ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.ellipse(ufo.x, ufo.y, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffe4e6';
+      ctx.beginPath(); ctx.ellipse(ufo.x, ufo.y - 4, 10, 5, 0, Math.PI, 0); ctx.fill();
+      ctx.restore();
+    }
+
+    // Player
+    if (player && (invuln <= 0 || Math.floor(invuln * 12) % 2 === 0)) {
+      ctx.save();
+      ctx.fillStyle = '#22d3ee'; ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(player.x, player.y - 14);
+      ctx.lineTo(player.x + 19, player.y + 8);
+      ctx.lineTo(player.x + 7, player.y + 5);
+      ctx.lineTo(player.x - 7, player.y + 5);
+      ctx.lineTo(player.x - 19, player.y + 8);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(player.x - 2, player.y - 8, 4, 10);
+      ctx.restore();
+    }
+
+    // Bullets
+    ctx.fillStyle = '#67e8f9';
+    for (const b of bullets) ctx.fillRect(b.x - 2, b.y - 8, 4, 12);
+    ctx.fillStyle = '#fb7185';
+    for (const b of eBullets) ctx.fillRect(b.x - 2, b.y - 4, 4, 10);
+
+    // Particles
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
-  document.addEventListener('keydown', (e) => {
-    if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
-    if (e.key === ' ') fire();
-    if (e.key === 'Enter' && !running) reset(true);
-  });
-  document.addEventListener('keyup', (e) => {
-    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
-  });
+  function loop(ts) {
+    const dt = Math.min(0.033, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    update(dt); draw();
+    raf = requestAnimationFrame(loop);
+  }
 
-  cv.addEventListener('pointermove', (e) => {
-    if (!running) return;
-    const r = cv.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width * W;
-    ship.x = Math.max(8, Math.min(W - ship.w - 8, x - ship.w / 2));
-  });
   cv.addEventListener('pointerdown', (e) => {
     const r = cv.getBoundingClientRect();
-    ship.x = Math.max(8, Math.min(W - ship.w - 8, (e.clientX - r.left) / r.width * W - ship.w / 2));
-    fire();
+    if (player) player.x = Math.max(24, Math.min(W - 24, (e.clientX - r.left) * (W / r.width)));
+    touchFire = true;
   });
+  cv.addEventListener('pointermove', (e) => {
+    if (!e.buttons && e.pointerType === 'mouse') return;
+    const r = cv.getBoundingClientRect();
+    if (player) player.x = Math.max(24, Math.min(W - 24, (e.clientX - r.left) * (W / r.width)));
+  });
+  window.addEventListener('pointerup', () => { touchFire = false; });
 
-  btn.addEventListener('click', () => reset(true));
-  window.addEventListener('resize', fit);
-  window.mfRestart = function () { reset(true); };
+  const bindBtn = (id, onDown, onUp) => {
+    const el = document.getElementById(id);
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); onDown(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => el.addEventListener(ev, onUp));
+  };
+  bindBtn('btnL', () => { touchMove = -1; }, () => { if (touchMove === -1) touchMove = 0; });
+  bindBtn('btnR', () => { touchMove = 1; }, () => { if (touchMove === 1) touchMove = 0; });
+  bindBtn('btnF', () => { touchFire = true; }, () => { touchFire = false; });
 
-  fit();
-  reset(true);
-  running = false;
-  cancelAnimationFrame(raf);
-  lastTime = 0;
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    if (e.code === 'Space' && (state === 'idle' || state === 'over')) startGame();
+    if (e.code === 'KeyR') startGame();
+  });
+  window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+  ovBtn.addEventListener('click', startGame);
   draw();
-  ovt.textContent = '太空侵略者';
-  ovs.textContent = '← → 移动 · 空格射击';
-  btn.textContent = '开始';
-  ov.classList.add('on');
 })();
 </script>
-<script>
-window.MF_TOUCH = { actions: [{ key: ' ', label: '开火', repeat: true }] };
-</script>
 <script src="/games/kit.js"></script>
-<script src="/errlog.js"></script>
 </body>
 </html>

@@ -1,555 +1,227 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>三消</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>三消乐 · mfhry.store</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { height:100%; }
-  body {
-    background:#0b0e11; color:#e8ecef;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
-    min-height:100vh; padding:14px 12px 20px; user-select:none; -webkit-user-select:none;
-    touch-action:manipulation;
+  :root{
+    --bg:#0d0914; --accent:#f472b6; --gold:#fbbf24;
+    --panel:rgba(22,16,34,.88); --border:rgba(244,114,182,.22); --text:#f8fafc; --muted:#b8a6c9;
   }
-  h1 {
-    font-size:22px; font-weight:700; letter-spacing:2px; color:#fff;
-    margin-bottom:4px;
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#2b173c 0%,var(--bg) 70%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:12px 10px 14px;overflow:hidden;user-select:none;gap:8px;
   }
-  h1 .dot { color:#7fd1b0; }
-  .hint {
-    font-size:12px; color:#8a939b; text-align:center; line-height:1.5;
-    margin-bottom:12px; max-width:420px;
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;font-weight:800;letter-spacing:3px;color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(244,114,182,.15);color:var(--accent);border:1px solid var(--border)}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--accent);margin-left:4px}
+  .pill.g b{color:var(--gold)}
+  .stage{
+    position:relative;width:min(94vw,416px);aspect-ratio:1/1;padding:10px;border-radius:20px;
+    background:var(--panel);border:1px solid var(--border);box-shadow:0 22px 55px rgba(0,0,0,.58);
   }
-  .hud {
-    display:flex; gap:12px; margin-bottom:12px;
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:4px;width:100%;height:100%;touch-action:none}
+  .gem{
+    border:0;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(20px,5.8vw,28px);cursor:pointer;position:relative;
+    background:rgba(255,255,255,.05);transition:transform .14s cubic-bezier(.22,1,.36,1), box-shadow .14s, opacity .18s;
   }
-  .stat {
-    background:rgba(255,255,255,0.05);
-    border:1px solid rgba(127,209,176,0.25);
-    border-radius:10px; padding:6px 18px; text-align:center; min-width:104px;
+  .gem.sel{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px #fff;transform:scale(1.08);z-index:2}
+  .gem.pop{transform:scale(.2);opacity:0}
+  .ctrl button{
+    background:var(--panel);border:1px solid var(--border);color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;padding:8px 18px;border-radius:10px;cursor:pointer;
   }
-  .stat span { display:block; font-size:11px; color:#8a939b; letter-spacing:1px; }
-  .stat b { display:block; font-size:22px; font-weight:700; color:#7fd1b0; line-height:1.2;
-    font-variant-numeric:tabular-nums; }
-  .stat.time b { color:#ffd93d; }
-  .stat.time.warn b { color:#ff6b6b; animation:blink .5s steps(2) infinite; }
-  @keyframes blink { 50% { opacity:.35; } }
-  .wrap { position:relative; }
-  canvas { display:block; border-radius:12px; background:rgba(255,255,255,0.02);
-    box-shadow:0 8px 30px rgba(0,0,0,0.45); touch-action:none; }
-  .overlay {
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    background:rgba(11,14,17,0.82); border-radius:12px; backdrop-filter:blur(3px);
-    opacity:0; pointer-events:none; transition:opacity .25s;
+  .overlay{
+    position:absolute;inset:0;border-radius:20px;background:rgba(10,6,18,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;
   }
-  .overlay.show { opacity:1; pointer-events:auto; }
-  .panel { text-align:center; padding:24px 30px; }
-  .panel .t { font-size:26px; font-weight:700; color:#fff; margin-bottom:8px; }
-  .panel .s { font-size:14px; color:#8a939b; margin-bottom:18px; }
-  .panel .s b { color:#7fd1b0; font-size:20px; }
-  .panel button {
-    background:#7fd1b0; color:#0b1a14; border:none; border-radius:999px;
-    font-size:15px; font-weight:700; padding:10px 30px; cursor:pointer;
-    transition:transform .12s, box-shadow .12s;
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(22,16,34,.96);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(88%,280px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;
   }
-  .panel button:active { transform:scale(0.95); }
+  .box h2{color:var(--accent);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#f472b6,#db2777);color:#fff;
+    font:inherit;font-size:15px;font-weight:800;border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  }
+  .hint{font-size:12px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-  <h1>三消<span class="dot">◆</span></h1>
-  <p class="hint">点选一颗宝石，再点它上下左右的相邻宝石交换；三颗及以上同色连成一线即可消除，连击有额外奖励</p>
-  <div class="hud">
-    <div class="stat"><span>得分</span><b id="score">0</b></div>
-    <div class="stat"><span>最佳</span><b id="best">0</b></div>
-    <div class="stat time"><span>剩余秒</span><b id="time">60</b></div>
-  </div>
-  <div class="wrap">
-    <canvas id="game"></canvas>
-    <div id="overlay" class="overlay">
-      <div class="panel">
-        <div class="t" id="ov-title">三消</div>
-        <div class="s" id="ov-sub"></div>
-        <button id="ov-btn">开始</button>
-      </div>
+<header><h1>三消乐</h1><span class="badge">重制版</span></header>
+<div class="hud">
+  <span class="pill">得分<b id="sc">0</b></span>
+  <span class="pill">剩余步<b id="mv">25</b></span>
+  <span class="pill">连消<b id="cb">0</b></span>
+  <span class="pill g">最佳<b id="best">0</b></span>
+</div>
+<div class="stage">
+  <div class="grid" id="grid"></div>
+  <div id="overlay" class="overlay hidden">
+    <div class="box">
+      <h2 id="ovTitle">本局结束</h2>
+      <p id="ovText"></p>
+      <button id="ovBtn" type="button">再来一局</button>
     </div>
   </div>
+</div>
+<div class="ctrl"><button id="btnNew" type="button">🔀 重新开局</button></div>
+<p class="hint">点击两个相邻宝石交换 · 或直接拖动滑动 · 3 个及以上相连消除</p>
+<a class="back" href="/games/">← 返回小游戏</a>
 
-  <script>
-(function () {
+<script>
+(() => {
   'use strict';
+  const N = 8, GEMS = ['💎', '🍓', '🍋', '🍀', '🔮', '🍑'];
+  const BGS = ['rgba(56,189,248,.16)', 'rgba(244,63,94,.16)', 'rgba(250,204,21,.16)', 'rgba(74,222,128,.16)', 'rgba(167,139,250,.16)', 'rgba(251,146,60,.16)'];
+  const gridEl = document.getElementById('grid');
+  const scEl = document.getElementById('sc'), mvEl = document.getElementById('mv');
+  const cbEl = document.getElementById('cb'), bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay'), ovTitle = document.getElementById('ovTitle'), ovText = document.getElementById('ovText');
 
-  var ROWS = 8, COLS = 8, GEM_TYPES = 6;
-  var TIME_LIMIT = 60;
-  var SWAP_MS = 160, CLEAR_MS = 240, FALL_MS = 320;
-
-  var GEM = [
-    { c: '#ff5c5c', l: '#ff9c9c' },
-    { c: '#ffa94d', l: '#ffcf9c' },
-    { c: '#ffd93d', l: '#ffec9c' },
-    { c: '#6bde7b', l: '#b0f0bb' },
-    { c: '#4dc3ff', l: '#9cdcff' },
-    { c: '#b06bff', l: '#d3aaff' }
-  ];
-
-  var canvas = document.getElementById('game');
-  var ctx = canvas.getContext('2d');
-  var scoreEl = document.getElementById('score');
-  var timeEl = document.getElementById('time');
-  var bestEl = document.getElementById('best');
-  var overlay = document.getElementById('overlay');
-  var ovTitle = document.getElementById('ov-title');
-  var ovSub = document.getElementById('ov-sub');
-  var ovBtn = document.getElementById('ov-btn');
-
-  var PAD = 6;
-  var cell = 40, boardPx = PAD, boardPy = PAD;
-
-  var grid = [];          // grid[r][c] = gem {type,x,y,tx,ty,scale,alpha,ts,ta} | null
-  var score = 0, timeLeft = TIME_LIMIT;
-  var running = false, animating = false;
-  var selected = null;
-  var timerId = null, paused = false;
-  var comboMsg = '', comboT = 0, lastDraw = 0;
-
+  const sfx = (n) => { try { window.mfKit && mfKit.sfx(n); } catch (e) {} };
   function readBest() {
-    try {
-      var b = +(localStorage.getItem('mfhry_best_match3') || 0) || 0;
-      if (!b) b = +(localStorage.getItem('mfhry_match3_best') || 0) || 0;
-      return b;
-    } catch (e) { return 0; }
+    try { return +(localStorage.getItem('mfhry_best_match3') || localStorage.getItem('mfhry_match3_best') || 0) || 0; } catch (e) { return 0; }
   }
-  function refreshBest() { if (bestEl) bestEl.textContent = Math.max(readBest(), score); }
-
-  function cellCenter(r, c) {
-    return { x: boardPx + (c + 0.5) * cell, y: boardPy + (r + 0.5) * cell };
+  function saveBest(v) {
+    try { if (v > readBest()) localStorage.setItem('mfhry_best_match3', String(v)); } catch (e) {}
   }
 
-  function resize() {
-    var size = Math.min(window.innerWidth - 24, 480);
-    var dpr = window.devicePixelRatio || 1;
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    canvas.style.width = size + 'px';
-    canvas.style.height = size + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cell = (size - PAD * 2) / COLS;
-    boardPx = PAD; boardPy = PAD;
-    // snap gems to new layout without animation
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        var g = grid[r] && grid[r][c];
-        if (g) {
-          var p = cellCenter(r, c);
-          g.tx = p.x; g.ty = p.y; g.x = p.x; g.y = p.y;
-        }
-      }
-    }
-  }
+  let best = readBest(); bestEl.textContent = best;
+  let board = [], sel = null, busy = false, score = 0, moves = 25, combo = 0;
 
-  function makeGem(r, c, type, dropFrom) {
-    var p = cellCenter(r, c);
-    var g = { type: type, x: p.x, y: p.y, tx: p.x, ty: p.y, scale: 1, alpha: 1, ts: 1, ta: 1 };
-    if (dropFrom !== undefined) {
-      g.y = boardPy - dropFrom * cell - cell * 0.5;
-      g.ty = p.y;
-    }
-    return g;
-  }
-
-  function randomType() { return Math.floor(Math.random() * GEM_TYPES); }
-
-  function generateBoard() {
-    var g = [];
-    for (var r = 0; r < ROWS; r++) {
-      g[r] = [];
-      for (var c = 0; c < COLS; c++) {
-        var t;
-        do {
-          t = randomType();
-        } while (
-          (c >= 2 && g[r][c - 1].type === t && g[r][c - 2].type === t) ||
-          (r >= 2 && g[r - 1][c].type === t && g[r - 2][c].type === t)
-        );
-        g[r][c] = makeGem(r, c, t);
-      }
-    }
-    return g;
-  }
-
-  function makeBoard() {
-    for (var i = 0; i < 40; i++) {
-      var b = generateBoard();
-      grid = b;
-      if (hasValidMove()) return b;
-    }
-    return grid;
-  }
-
-  function swapCells(r1, c1, r2, c2) {
-    var t = grid[r1][c1]; grid[r1][c1] = grid[r2][c2]; grid[r2][c2] = t;
-  }
+  const rnd = () => Math.floor(Math.random() * GEMS.length);
 
   function findMatches() {
-    var matched = [];
-    var seen = {};
-    var r, c;
-    // rows
-    for (r = 0; r < ROWS; r++) {
-      var run = 1;
-      for (c = 1; c <= COLS; c++) {
-        var same = c < COLS && grid[r][c] && grid[r][c - 1] && grid[r][c].type === grid[r][c - 1].type;
-        if (same) { run++; } else {
-          if (run >= 3) { for (var k = c - run; k < c; k++) { if (!seen[r + ',' + k]) { seen[r + ',' + k] = 1; matched.push([r, k]); } } }
-          run = 1;
-        }
+    const matched = new Set();
+    for (let r = 0; r < N; r++) {
+      let run = 1;
+      for (let c = 1; c <= N; c++) {
+        if (c < N && board[r][c] >= 0 && board[r][c] === board[r][c - 1]) run++;
+        else { if (run >= 3) for (let k = 0; k < run; k++) matched.add(r * N + (c - 1 - k)); run = 1; }
       }
     }
-    // cols
-    for (c = 0; c < COLS; c++) {
-      run = 1;
-      for (r = 1; r <= ROWS; r++) {
-        var same2 = r < ROWS && grid[r][c] && grid[r - 1][c] && grid[r][c].type === grid[r - 1][c].type;
-        if (same2) { run++; } else {
-          if (run >= 3) { for (var k2 = r - run; k2 < r; k2++) { if (!seen[k2 + ',' + c]) { seen[k2 + ',' + c] = 1; matched.push([k2, c]); } } }
-          run = 1;
-        }
+    for (let c = 0; c < N; c++) {
+      let run = 1;
+      for (let r = 1; r <= N; r++) {
+        if (r < N && board[r][c] >= 0 && board[r][c] === board[r - 1][c]) run++;
+        else { if (run >= 3) for (let k = 0; k < run; k++) matched.add((r - 1 - k) * N + c); run = 1; }
       }
     }
-    return matched;
+    return [...matched];
   }
 
-  function hasValidMove() {
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        if (c + 1 < COLS) {
-          swapCells(r, c, r, c + 1);
-          if (findMatches().length > 0) { swapCells(r, c, r, c + 1); return true; }
-          swapCells(r, c, r, c + 1);
-        }
-        if (r + 1 < ROWS) {
-          swapCells(r, c, r + 1, c);
-          if (findMatches().length > 0) { swapCells(r, c, r + 1, c); return true; }
-          swapCells(r, c, r + 1, c);
-        }
-      }
-    }
-    return false;
-  }
-
-  function shuffleBoard() {
-    var types = [];
-    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) types.push(grid[r][c].type);
-    for (var i = types.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = types[i]; types[i] = types[j]; types[j] = t;
-    }
-    var idx = 0;
-    for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++) grid[r][c].type = types[idx++];
-    if (!hasValidMove()) { shuffleBoard(); }
-  }
-
-  function applyGravity() {
-    for (var c = 0; c < COLS; c++) {
-      var write = ROWS - 1;
-      for (var r = ROWS - 1; r >= 0; r--) {
-        if (grid[r][c]) {
-          if (write !== r) {
-            grid[write][c] = grid[r][c];
-            grid[r][c] = null;
-            grid[write][c].ty = cellCenter(write, c).y;
-          }
-          write--;
-        }
-      }
-      var newCount = write + 1;
-      for (r = write; r >= 0; r--) {
-        grid[r][c] = makeGem(r, c, randomType(), newCount);
-      }
+  function render(popSet = null) {
+    gridEl.innerHTML = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      const v = board[r][c];
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'gem' + (sel && sel.r === r && sel.c === c ? ' sel' : '') + (popSet && popSet.has(r * N + c) ? ' pop' : '');
+      if (v >= 0) { el.textContent = GEMS[v]; el.style.background = BGS[v]; }
+      el.dataset.r = r; el.dataset.c = c;
+      bindGem(el, r, c);
+      gridEl.appendChild(el);
     }
   }
 
-  function animate(ms) {
-    return new Promise(function (resolve) {
-      var start = performance.now();
-      var snaps = [];
-      for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
-        var g = grid[r][c];
-        if (g) snaps.push({ g: g, x0: g.x, y0: g.y, s0: g.scale, a0: g.alpha });
-      }
-      function step(now) {
-        var t = Math.min(1, (now - start) / ms);
-        var e = 1 - Math.pow(1 - t, 3);
-        for (var i = 0; i < snaps.length; i++) {
-          var s = snaps[i];
-          s.g.x = s.x0 + (s.g.tx - s.x0) * e;
-          s.g.y = s.y0 + (s.g.ty - s.y0) * e;
-          s.g.scale = s.s0 + (s.g.ts - s.s0) * e;
-          s.g.alpha = s.a0 + (s.g.ta - s.a0) * e;
-        }
-        if (t < 1) requestAnimationFrame(step);
-        else resolve();
-      }
-      requestAnimationFrame(step);
+  function bindGem(el, r, c) {
+    let sx = 0, sy = 0, swiped = false;
+    el.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; swiped = false; });
+    el.addEventListener('pointermove', (e) => {
+      if (swiped || !e.buttons || busy) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.hypot(dx, dy) < 22) return;
+      swiped = true;
+      const nr = r + (Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 1 : -1) : 0);
+      const nc = c + (Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 1 : -1) : 0);
+      if (nr >= 0 && nr < N && nc >= 0 && nc < N) { sel = null; trySwap(r, c, nr, nc); }
+    });
+    el.addEventListener('click', () => {
+      if (swiped || busy) return;
+      if (!sel) { sel = { r, c }; render(); sfx('click'); return; }
+      if (sel.r === r && sel.c === c) { sel = null; render(); return; }
+      if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) {
+        const prev = sel; sel = null; trySwap(prev.r, prev.c, r, c);
+      } else { sel = { r, c }; render(); sfx('click'); }
     });
   }
 
-  function sfx(name) {
-    try { if (window.mfKit && window.mfKit.sfx) window.mfKit.sfx(name); } catch (e) {}
-  }
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
-  function updateHUD() {
-    scoreEl.textContent = score;
-    timeEl.textContent = Math.max(0, timeLeft);
-    refreshBest();
-    var tw = timeEl.parentNode;
-    if (timeLeft <= 10) tw.classList.add('warn'); else tw.classList.remove('warn');
-  }
-
-  async function resolveSwap(r1, c1, r2, c2) {
-    animating = true;
-    var a = grid[r1][c1], b = grid[r2][c2];
-    var pa = cellCenter(r2, c2), pb = cellCenter(r1, c1);
-    a.tx = pa.x; a.ty = pa.y; a.ts = 1; a.ta = 1;
-    b.tx = pb.x; b.ty = pb.y; b.ts = 1; b.ta = 1;
-    await animate(SWAP_MS);
-    grid[r1][c1] = b; grid[r2][c2] = a;
-
-    var matches = findMatches();
-    if (matches.length === 0) {
-      sfx('fail');
-      grid[r1][c1] = a; grid[r2][c2] = b;
-      var pa2 = cellCenter(r1, c1), pb2 = cellCenter(r2, c2);
-      a.tx = pa2.x; a.ty = pa2.y; b.tx = pb2.x; b.ty = pb2.y;
-      await animate(SWAP_MS);
-      animating = false;
-      return;
-    }
-
-    var combo = 0;
-    while (matches.length > 0) {
-      combo++;
-      var count = matches.length;
-      var gained = count * 10 * combo;
-      score += gained;
-      updateHUD();
-      if (combo > 1) { comboMsg = '连击 x' + combo + '  +' + gained; comboT = 1.1; }
-      else if (count >= 4) { comboMsg = '+' + gained; comboT = 0.9; }
-      sfx(combo > 1 ? 'jump' : 'score');
-
-      for (var i = 0; i < matches.length; i++) {
-        var g = grid[matches[i][0]][matches[i][1]];
-        g.ts = 1.5; g.ta = 0;
+  async function resolveBoard() {
+    combo = 0;
+    while (true) {
+      const m = findMatches();
+      if (!m.length) break;
+      combo++; cbEl.textContent = combo;
+      const popSet = new Set(m);
+      render(popSet);
+      score += m.length * 10 * combo;
+      scEl.textContent = score;
+      sfx(combo > 1 ? 'score' : 'pop');
+      await sleep(170);
+      for (const idx of m) board[Math.floor(idx / N)][idx % N] = -1;
+      for (let c = 0; c < N; c++) {
+        let write = N - 1;
+        for (let r = N - 1; r >= 0; r--) if (board[r][c] >= 0) board[write--][c] = board[r][c];
+        while (write >= 0) board[write--][c] = rnd();
       }
-      await animate(CLEAR_MS);
-      for (i = 0; i < matches.length; i++) grid[matches[i][0]][matches[i][1]] = null;
-
-      applyGravity();
-      await animate(FALL_MS);
-      matches = findMatches();
-    }
-
-    if (!hasValidMove()) { sfx('pop'); shuffleBoard(); }
-    animating = false;
-  }
-
-  function handleCell(r, c) {
-    if (!running || animating) return;
-    if (!selected) {
-      selected = { r: r, c: c };
-      sfx('pop');
-    } else if (selected.r === r && selected.c === c) {
-      selected = null;
-    } else {
-      var dr = Math.abs(selected.r - r), dc = Math.abs(selected.c - c);
-      if (dr + dc === 1) {
-        var s = selected;
-        selected = null;
-        resolveSwap(s.r, s.c, r, c);
-      } else {
-        selected = { r: r, c: c };
-        sfx('pop');
-      }
+      render();
+      await sleep(130);
     }
   }
 
-  function canvasPos(evt) {
-    var rect = canvas.getBoundingClientRect();
-    var x = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
-    var y = (evt.touches ? evt.touches[0].clientY : evt.clientY) - rect.top;
-    return { x: x, y: y };
-  }
-
-  function onPointer(e) {
-    var p = canvasPos(e);
-    var c = Math.floor((p.x - boardPx) / cell);
-    var r = Math.floor((p.y - boardPy) / cell);
-    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) handleCell(r, c);
-  }
-
-  canvas.addEventListener('click', onPointer);
-  canvas.addEventListener('touchstart', function (e) {
-    e.preventDefault();
-    onPointer(e);
-  }, { passive: false });
-
-  // ---- drawing ----
-  function roundRect(x, y, w, h, rad) {
-    ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.arcTo(x + w, y, x + w, y + h, rad);
-    ctx.arcTo(x + w, y + h, x, y + h, rad);
-    ctx.arcTo(x, y + h, x, y, rad);
-    ctx.arcTo(x, y, x + w, y, rad);
-    ctx.closePath();
-  }
-
-  function draw() {
-    requestAnimationFrame(draw);
-    var nowMs = performance.now();
-    var dtMs = lastDraw ? Math.min(60, nowMs - lastDraw) : 16;
-    lastDraw = nowMs;
-    if (comboT > 0) comboT = Math.max(0, comboT - dtMs / 1000);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // board bg
-    ctx.fillStyle = 'rgba(255,255,255,0.03)';
-    roundRect(boardPx - 4, boardPy - 4, COLS * cell + 8, ROWS * cell + 8, 10);
-    ctx.fill();
-
-    // cells
-    for (var r = 0; r < ROWS; r++) {
-      for (var c = 0; c < COLS; c++) {
-        if ((r + c) % 2 === 0) {
-          ctx.fillStyle = 'rgba(255,255,255,0.025)';
-        } else {
-          ctx.fillStyle = 'rgba(0,0,0,0.12)';
-        }
-        ctx.fillRect(boardPx + c * cell, boardPy + r * cell, cell, cell);
-      }
+  async function trySwap(r1, c1, r2, c2) {
+    if (busy || moves <= 0) return;
+    busy = true;
+    [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+    if (!findMatches().length) {
+      render(); await sleep(120);
+      [board[r1][c1], board[r2][c2]] = [board[r2][c2], board[r1][c1]];
+      render(); sfx('miss'); busy = false; return;
     }
-
-    // selection
-    if (selected) {
-      var sx = boardPx + selected.c * cell, sy = boardPy + selected.r * cell;
-      ctx.strokeStyle = '#7fd1b0';
-      ctx.lineWidth = 3;
-      roundRect(sx + 2, sy + 2, cell - 4, cell - 4, 8);
-      ctx.stroke();
-    }
-
-    // gems
-    for (r = 0; r < ROWS; r++) {
-      for (c = 0; c < COLS; c++) {
-        var g = grid[r][c];
-        if (!g || g.alpha <= 0.01) continue;
-        var rad = cell * 0.42 * g.scale;
-        var style = GEM[g.type];
-        ctx.save();
-        ctx.globalAlpha = g.alpha;
-        var grad = ctx.createRadialGradient(g.x - rad * 0.35, g.y - rad * 0.4, rad * 0.1, g.x, g.y, rad);
-        grad.addColorStop(0, style.l);
-        grad.addColorStop(1, style.c);
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(g.x, g.y, rad, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.4)';
-        ctx.beginPath();
-        ctx.arc(g.x - rad * 0.32, g.y - rad * 0.4, rad * 0.24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // 连击提示
-    if (comboT > 0 && comboMsg) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, comboT * 1.3);
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = 'bold 24px -apple-system,"PingFang SC",sans-serif';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(0,0,0,.55)';
-      var cx = boardPx + COLS * cell / 2;
-      var cy = boardPy + ROWS * cell / 2;
-      ctx.strokeText(comboMsg, cx, cy);
-      ctx.fillStyle = '#ffe38a';
-      ctx.fillText(comboMsg, cx, cy);
-      ctx.restore();
+    moves--; mvEl.textContent = moves;
+    await resolveBoard();
+    busy = false;
+    if (moves <= 0) {
+      const isNew = score > best;
+      saveBest(score); best = readBest(); bestEl.textContent = best;
+      try { if (window.mfKit) { mfKit.setScore(score); mfKit.gameOver(); } } catch (e) {}
+      ovTitle.textContent = isNew ? '🏆 新纪录！' : '步数用完啦';
+      ovText.textContent = `最终得分 ${score} · 最佳 ${best}`;
+      overlay.classList.remove('hidden'); sfx(isNew ? 'win' : 'lose');
     }
   }
-  draw();
 
-  // ---- game control ----
-  function startTimer() {
-    clearInterval(timerId);
-    paused = false;
-    timerId = setInterval(tick, 1000);
+  function init() {
+    score = 0; moves = 25; combo = 0; sel = null; busy = false;
+    scEl.textContent = 0; mvEl.textContent = 25; cbEl.textContent = 0;
+    overlay.classList.add('hidden');
+    board = Array.from({ length: N }, () => Array.from({ length: N }, () => rnd()));
+    while (findMatches().length) {
+      for (const idx of findMatches()) board[Math.floor(idx / N)][idx % N] = rnd();
+    }
+    render();
   }
 
-  function tick() {
-    if (!running || paused) return;
-    timeLeft--;
-    updateHUD();
-    if (timeLeft <= 0) { timeLeft = 0; updateHUD(); endGame(); }
-  }
-
-  function endGame() {
-    clearInterval(timerId);
-    timerId = null;
-    running = false;
-    selected = null;
-    if (window.mfhryScore) { try { window.mfhryScore('match3', score); } catch (e) {} }
-    try {
-      if (window.mfKit) { window.mfKit.setScore(score); window.mfKit.gameOver(); }
-    } catch (e) {}
-    refreshBest();
-    ovTitle.textContent = '时间到';
-    ovSub.innerHTML = '得分 <b>' + score + '</b>';
-    ovBtn.textContent = '再来一局';
-    overlay.classList.add('show');
-  }
-
-  function startGame() {
-    clearInterval(timerId);
-    score = 0; timeLeft = TIME_LIMIT; selected = null; animating = false;
-    comboMsg = ''; comboT = 0;
-    grid = makeBoard();
-    updateHUD();
-    running = true;
-    overlay.classList.remove('show');
-    startTimer();
-  }
-
-  function restart() { startGame(); }
-  window.mfRestart = restart;
-
-  ovBtn.addEventListener('click', startGame);
-
-  window.addEventListener('mf:pause', function () {
-    if (!running || paused) return;
-    paused = true;
-    clearInterval(timerId);
-    timerId = null;
-  });
-  window.addEventListener('mf:resume', function () {
-    if (!running || !paused) return;
-    startTimer();
-  });
-
-  window.addEventListener('resize', resize);
-
-  resize();
-  grid = makeBoard();
-  updateHUD();
-  refreshBest();
-  ovTitle.textContent = '三消';
-  ovSub.innerHTML = '60 秒内尽量消除更多宝石';
-  ovBtn.textContent = '开始';
-  overlay.classList.add('show');
+  document.getElementById('btnNew').addEventListener('click', init);
+  document.getElementById('ovBtn').addEventListener('click', init);
+  init();
 })();
 </script>
 <script src="/games/kit.js"></script>

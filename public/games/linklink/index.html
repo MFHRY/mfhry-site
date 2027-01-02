@@ -1,454 +1,269 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>连连看</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; }
-    body {
-      background: #0b0e11;
-      color: #e8ecf0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 12px 110px;
-      min-height: 100%;
-      -webkit-tap-highlight-color: transparent;
-    }
-    h1 {
-      color: #7fd1b0;
-      font-size: 26px;
-      letter-spacing: 4px;
-      margin: 6px 0 4px;
-      font-weight: 700;
-    }
-    .hint {
-      color: #8a94a0;
-      font-size: 12px;
-      margin-bottom: 14px;
-      text-align: center;
-      line-height: 1.5;
-    }
-    .stats {
-      display: flex;
-      gap: 20px;
-      font-size: 14px;
-      color: #aab4be;
-      margin-bottom: 14px;
-    }
-    .stats b { color: #fff; font-weight: 600; }
-    .board {
-      display: grid;
-      gap: 6px;
-      width: 100%;
-      max-width: 420px;
-      touch-action: manipulation;
-    }
-    .tile {
-      aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(18px, 5.5vw, 30px);
-      background: #161b20;
-      border: 2px solid transparent;
-      border-radius: 10px;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      line-height: 1;
-      padding: 0;
-      transition: transform .08s, border-color .12s, background .12s, box-shadow .12s;
-    }
-    .tile:active { transform: scale(.93); }
-    .tile.sel {
-      border-color: #7fd1b0;
-      background: #1c2b26;
-      box-shadow: 0 0 12px rgba(127, 209, 176, .35);
-    }
-    .tile.gone { visibility: hidden; pointer-events: none; }
-    .btn {
-      margin-top: 16px;
-      padding: 9px 24px;
-      border: none;
-      border-radius: 20px;
-      background: #7fd1b0;
-      color: #0b0e11;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:active { opacity: .85; }
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 8, 10, .82);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 10;
-    }
-    .overlay.hidden { display: none; }
-    .card {
-      background: #151a1f;
-      border: 1px solid #232b33;
-      border-radius: 16px;
-      padding: 26px 30px;
-      text-align: center;
-      max-width: 320px;
-      width: 88%;
-    }
-    .card h2 { color: #7fd1b0; margin-bottom: 16px; font-size: 22px; }
-    .card p { font-size: 14px; color: #aab4be; margin: 6px 0; line-height: 1.6; }
-    .card p b { color: #fff; }
-    .card .score { font-size: 20px; margin: 10px 0 2px; }
-    .card .score b { font-size: 30px; color: #7fd1b0; }
-    .card .btn { margin-top: 14px; }
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 112px;
-      transform: translateX(-50%);
-      background: #1c242b;
-      color: #cdd6de;
-      padding: 8px 18px;
-      border-radius: 18px;
-      font-size: 13px;
-      opacity: 0;
-      transition: opacity .25s;
-      pointer-events: none;
-      z-index: 9;
-      white-space: nowrap;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>连连看 · mfhry.store</title>
+<style>
+  :root{
+    --bg:#091018; --accent:#2dd4bf; --gold:#fbbf24;
+    --panel:rgba(14,24,36,.88); --border:rgba(45,212,191,.22); --text:#f1f5f9; --muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#0f323b 0%,var(--bg) 70%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:12px 10px 14px;overflow:hidden;user-select:none;gap:8px;
+  }
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;font-weight:800;letter-spacing:3px;color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(45,212,191,.15);color:var(--accent);border:1px solid var(--border)}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--accent);margin-left:4px}
+  .pill.g b{color:var(--gold)}
+  .stage{
+    position:relative;width:min(96vw,440px);padding:10px;border-radius:18px;
+    background:var(--panel);border:1px solid var(--border);box-shadow:0 22px 55px rgba(0,0,0,.58);
+  }
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;position:relative;z-index:2}
+  .tile{
+    aspect-ratio:1/1;border:0;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(18px,5.2vw,26px);cursor:pointer;
+    background:linear-gradient(145deg,#1f3447,#152433);
+    box-shadow:0 4px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+    transition:transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .tile.empty{background:transparent;box-shadow:none;pointer-events:none}
+  .tile.sel{transform:scale(1.08);box-shadow:0 0 0 2px #2dd4bf, 0 0 16px rgba(45,212,191,.45)}
+  .tile.hint{box-shadow:0 0 0 2px #fbbf24, 0 0 14px rgba(251,191,36,.4)}
+  svg.lines{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none;z-index:5}
+  .ctrl{display:flex;gap:8px}
+  .ctrl button{
+    background:var(--panel);border:1px solid var(--border);color:var(--text);
+    font:inherit;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:10px;cursor:pointer;
+  }
+  .overlay{
+    position:absolute;inset:0;border-radius:18px;background:rgba(6,12,18,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;
+  }
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(14,24,36,.96);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(88%,280px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .box h2{color:var(--accent);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#2dd4bf,#0d9488);color:#04201c;
+    font:inherit;font-size:15px;font-weight:800;border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  }
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
+</style>
 </head>
 <body>
-  <h1>连连看</h1>
-  <p class="hint">点击两个相同图案，路径可直连或拐弯不超过两次即可消除</p>
-
-  <div class="stats">
-    <span>得分 <b id="score">0</b></span>
-    <span>剩余 <b id="remain">24</b></span>
-    <span>用时 <b id="time">00:00</b></span>
-  </div>
-
-  <div id="board" class="board"></div>
-
-  <button id="shuffle" class="btn" type="button">重新洗牌</button>
-
-  <div id="toast" class="toast"></div>
-
-  <div id="win" class="overlay hidden">
-    <div class="card">
-      <h2>🎉 通关成功</h2>
-      <p>用时 <b id="winTime">00:00</b></p>
-      <p>消除得分 <b id="winBase">0</b> ＋ 时间奖励 <b id="winBonus">0</b></p>
-      <p class="score">总分 <b id="winScore">0</b></p>
-      <button id="again" class="btn" type="button">再来一局</button>
+<header><h1>连连看</h1><span class="badge">重制版</span></header>
+<div class="hud">
+  <span class="pill">剩余<b id="rem">48</b></span>
+  <span class="pill">得分<b id="sc">0</b></span>
+  <span class="pill">时间<b id="tm">120s</b></span>
+  <span class="pill g">最佳<b id="best">0</b></span>
+</div>
+<div class="stage">
+  <div class="grid" id="grid"></div>
+  <svg class="lines" id="lines" viewBox="0 0 800 600" preserveAspectRatio="none"></svg>
+  <div id="overlay" class="overlay hidden">
+    <div class="box">
+      <h2 id="ovTitle">🎉 全部消除！</h2>
+      <p id="ovText"></p>
+      <button id="ovBtn" type="button">再来一局</button>
     </div>
   </div>
+</div>
+<div class="ctrl">
+  <button id="btnHint" type="button">💡 提示</button>
+  <button id="btnShuf" type="button">🔀 洗牌</button>
+  <button id="btnNew" type="button">新局</button>
+</div>
+<a class="back" href="/games/">← 返回小游戏</a>
 
-  <script>
-  (function () {
-    'use strict';
+<script>
+(() => {
+  'use strict';
+  const ROWS = 6, COLS = 8;
+  const ICONS = ['🍎','🍌','🍇','🍓','🍒','🍑','🥝','🍍','🍉','🥑','🍋','🍊'];
+  const gridEl = document.getElementById('grid'), linesEl = document.getElementById('lines');
+  const remEl = document.getElementById('rem'), scEl = document.getElementById('sc');
+  const tmEl = document.getElementById('tm'), bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay'), ovTitle = document.getElementById('ovTitle'), ovText = document.getElementById('ovText');
 
-    var COLS = 8, ROWS = 6;
-    var EMOJIS = ['🍎', '🍇', '🍉', '🍓', '🍋', '🍑', '🥝', '🍒'];
-    var R = ROWS + 2, C = COLS + 2;   // 带边框的寻路网格
-    var TIME_LIMIT = 300;              // 时间奖励上限（秒）
+  const sfx = (n) => { try { window.mfKit && mfKit.sfx(n); } catch (e) {} };
+  function readBest() {
+    try {
+      if (window.mfKit && mfKit.getBest) return mfKit.getBest('linklink') || 0;
+      return +(localStorage.getItem('mfhry_best_linklink') || 0) || 0;
+    } catch (e) { return 0; }
+  }
+  function saveBest(v) { try { if (v > readBest()) localStorage.setItem('mfhry_best_linklink', String(v)); } catch (e) {} }
 
-    var g = [];        // g[r][c]：图案序号 1..8，0 为空
-    var cells = [];    // cells[r-1][c-1] 对应 (r,c) 的按钮
-    var selected = null;
-    var score = 0, remaining = 24, startTime = 0, elapsed = 0;
-    var timer = null, over = false, toastTimer = null, paused = false;
+  let best = readBest(); bestEl.textContent = best;
+  // Padded board: ROWS+2 x COLS+2 so lines can route outside the border
+  let board = [], sel = null, hintPair = [], score = 0, timeLeft = 120, timer = null, locked = false;
 
-    function $(id) { return document.getElementById(id); }
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
 
-    function shuffle(arr) {
-      for (var i = arr.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
-      }
-      return arr;
+  function clearLine(r1, c1, r2, c2) {
+    if (r1 === r2) {
+      const a = Math.min(c1, c2), b = Math.max(c1, c2);
+      for (let c = a + 1; c < b; c++) if (board[r1][c]) return false;
+      return true;
     }
-
-    function sfx(name) {
-      try { if (window.mfKit && window.mfKit.sfx) window.mfKit.sfx(name); } catch (e) {}
+    if (c1 === c2) {
+      const a = Math.min(r1, r2), b = Math.max(r1, r2);
+      for (let r = a + 1; r < b; r++) if (board[r][c1]) return false;
+      return true;
     }
+    return false;
+  }
 
-    function fmt(sec) {
-      sec = Math.max(0, Math.floor(sec));
-      var m = Math.floor(sec / 60), s = sec % 60;
-      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  function findPath(r1, c1, r2, c2) {
+    if (r1 === r2 && c1 === c2) return null;
+    if (!board[r1][c1] || board[r1][c1] !== board[r2][c2]) return null;
+    if (clearLine(r1, c1, r2, c2)) return [[r1,c1],[r2,c2]];
+    // 1 corner
+    for (const [mr, mc] of [[r1,c2],[r2,c1]]) {
+      if (!board[mr][mc] && clearLine(r1,c1,mr,mc) && clearLine(mr,mc,r2,c2)) return [[r1,c1],[mr,mc],[r2,c2]];
     }
-
-    // 同一行/列上两点之间（不含端点）是否全为空
-    function isStraightClear(r1, c1, r2, c2) {
-      if (r1 === r2) {
-        var lo = Math.min(c1, c2), hi = Math.max(c1, c2);
-        for (var c = lo + 1; c < hi; c++) if (g[r1][c] !== 0) return false;
-        return true;
-      }
-      if (c1 === c2) {
-        var lo2 = Math.min(r1, r2), hi2 = Math.max(r1, r2);
-        for (var r = lo2 + 1; r < hi2; r++) if (g[r][c1] !== 0) return false;
-        return true;
-      }
-      return false;
-    }
-
-    // 经典连连看：允许 0 / 1 / 2 次拐弯
-    function canConnect(r1, c1, r2, c2) {
-      if (r1 === r2 && isStraightClear(r1, c1, r1, c2)) return true;
-      if (c1 === c2 && isStraightClear(r1, c1, r2, c1)) return true;
-
-      // 1 次拐弯：角点 (r1,c2) 或 (r2,c1)
-      if (g[r1][c2] === 0 && isStraightClear(r1, c1, r1, c2) && isStraightClear(r1, c2, r2, c2)) return true;
-      if (g[r2][c1] === 0 && isStraightClear(r2, c1, r2, c2) && isStraightClear(r1, c1, r2, c1)) return true;
-
-      // 2 次拐弯：经过中间行（含上下外边框）
-      for (var r = 0; r < R; r++) {
-        if (r === r1 || r === r2) continue;
-        if (g[r][c1] !== 0 || g[r][c2] !== 0) continue;
-        if (isStraightClear(r1, c1, r, c1) && isStraightClear(r, c1, r, c2) && isStraightClear(r, c2, r2, c2)) return true;
-      }
-      // 2 次拐弯：经过中间列（含左右外边框）
-      for (var c = 0; c < C; c++) {
-        if (c === c1 || c === c2) continue;
-        if (g[r1][c] !== 0 || g[r2][c] !== 0) continue;
-        if (isStraightClear(r1, c1, r1, c) && isStraightClear(r1, c, r2, c) && isStraightClear(r2, c, r2, c2)) return true;
-      }
-      return false;
-    }
-
-    function hasMove() {
-      var list = [];
-      for (var r = 1; r <= ROWS; r++)
-        for (var c = 1; c <= COLS; c++)
-          if (g[r][c] !== 0) list.push({ r: r, c: c, v: g[r][c] });
-      for (var i = 0; i < list.length; i++)
-        for (var j = i + 1; j < list.length; j++)
-          if (list[i].v === list[j].v && canConnect(list[i].r, list[i].c, list[j].r, list[j].c)) return true;
-      return false;
-    }
-
-    function clearSelect() {
-      if (selected) {
-        var b = cells[selected.r - 1][selected.c - 1];
-        if (b) b.classList.remove('sel');
-      }
-      selected = null;
-    }
-
-    function selectTile(r, c) {
-      clearSelect();
-      selected = { r: r, c: c, v: g[r][c] };
-      cells[r - 1][c - 1].classList.add('sel');
-      sfx('click');
-    }
-
-    function buildBoard() {
-      var board = $('board');
-      board.innerHTML = '';
-      board.style.gridTemplateColumns = 'repeat(' + COLS + ', 1fr)';
-      cells = [];
-      for (var r = 1; r <= ROWS; r++) {
-        var row = [];
-        for (var c = 1; c <= COLS; c++) {
-          var btn = document.createElement('button');
-          btn.className = 'tile';
-          btn.setAttribute('type', 'button');
-          (function (rr, cc) {
-            btn.addEventListener('click', function () { onTile(rr, cc); });
-          })(r, c);
-          board.appendChild(btn);
-          row.push(btn);
-        }
-        cells.push(row);
+    // 2 corners
+    for (let r = 0; r < ROWS + 2; r++) {
+      if (r !== r1 && !board[r][c1] && clearLine(r1,c1,r,c1) && !board[r][c2] && clearLine(r,c1,r,c2) && clearLine(r,c2,r2,c2)) {
+        return [[r1,c1],[r,c1],[r,c2],[r2,c2]];
       }
     }
-
-    function refresh() {
-      for (var r = 1; r <= ROWS; r++) {
-        for (var c = 1; c <= COLS; c++) {
-          var btn = cells[r - 1][c - 1];
-          var v = g[r][c];
-          if (v === 0) { btn.textContent = ''; btn.classList.add('gone'); }
-          else { btn.textContent = EMOJIS[v - 1]; btn.classList.remove('gone'); }
-        }
-      }
-      if (selected && g[selected.r][selected.c] === 0) clearSelect();
-    }
-
-    function updateStats() {
-      $('score').textContent = score;
-      $('remain').textContent = remaining;
-      $('time').textContent = fmt(elapsed);
-    }
-
-    function tick() {
-      elapsed = Math.floor((Date.now() - startTime) / 1000);
-      $('time').textContent = fmt(elapsed);
-    }
-
-    // 暂停停表、恢复续表：先清 interval 再起，避免叠加
-    function stopClock() {
-      if (timer) { clearInterval(timer); timer = null; }
-      if (startTime) elapsed = Math.max(elapsed, Math.floor((Date.now() - startTime) / 1000));
-      $('time').textContent = fmt(elapsed);
-    }
-    function startClock(sec) {
-      if (timer) { clearInterval(timer); timer = null; }
-      startTime = Date.now() - sec * 1000;
-      elapsed = sec;
-      timer = setInterval(tick, 1000);
-    }
-
-    function toast(msg) {
-      var t = $('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
-    }
-
-    function onTile(r, c) {
-      if (over) return;
-      var v = g[r][c];
-      if (v === 0) return;
-
-      if (!selected) { selectTile(r, c); return; }
-
-      if (selected.r === r && selected.c === c) { clearSelect(); return; }
-
-      if (selected.v === v && canConnect(selected.r, selected.c, r, c)) {
-        g[selected.r][selected.c] = 0;
-        g[r][c] = 0;
-        score += 10;
-        remaining--;
-        clearSelect();
-        refresh();
-        updateStats();
-        sfx('pop');
-        if (remaining <= 0) { winGame(); return; }
-        if (!hasMove()) { toast('无可消对，已自动洗牌'); reshuffle(); }
-      } else {
-        clearSelect();
-        sfx('fail');
+    for (let c = 0; c < COLS + 2; c++) {
+      if (c !== c1 && !board[r1][c] && clearLine(r1,c1,r1,c) && !board[r2][c] && clearLine(r1,c,r2,c) && clearLine(r2,c,r2,c2)) {
+        return [[r1,c1],[r1,c],[r2,c],[r2,c2]];
       }
     }
+    return null;
+  }
 
-    function reshuffle() {
-      var vals = [];
-      for (var r = 1; r <= ROWS; r++)
-        for (var c = 1; c <= COLS; c++)
-          if (g[r][c] !== 0) vals.push(g[r][c]);
-      if (vals.length === 0) return;
-      var attempts = 0;
-      do {
-        shuffle(vals);
-        var idx = 0;
-        for (var rr = 1; rr <= ROWS; rr++)
-          for (var cc = 1; cc <= COLS; cc++)
-            if (g[rr][cc] !== 0) g[rr][cc] = vals[idx++];
-        attempts++;
-      } while (!hasMove() && attempts < 100);
-      clearSelect();
-      refresh();
-      sfx('hit');
+  function findAnyPair() {
+    const pos = [];
+    for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) if (board[r][c]) pos.push([r, c]);
+    for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
+      const [r1,c1] = pos[i], [r2,c2] = pos[j];
+      if (board[r1][c1] === board[r2][c2] && findPath(r1,c1,r2,c2)) return [[r1,c1],[r2,c2]];
     }
+    return null;
+  }
 
-    function winGame() {
-      over = true;
-      stopClock();
-      var bonus = Math.max(0, TIME_LIMIT - elapsed);
-      var finalScore = score + bonus;
-      var best = 0;
-      try {
-        if (window.mfKit) best = window.mfKit.getBest('linklink') || 0;
-        else best = +(localStorage.getItem('mfhry_best_linklink') || 0) || 0;
-      } catch (e) {}
-      if (!(finalScore > best)) sfx('win'); // 新纪录时 kit 包装会播 win，避免双重音效
-      try { if (window.mfhryScore) window.mfhryScore('linklink', finalScore); } catch (e) {}
-      try { if (window.mfKit) window.mfKit.setScore(finalScore); } catch (e) {}
-      $('winBase').textContent = score;
-      $('winBonus').textContent = bonus;
-      $('winScore').textContent = finalScore;
-      $('winTime').textContent = fmt(elapsed);
-      $('win').classList.remove('hidden');
+  function drawPath(pts) {
+    const ptStr = pts.map(([r, c]) => `${(c - 0.5) * 100},${(r - 0.5) * 100}`).join(' ');
+    linesEl.innerHTML = `<polyline points="${ptStr}" fill="none" stroke="#2dd4bf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+    setTimeout(() => { linesEl.innerHTML = ''; }, 240);
+  }
+
+  function render() {
+    const hSet = new Set(hintPair.map(([r, c]) => r + ',' + c));
+    gridEl.innerHTML = '';
+    let rem = 0;
+    for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) {
+      const v = board[r][c];
+      const el = document.createElement('button');
+      el.type = 'button';
+      if (!v) { el.className = 'tile empty'; gridEl.appendChild(el); continue; }
+      rem++;
+      el.className = 'tile' + (sel && sel[0] === r && sel[1] === c ? ' sel' : '') + (hSet.has(r + ',' + c) ? ' hint' : '');
+      el.textContent = v;
+      el.addEventListener('click', () => pick(r, c));
+      gridEl.appendChild(el);
     }
+    remEl.textContent = rem;
+  }
 
-    function init() {
-      over = false;
-      paused = false;
-      score = 0;
-      remaining = 24;
-      selected = null;
-      elapsed = 0;
+  function reshuffleRemaining() {
+    const vals = [];
+    for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) if (board[r][c]) vals.push(board[r][c]);
+    shuffle(vals);
+    let k = 0;
+    for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) if (board[r][c]) board[r][c] = vals[k++];
+    sel = null; hintPair = []; render(); sfx('click');
+  }
 
-      var tiles = [];
-      for (var k = 0; k < EMOJIS.length; k++)
-        for (var n = 0; n < 6; n++) tiles.push(k + 1);   // 8 种 × 6 张 = 48
-      shuffle(tiles);
+  function finish(won) {
+    clearInterval(timer); timer = null;
+    const finalScore = won ? score + timeLeft * 5 : score;
+    saveBest(finalScore); best = readBest(); bestEl.textContent = best;
+    try { if (window.mfKit) mfKit.setScore(finalScore); } catch (e) {}
+    ovTitle.textContent = won ? '🎉 全部消除！' : '时间到！';
+    ovText.textContent = `最终得分 ${finalScore} · 最佳 ${best}`;
+    overlay.classList.remove('hidden');
+    sfx(won ? 'win' : 'lose');
+  }
 
-      g = [];
-      for (var r = 0; r < R; r++) {
-        var row = [];
-        for (var c = 0; c < C; c++) row.push(0);
-        g.push(row);
-      }
-      var idx = 0;
-      for (var rr = 1; rr <= ROWS; rr++)
-        for (var cc = 1; cc <= COLS; cc++)
-          g[rr][cc] = tiles[idx++];
-
-      $('win').classList.add('hidden');
-      buildBoard();
-      refresh();
-      updateStats();
-
-      startTime = Date.now();
-      startClock(0);
-
-      if (!hasMove()) reshuffle();
+  function pick(r, c) {
+    if (locked || !board[r][c]) return;
+    hintPair = [];
+    if (!sel) { sel = [r, c]; render(); sfx('click'); return; }
+    if (sel[0] === r && sel[1] === c) { sel = null; render(); return; }
+    const path = findPath(sel[0], sel[1], r, c);
+    if (path) {
+      locked = true;
+      const [r1, c1] = sel;
+      sel = null;
+      drawPath(path);
+      score += 20; scEl.textContent = score; sfx('score');
+      setTimeout(() => {
+        board[r1][c1] = ''; board[r][c] = '';
+        locked = false; render();
+        const rem = Number(remEl.textContent);
+        if (rem === 0) { finish(true); return; }
+        if (!findAnyPair()) reshuffleRemaining();
+      }, 180);
+    } else {
+      sel = [r, c]; render(); sfx('miss');
     }
+  }
 
-    window.addEventListener('mf:pause', function () {
-      paused = true;
-      if (!over) stopClock();
-    });
-    window.addEventListener('mf:resume', function () {
-      paused = false;
-      if (!over) startClock(elapsed);
-    });
-    // 兜底：还没和 kit 交互就切后台时也停表
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        paused = true;
-        if (!over) stopClock();
-      } else if (!document.body.classList.contains('mf-paused')) {
-        paused = false;
-        if (!over) startClock(elapsed);
-      }
-    });
+  function init() {
+    clearInterval(timer);
+    score = 0; timeLeft = 120; sel = null; hintPair = []; locked = false;
+    scEl.textContent = 0; tmEl.textContent = '120s'; overlay.classList.add('hidden');
+    const deck = [];
+    for (let i = 0; i < (ROWS * COLS) / 4; i++) {
+      const icon = ICONS[i % ICONS.length];
+      deck.push(icon, icon, icon, icon);
+    }
+    shuffle(deck);
+    board = Array.from({ length: ROWS + 2 }, () => Array(COLS + 2).fill(''));
+    let k = 0;
+    for (let r = 1; r <= ROWS; r++) for (let c = 1; c <= COLS; c++) board[r][c] = deck[k++];
+    render();
+    timer = setInterval(() => {
+      timeLeft--; tmEl.textContent = timeLeft + 's';
+      if (timeLeft <= 0) finish(false);
+    }, 1000);
+  }
 
-    $('shuffle').addEventListener('click', function () {
-      if (over) return;
-      reshuffle();
-      toast('已重新洗牌');
-    });
-    $('again').addEventListener('click', function () { init(); });
-    window.mfRestart = init;
-
-    init();
-  })();
-  </script>
-  <script src="/games/kit.js"></script>
-  <script src="/errlog.js"></script>
+  document.getElementById('btnHint').addEventListener('click', () => {
+    const p = findAnyPair();
+    if (p) { hintPair = p; render(); sfx('click'); }
+    else reshuffleRemaining();
+  });
+  document.getElementById('btnShuf').addEventListener('click', reshuffleRemaining);
+  document.getElementById('btnNew').addEventListener('click', init);
+  document.getElementById('ovBtn').addEventListener('click', init);
+  init();
+})();
+</script>
+<script src="/games/kit.js"></script>
 </body>
 </html>

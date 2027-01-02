@@ -330,7 +330,7 @@
 <script src="world.js"></script>
 <script src="mobs.js"></script>
 <script type="module">
-import * as THREE from './three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js';
 
 const $ = (s) => document.querySelector(s);
 const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1500); };

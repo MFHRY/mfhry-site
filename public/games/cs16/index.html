@@ -114,13 +114,22 @@ body.touch #touch.active{display:block}body.touch #crosshair{opacity:.65}
 <div id="pause"><div><h2>PAUSED</h2><p>点击继续返回 de_dust2</p><button class="btn" id="resume">继续游戏</button></div></div>
 <div id="touch"><div id="stick"><i></i></div><button class="touch-btn" id="fire">FIRE</button><button class="touch-btn" id="jump">JUMP</button><button class="touch-btn" id="reload">R</button><button class="touch-btn" id="buyTouch">BUY</button></div>
 <script type="module">
-import * as THREE from './assets/three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js';
 
 const $ = s => document.querySelector(s);
 const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.setSize(innerWidth, innerHeight);
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  if (document.getElementById('gl-lost')) return;
+  const tip = document.createElement('div');
+  tip.id = 'gl-lost';
+  tip.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(9,13,18,.9);color:#f1f5f9;font:15px/1.6 -apple-system,sans-serif;text-align:center;padding:24px;';
+  tip.innerHTML = '<div><p style="margin:0 0 12px">显卡上下文已丢失，请刷新页面恢复画面</p><button type="button" onclick="location.reload()" style="padding:8px 18px;border:0;border-radius:10px;background:#38bdf8;color:#041521;font-weight:700;cursor:pointer">刷新页面</button></div>';
+  document.body.appendChild(tip);
+}, false);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.98;

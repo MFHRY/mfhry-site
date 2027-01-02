@@ -8,6 +8,7 @@
 <title>音乐 · mfhry.store</title>
 <meta name="description" content="二次元曲库 · Apple 风格播放器" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="manifest" href="/manifest.webmanifest" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="MFHRY" />
 <meta property="og:locale" content="zh_CN" />
@@ -612,6 +613,15 @@
     width:auto; padding:0 16px; font-size:13px; font-weight:600;
   }
   .pg-root[data-fs][data-mod="mv"] #fsBack{ display:inline-flex; }
+  /* 桌面全屏歌词模式：歌词对齐切换按钮（居中 / 左对齐） */
+  .pg-fs-align{
+    right:calc(env(safe-area-inset-right,0px) + 70px);
+    width:auto; padding:0 14px; font-size:13px; font-weight:600;
+    display:none;
+  }
+  @media (min-width:900px) and (min-height:561px){
+    .pg-root[data-fs]:not([data-mod="mv"]) #fsAlign{ display:inline-flex; }
+  }
   /* 触屏：所有可点元素至少 44px 高 */
   @media (hover:none), (pointer:coarse){
     .pg-chip{ min-height:44px; padding:10px 14px; }
@@ -660,6 +670,8 @@
       margin:0;
       min-width:0;
       min-height:0;
+      box-sizing:border-box;
+      padding-bottom:clamp(132px, 19vh, 176px);
       z-index:2;
     }
     .pg-root[data-fs]:not([data-mod="mv"]) #col-player{
@@ -931,6 +943,8 @@ body.pg-anime-open{ overflow:hidden; }
   <button class="pg-fs-exit" id="fsExit" type="button" aria-label="退出全屏"></button>
   <!-- 全屏看 MV 时，回到歌词的小按钮 -->
   <button class="pg-fs-exit pg-fs-back" id="fsBack" type="button" aria-label="回到歌词">歌词</button>
+  <!-- 桌面全屏歌词模式：切换居中 / 左对齐 -->
+  <button class="pg-fs-exit pg-fs-align" id="fsAlign" type="button" aria-label="切换歌词对齐" aria-pressed="false">左对齐</button>
 
   <!-- 电影主题曲：wiki 式影片资料（含剧情、可点播主题曲、幕后、资料表） -->
   <div class="pg-movie-modal" id="movieModal" role="dialog" aria-modal="true" aria-labelledby="movieZh" hidden>
@@ -1945,6 +1959,33 @@ body.pg-anime-open{ overflow:hidden; }
       var mv = modEl('mv');
       if (mv && mv.pause) { try { mv.pause(); } catch (e) { } }
       setMod('lyrics');
+    });
+  }
+
+  /* 桌面全屏歌词对齐切换（居中 / 左对齐，持久化至 localStorage ap:lyalign） */
+  var fsAlignBtn = $('fsAlign');
+  function applyLyricAlign(mode) {
+    var left = mode === 'left';
+    var ly = modEl('lyrics');
+    if (ly) {
+      if (left) ly.setAttribute('data-align', 'left');
+      else ly.removeAttribute('data-align');
+    }
+    if (fsAlignBtn) {
+      fsAlignBtn.textContent = left ? '居中' : '左对齐';
+      fsAlignBtn.setAttribute('aria-pressed', left ? 'true' : 'false');
+    }
+  }
+  var savedLyAlign = '';
+  try { savedLyAlign = localStorage.getItem('ap:lyalign') || ''; } catch (e) { }
+  applyLyricAlign(savedLyAlign === 'left' ? 'left' : 'center');
+  if (fsAlignBtn) {
+    fsAlignBtn.addEventListener('click', function () {
+      var cur = fsAlignBtn.getAttribute('aria-pressed') === 'true' ? 'left' : 'center';
+      var next = cur === 'left' ? 'center' : 'left';
+      try { localStorage.setItem('ap:lyalign', next); } catch (e) { }
+      applyLyricAlign(next);
+      window.dispatchEvent(new Event('resize'));
     });
   }
 

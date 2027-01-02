@@ -3001,8 +3001,9 @@
     box.innerHTML = '<div style="padding:16px;text-align:center;color:#7c8698;font-size:12px">加载中…</div>';
     try {
       const r = await fetch('/api/score?game=gta&limit=20&_=' + Date.now());
-      const d = await r.json();
-      const rows = d.entries || [];
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      const rows = Array.isArray(d.entries) ? d.entries : [];
       box.innerHTML = rows.length ? rows.map(function (e) {
         return '<div class="r"><span>' + e.rank + '</span><span>' + (e.flag || '') + ' ' + (e.countryName || '未知') +
           (e.name ? ' · ' + e.name : '') + '<br><small>' + (e.ip || '') + '</small></span>' +

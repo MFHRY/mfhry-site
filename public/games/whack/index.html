@@ -2,264 +2,231 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>打地鼠 · mfhry.store</title>
 <style>
-  :root{--bg:#0b0e11;--cell:#1c232b;--fg:#eaecef;--muted:#8b939c;--accent:#7fd1b0;--hole:#12181e}
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .wrap{width:min(94vw,460px)}
-  .top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
-  h1{font-size:22px}
-  .stats{display:flex;gap:10px}
-  .stat{background:var(--cell);border-radius:10px;padding:6px 14px;text-align:center;min-width:74px}
-  .stat span{display:block;font-size:10px;color:var(--muted);letter-spacing:.08em}
-  .stat b{font-size:17px;font-variant-numeric:tabular-nums}
-  .field{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
-    background:#151b21;border-radius:14px;padding:10px;aspect-ratio:1;
-    touch-action:manipulation;user-select:none}
-  .hole{position:relative;background:var(--hole);border-radius:50%/38%;overflow:hidden;
-    box-shadow:inset 0 8px 16px rgba(0,0,0,.6);cursor:pointer}
-  .hole .mole{position:absolute;left:50%;bottom:-100%;width:66%;height:80%;transform:translateX(-50%);
-    border-radius:50% 50% 44% 44%;background:radial-gradient(circle at 50% 32%,#b8865f,#8a5f3c);
-    transition:bottom .12s cubic-bezier(.2,1.45,.4,1),transform .12s;display:flex;align-items:center;justify-content:center;font-size:22px}
-  .hole .mole.up{bottom:8%}
-  .hole.hit .mole{background:radial-gradient(circle at 50% 32%,#ffd9a0,#c88b4f);transform:translateX(-50%) scale(1.12)}
-  .hole:active{filter:brightness(1.15)}
-  .hole.shake{animation:holeShake .2s ease}
-  @keyframes holeShake{0%,100%{transform:translate(0,0)}30%{transform:translate(-2px,1px)}70%{transform:translate(2px,-1px)}}
-  .float{position:absolute;left:50%;top:18%;transform:translateX(-50%);pointer-events:none;z-index:3;
-    font-weight:800;font-size:16px;color:#9fe8c8;text-shadow:0 2px 8px rgba(0,0,0,.45);
-    animation:floatUp .7s ease forwards}
-  .float.minus{color:#ff8f7a}
-  @keyframes floatUp{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.08)}
-    100%{opacity:0;transform:translate(-50%,-26px) scale(.95)}}
-  .combo{position:absolute;right:12px;top:10px;z-index:4;padding:4px 10px;border-radius:999px;
-    font-size:12px;font-weight:800;color:#08221a;background:#7fd1b0;opacity:0;transform:translateY(-6px);
-    transition:opacity .18s,transform .18s;pointer-events:none}
-  .combo.on{opacity:1;transform:none}
-  .go{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:6;
-    font-size:38px;font-weight:900;color:#7fd1b0;text-shadow:0 6px 24px rgba(0,0,0,.55);pointer-events:none;
-    animation:goPop .55s ease}
-  .go.on{display:flex}
-  @keyframes goPop{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.12)}}
-  .overlay{position:absolute;inset:0;background:rgba(0,0,0,.74);border-radius:14px;display:none;
-    flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:5;text-align:center;padding:16px}
-  .overlay.on{display:flex}
-  .overlay h2{font-size:22px}
-  .overlay p{color:var(--muted);font-size:13px;line-height:1.6}
-  button{font:inherit;font-size:14px;padding:9px 22px;border-radius:10px;border:1px solid var(--accent);
-    background:transparent;color:var(--fg);cursor:pointer}
-  button:hover{background:rgba(127,209,176,.12)}
-  .back{display:inline-block;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none}
-  .back:hover{color:var(--fg)}
-  .hint{margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6}
-  @media (max-width:380px){
-    .top{gap:6px}
-    .stats{gap:6px}
-    .stat{min-width:60px;padding:5px 10px}
-    .field{gap:8px;padding:8px}
+  :root{
+    --bg:#0d130d; --grass:#1d361d; --accent:#fbbf24; --red:#fb7185;
+    --panel:rgba(19,28,19,.88); --border:rgba(148,163,184,.18); --text:#f1f5f9; --muted:#a3b1a3;
   }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#1f3b1e 0%,var(--bg) 68%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:14px 12px 16px;overflow:hidden;user-select:none;gap:10px;
+  }
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:21px;font-weight:800;letter-spacing:3px;color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(251,191,36,.15);color:var(--accent);border:1px solid rgba(251,191,36,.34)}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--accent);margin-left:4px}
+  .pill.t b{color:#4ade80}
+  .pill.c b{color:#f472b6}
+  .board-wrap{
+    position:relative;width:min(94vw,420px);padding:16px;border-radius:22px;
+    background:linear-gradient(180deg,#234222,#172d16);
+    border:1px solid rgba(134,239,172,.2);box-shadow:0 22px 55px rgba(0,0,0,.55);
+  }
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .hole{
+    position:relative;aspect-ratio:1/1;border-radius:18px;
+    background:radial-gradient(ellipse at 50% 78%,#1a110a 0%,#2d1e12 46%,rgba(0,0,0,0) 72%);
+    overflow:hidden;cursor:pointer;border:1px solid rgba(255,255,255,.06);
+  }
+  .hole::after{
+    content:'';position:absolute;left:10%;right:10%;bottom:8%;height:26%;border-radius:50%;
+    background:#120b06;box-shadow:inset 0 6px 12px rgba(0,0,0,.8);pointer-events:none;
+  }
+  .mole{
+    position:absolute;left:50%;bottom:-70%;transform:translateX(-50%);
+    font-size:clamp(38px,11vw,54px);line-height:1;z-index:2;
+    transition:bottom .12s cubic-bezier(.22,1,.36,1), transform .08s;
+    filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));pointer-events:none;
+  }
+  .hole.up .mole{bottom:16%}
+  .hole.bonk .mole{transform:translateX(-50%) scale(.78) translateY(10px);filter:brightness(1.4)}
+  .pop{
+    position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:4;
+    font-size:15px;font-weight:800;pointer-events:none;animation:popUp .55s ease-out forwards;
+    text-shadow:0 2px 6px rgba(0,0,0,.7);
+  }
+  @keyframes popUp{from{opacity:1;transform:translate(-50%,0) scale(.9)}to{opacity:0;transform:translate(-50%,-28px) scale(1.15)}}
+  .overlay{
+    position:absolute;inset:0;border-radius:22px;background:rgba(8,14,8,.74);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;
+  }
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(16,24,16,.96);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(90%,280px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 18px 46px rgba(0,0,0,.5);
+  }
+  .box h2{color:var(--accent);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px;line-height:1.5}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#231807;
+    font:inherit;font-size:15px;font-weight:800;border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  }
+  .hint{font-size:12px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>打地鼠</h1>
-    <div class="stats">
-      <div class="stat"><span>SCORE</span><b id="score">0</b></div>
-      <div class="stat"><span>TIME</span><b id="time">60</b></div>
-      <div class="stat"><span>BEST</span><b id="best">0</b></div>
-    </div>
-  </div>
-  <div class="field" id="field">
-    <div class="combo" id="combo"></div>
-    <div class="go" id="go">GO!</div>
-    <div class="overlay" id="ov">
-      <h2 id="ovt">打地鼠</h2>
-      <p id="ovp">60 秒内敲到的地鼠越多越好<br>敲空一次扣 5 分</p>
-      <button id="btn">开始</button>
-    </div>
-  </div>
-  <div class="hint">点 / 摸地鼠洞，也可以按 1–9 敲对应位置；敲空扣 5 分，连击不断会显示连击数</div>
-  <a class="back" href="/games/">← 返回小游戏</a>
+<header><h1>打地鼠</h1><span class="badge">重制版</span></header>
+<div class="hud">
+  <span class="pill">得分<b id="sc">0</b></span>
+  <span class="pill t">时间<b id="tm">30s</b></span>
+  <span class="pill c">连击<b id="cb">0</b></span>
+  <span class="pill">最佳<b id="best">0</b></span>
 </div>
+<div class="board-wrap">
+  <div class="grid" id="grid"></div>
+  <div id="overlay" class="overlay">
+    <div class="box">
+      <h2 id="ovTitle">打地鼠</h2>
+      <p id="ovText">🐹 普通 +10 · 👑 金鼠 +30<br>💣 炸弹 -25 并断连 · 连击越高分越高</p>
+      <button id="ovBtn" type="button">开始敲击</button>
+    </div>
+  </div>
+</div>
+<p class="hint">点击/触摸地鼠敲击 · 也可按键盘 1–9 对应九宫格 · R 重开</p>
+<a class="back" href="/games/">← 返回小游戏</a>
+
 <script src="/games/score.js"></script>
 <script>
 (() => {
-  const HOLES = 9, TOTAL = 60 * 1000, HIT = 10, MISS = 5;
+  'use strict';
   const BEST_KEY = 'mfhry_best_whack';
-  const field = document.getElementById('field');
-  const ov = document.getElementById('ov');
-  const ovt = document.getElementById('ovt');
-  const ovp = document.getElementById('ovp');
-  const btn = document.getElementById('btn');
-  const $score = document.getElementById('score');
-  const $time = document.getElementById('time');
-  const $best = document.getElementById('best');
-  const $combo = document.getElementById('combo');
-  const $go = document.getElementById('go');
+  const grid = document.getElementById('grid');
+  const scEl = document.getElementById('sc'), tmEl = document.getElementById('tm');
+  const cbEl = document.getElementById('cb'), bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay'), ovTitle = document.getElementById('ovTitle');
+  const ovText = document.getElementById('ovText'), ovBtn = document.getElementById('ovBtn');
 
   let best = 0;
-  try { best = +(localStorage.getItem(BEST_KEY) || localStorage.getItem('mfhry_whack_best') || 0); } catch (e) {}
-  let score = 0, bestShown = best;
-  let running = false, active = -1, raf = 0;
-  let lastT = 0, timeLeft = TOTAL, upLeft = 0, nextIn = 0, streak = 0;
-  $best.textContent = best;
+  try { best = +(localStorage.getItem(BEST_KEY) || localStorage.getItem('mfhry_whack_best') || 0) || 0; } catch (e) {}
+  bestEl.textContent = best;
 
   const fx = (n) => { try { window.mfKit && mfKit.sfx(n); } catch (e) {} };
   const buzz = (n) => { try { window.mfKit && mfKit.vibrate(n); } catch (e) {} };
 
   const holes = [];
-  for (let i = 0; i < HOLES; i++) {
-    const hole = document.createElement('div');
-    hole.className = 'hole';
-    hole.innerHTML = '<div class="mole">🐹</div>';
-    hole.addEventListener('pointerdown', (e) => { e.preventDefault(); whack(i); });
-    field.appendChild(hole);
-    holes.push(hole);
+  for (let i = 0; i < 9; i++) {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'hole'; el.setAttribute('aria-label', '洞口 ' + (i + 1));
+    const mole = document.createElement('span'); mole.className = 'mole'; mole.textContent = '🐹';
+    el.appendChild(mole);
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(i); });
+    grid.appendChild(el);
+    holes.push({ el, mole, active: false, kind: '', timer: null });
   }
 
-  function floatText(i, text, minus) {
-    const el = document.createElement('span');
-    el.className = 'float' + (minus ? ' minus' : '');
-    el.textContent = text;
-    holes[i].appendChild(el);
-    setTimeout(() => el.remove(), 750);
+  let running = false, score = 0, timeLeft = 30, combo = 0, tickTimer = null, spawnTimer = null;
+
+  function popText(hole, text, color) {
+    const p = document.createElement('span');
+    p.className = 'pop'; p.textContent = text; p.style.color = color;
+    hole.el.appendChild(p);
+    setTimeout(() => p.remove(), 560);
   }
 
-  function setCombo() {
-    if (streak >= 3) {
-      $combo.textContent = '连击 ×' + streak;
-      $combo.classList.add('on');
-    } else {
-      $combo.classList.remove('on');
-    }
+  function hideHole(i) {
+    const h = holes[i];
+    if (h.timer) { clearTimeout(h.timer); h.timer = null; }
+    h.active = false; h.kind = '';
+    h.el.classList.remove('up', 'bonk');
   }
 
-  function moveUp() {
-    let i = (Math.random() * HOLES) | 0;
-    if (i === active) i = (i + 1 + ((Math.random() * (HOLES - 1)) | 0)) % HOLES;
-    active = i;
-    upLeft = Math.max(420, 1000 - (TOTAL - timeLeft) * 0.01);
-    holes[i].querySelector('.mole').classList.add('up');
-  }
-
-  function down() {
-    if (active < 0) return;
-    const hole = holes[active];
-    hole.querySelector('.mole').classList.remove('up');
-    hole.classList.remove('hit');
-    active = -1;
-  }
-
-  function whack(i) {
+  function spawnOne() {
     if (!running) return;
-    const hole = holes[i];
-    if (i === active && upLeft > 0) {
-      score += HIT;
-      streak++;
-      if (!hole.classList.contains('hit')) {
-        hole.classList.add('hit');
-        setTimeout(() => hole.classList.remove('hit'), 140);
-      }
-      floatText(i, '+' + HIT, false);
-      fx('hit');
-      buzz(8);
-      down();
-      nextIn = Math.max(160, 380 - score * 2);
-    } else {
-      score = Math.max(0, score - MISS);
-      streak = 0;
-      hole.classList.remove('shake');
-      void hole.offsetWidth;
-      hole.classList.add('shake');
-      setTimeout(() => hole.classList.remove('shake'), 220);
-      floatText(i, '-' + MISS, true);
-      fx('miss');
-      buzz(14);
+    const free = holes.map((h, i) => (!h.active ? i : -1)).filter((i) => i >= 0);
+    if (free.length) {
+      const idx = free[Math.floor(Math.random() * free.length)];
+      const h = holes[idx];
+      const r = Math.random();
+      if (r < 0.17) { h.kind = 'bomb'; h.mole.textContent = '💣'; }
+      else if (r < 0.34) { h.kind = 'gold'; h.mole.textContent = '👑'; }
+      else { h.kind = 'norm'; h.mole.textContent = '🐹'; }
+      h.active = true;
+      h.el.classList.add('up');
+      const stay = Math.max(520, 1050 - (30 - timeLeft) * 14);
+      h.timer = setTimeout(() => {
+        if (h.active && h.kind !== 'bomb') { combo = 0; cbEl.textContent = 0; }
+        hideHole(idx);
+      }, stay);
     }
-    $score.textContent = score;
-    setCombo();
+    const next = Math.max(290, 680 - (30 - timeLeft) * 11);
+    spawnTimer = setTimeout(spawnOne, next);
   }
 
-  function loop(t) {
+  function hit(i) {
     if (!running) return;
-    const dt = lastT ? Math.min(80, t - lastT) : 16;
-    lastT = t;
-    timeLeft -= dt;
-    $time.textContent = Math.ceil(Math.max(0, timeLeft) / 1000);
-    if (timeLeft <= 0) { over(); return; }
-    if (active >= 0) {
-      upLeft -= dt;
-      if (upLeft <= 0) { down(); nextIn = Math.max(160, 380 - score * 2); }
+    const h = holes[i];
+    if (!h.active) { combo = 0; cbEl.textContent = 0; return; }
+    const kind = h.kind;
+    h.el.classList.add('bonk');
+    if (kind === 'bomb') {
+      score = Math.max(0, score - 25); combo = 0;
+      popText(h, '-25', '#fb7185'); fx('miss'); buzz(55);
     } else {
-      nextIn -= dt;
-      if (nextIn <= 0) moveUp();
+      combo++;
+      const base = kind === 'gold' ? 30 : 10;
+      const bonus = Math.min(20, (combo - 1) * 2);
+      const pts = base + bonus;
+      score += pts;
+      popText(h, `+${pts}`, kind === 'gold' ? '#fde047' : '#4ade80');
+      fx(kind === 'gold' ? 'score' : 'pop'); buzz(14);
     }
-    raf = requestAnimationFrame(loop);
+    scEl.textContent = score; cbEl.textContent = combo;
+    h.active = false;
+    if (h.timer) { clearTimeout(h.timer); h.timer = null; }
+    setTimeout(() => hideHole(i), 95);
   }
 
-  function start() {
-    cancelAnimationFrame(raf);
-    running = true;
-    score = 0; streak = 0;
-    timeLeft = TOTAL; upLeft = 0; nextIn = 480; lastT = 0; active = -1;
-    holes.forEach((h) => {
-      h.classList.remove('hit', 'shake');
-      h.querySelector('.mole').classList.remove('up');
-    });
-    $score.textContent = '0';
-    $time.textContent = '60';
-    setCombo();
-    ov.classList.remove('on');
-    $go.classList.remove('on');
-    void $go.offsetWidth;
-    $go.classList.add('on');
-    setTimeout(() => $go.classList.remove('on'), 620);
-    fx('click');
-    raf = requestAnimationFrame(loop);
-  }
-
-  window.mfRestart = start;
-
-  function over() {
+  function endGame() {
     running = false;
-    cancelAnimationFrame(raf);
-    down();
-    streak = 0;
-    setCombo();
-    const prev = bestShown;
-    if (score > prev) {
-      bestShown = score;
+    clearInterval(tickTimer); clearTimeout(spawnTimer);
+    holes.forEach((_, i) => hideHole(i));
+    let isNew = false;
+    if (score > best) {
+      best = score; isNew = true;
       try { localStorage.setItem(BEST_KEY, String(score)); } catch (e) {}
-      $best.textContent = score;
+      bestEl.textContent = best;
     }
-    if (score > 0) {
-      try { window.mfhryScore && mfhryScore('whack', score); } catch (e) {}
-    } else {
-      try { window.mfKit && mfKit.gameOver(); } catch (e) {}
-    }
-    ovt.textContent = '时间到！';
-    ovp.innerHTML = '这局敲了 <b>' + score + '</b> 分' +
-      (score > prev ? '，新纪录 🎉' : '，本机最高 ' + prev);
-    btn.textContent = '再来一局';
-    ov.classList.add('on');
+    try { if (window.mfKit) { mfKit.setScore(score); mfKit.gameOver(); } } catch (e) {}
+    ovTitle.textContent = isNew ? '🏆 新纪录！' : '时间到！';
+    ovText.textContent = `最终得分 ${score} · 历史最佳 ${best}`;
+    ovBtn.textContent = '再来一局';
+    overlay.classList.remove('hidden');
+    fx(isNew ? 'win' : 'lose'); buzz(45);
   }
 
-  btn.addEventListener('click', start);
+  function startGame() {
+    clearInterval(tickTimer); clearTimeout(spawnTimer);
+    holes.forEach((_, i) => hideHole(i));
+    score = 0; combo = 0; timeLeft = 30; running = true;
+    scEl.textContent = 0; cbEl.textContent = 0; tmEl.textContent = '30s';
+    overlay.classList.add('hidden');
+    spawnOne();
+    tickTimer = setInterval(() => {
+      timeLeft--; tmEl.textContent = timeLeft + 's';
+      if (timeLeft <= 0) endGame();
+    }, 1000);
+  }
 
-  document.addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === ' ' && !running) { e.preventDefault(); start(); return; }
-    if (!running) return;
-    const m = /^[1-9]$/.exec(e.key);
-    if (m) { e.preventDefault(); whack(+m[0] - 1); }
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyR') { startGame(); return; }
+    if (e.code === 'Space' && !running) { e.preventDefault(); startGame(); return; }
+    const m = e.code.match(/^(?:Digit|Numpad)([1-9])$/);
+    if (m && running) hit(Number(m[1]) - 1);
   });
+  ovBtn.addEventListener('click', startGame);
 })();
 </script>
 <script src="/games/kit.js"></script>
-<script src="/errlog.js"></script>
 </body>
 </html>

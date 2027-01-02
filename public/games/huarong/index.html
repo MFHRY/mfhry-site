@@ -1,376 +1,250 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>华容道</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>三国华容道 · mfhry.store</title>
 <style>
   :root{
-    --bg:#0b0e11; --accent:#f0b45a; --panel:#14181d; --text:#e8f0ec; --muted:#8a9a92;
+    --bg:#120d09; --gold:#fbbf24; --accent:#f59e0b;
+    --panel:rgba(30,21,14,.9); --border:rgba(245,158,11,.24); --text:#fef3c7; --muted:#c4a987;
   }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
   body{
-    background:var(--bg); color:var(--text);
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh; display:flex; flex-direction:column; align-items:center;
-    padding:14px 12px 12px; overflow:hidden; user-select:none;
+    background:radial-gradient(circle at 50% 0%,#301e11 0%,var(--bg) 70%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:12px 10px 16px;overflow:hidden;user-select:none;gap:8px;
   }
-  h1{color:var(--accent); font-size:22px; letter-spacing:6px; text-indent:6px; margin:2px 0 6px; font-weight:700;}
-  .hint{font-size:12px; color:var(--muted); margin-bottom:12px; text-align:center; line-height:1.5; max-width:92vw;}
-  .status{display:flex; align-items:center; gap:8px; font-size:13px; color:#cfe0d8; margin-bottom:12px; flex-wrap:wrap; justify-content:center;}
-  .status .pill{background:var(--panel); padding:5px 12px; border-radius:8px; white-space:nowrap;}
-  .navbtn{background:var(--panel); color:var(--accent); border:1px solid #222a31; border-radius:8px; padding:5px 10px; font-size:13px; cursor:pointer; line-height:1;}
-  .navbtn:active{transform:scale(.94);}
-  #boardWrap{flex:1; width:100%; display:flex; justify-content:center; align-items:center; min-height:0;}
-  #board{
-    position:relative; touch-action:none; border-radius:10px;
-    background:
-      repeating-linear-gradient(0deg,   rgba(255,255,255,.045) 0 1px, transparent 1px calc(var(--cell) - 1px)),
-      repeating-linear-gradient(90deg,  rgba(255,255,255,.045) 0 1px, transparent 1px calc(var(--cell) - 1px)),
-      var(--panel);
-    box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.06);
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;font-weight:800;letter-spacing:3px;color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.16);color:var(--gold);border:1px solid var(--border)}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--gold);margin-left:4px}
+  .stage{
+    position:relative;width:min(90vw,336px);aspect-ratio:4/5;padding:10px;border-radius:18px;
+    background:linear-gradient(160deg,#2c1d12,#1c120a);border:2px solid rgba(245,158,11,.35);
+    box-shadow:0 22px 58px rgba(0,0,0,.62);
   }
-  #exitGate{
-    position:absolute; left:var(--cell); top:100%; width:calc(var(--cell)*2); height:12px;
-    background:var(--accent); border-radius:0 0 7px 7px; opacity:.9;
-    box-shadow:0 0 14px rgba(240,180,90,.7), 0 6px 14px rgba(0,0,0,.5);
-    display:flex; align-items:center; justify-content:center;
-    font-size:9px; color:#241a08; font-weight:700; letter-spacing:2px;
+  .board{position:relative;width:100%;height:100%;background:rgba(0,0,0,.35);border-radius:10px;overflow:hidden}
+  .exit-mark{
+    position:absolute;left:25%;width:50%;bottom:-2px;height:6px;
+    background:linear-gradient(90deg,transparent,#fbbf24,transparent);border-radius:99px;pointer-events:none;
   }
-  .piece{position:absolute; transition:left .13s ease, top .13s ease; touch-action:none; cursor:grab;}
-  .piece.dragging{transition:none; cursor:grabbing; z-index:5;}
-  .piece .tile{
-    position:absolute; inset:3px; border-radius:9px; display:flex; align-items:center; justify-content:center;
-    font-weight:800; font-size:calc(var(--cell)*.36); letter-spacing:2px; text-indent:2px;
-    border:1px solid rgba(255,255,255,.16); color:#fff;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 5px 12px rgba(0,0,0,.45);
+  .piece{
+    position:absolute;display:flex;align-items:center;justify-content:center;
+    border-radius:10px;font-weight:800;letter-spacing:2px;font-size:18px;
+    color:#fff;cursor:grab;touch-action:none;border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:left .12s cubic-bezier(.22,1,.36,1), top .12s cubic-bezier(.22,1,.36,1);
   }
-  .piece.cao .tile{background:linear-gradient(150deg,#e2574c,#a83228); font-size:calc(var(--cell)*.5);
-    border:2px solid var(--accent); box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 0 16px rgba(240,180,90,.45), 0 6px 14px rgba(0,0,0,.5);}
-  .piece.guan .tile{background:linear-gradient(150deg,#4e9d6f,#2f6b49);}
-  .piece.zhang .tile{background:linear-gradient(150deg,#3d6ea5,#27496e);}
-  .piece.zhao .tile{background:linear-gradient(150deg,#3f97a0,#2a6a72);}
-  .piece.ma .tile{background:linear-gradient(150deg,#7a5ba6,#543b78);}
-  .piece.huang .tile{background:linear-gradient(150deg,#c07a3e,#8a5226);}
-  .piece.soldier .tile{background:linear-gradient(150deg,#5a6670,#3c464e); font-size:calc(var(--cell)*.34); letter-spacing:0;}
-  .piece.selected .tile{outline:2px solid #fff; outline-offset:1px;}
-  .overlay{position:fixed; inset:0; background:rgba(5,8,10,.72); display:flex; align-items:center; justify-content:center; z-index:10; backdrop-filter:blur(3px);}
-  .overlay.hidden{display:none;}
-  .overlay-box{background:#12171c; border:1px solid #26303a; border-radius:16px; padding:26px 30px; text-align:center; max-width:86%;}
-  .overlay-box h2{color:var(--accent); font-size:20px; margin-bottom:10px;}
-  .overlay-box p{color:var(--muted); font-size:14px; margin-bottom:18px;}
-  .overlay-box button{background:var(--accent); color:#241a08; font-size:15px; font-weight:700; border:none; border-radius:10px; padding:10px 22px; cursor:pointer;}
-  .overlay-box button:active{transform:scale(.96);}
+  .piece:active{cursor:grabbing;filter:brightness(1.08)}
+  .p-cao{background:linear-gradient(145deg,#dc2626,#991b1b);font-size:24px}
+  .p-gen{background:linear-gradient(145deg,#2563eb,#1e3a8a)}
+  .p-guan{background:linear-gradient(145deg,#16a34a,#14532d)}
+  .p-sol{background:linear-gradient(145deg,#b45309,#78350f);font-size:16px}
+  .ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .ctrl button{
+    background:var(--panel);border:1px solid var(--border);color:var(--text);
+    font:inherit;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:10px;cursor:pointer;
+  }
+  .ctrl button.on{background:rgba(245,158,11,.22);color:var(--gold);border-color:rgba(245,158,11,.6)}
+  .overlay{
+    position:absolute;inset:0;border-radius:18px;background:rgba(12,8,5,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;
+  }
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(30,21,14,.96);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(88%,270px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .box h2{color:var(--gold);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#fbbf24,#d97706);color:#231405;
+    font:inherit;font-size:15px;font-weight:800;border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  }
+  .hint{font-size:12px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--gold)}
 </style>
 </head>
 <body>
-<h1>华容道</h1>
-<p class="hint">拖动或点击棋子移动 · 方向键 / WASD 移动选中棋子 · 把曹操移到底部出口 · R 键重开</p>
-<div class="status">
-  <span class="pill" id="stepsPill">步数 0</span>
-  <span class="pill" id="bestPill">最佳 —</span>
-  <button class="navbtn" id="restartBtn" aria-label="重新开始">重新开始</button>
+<header><h1>三国华容道</h1><span class="badge">重制版</span></header>
+<div class="hud">
+  <span class="pill">步数<b id="mv">0</b></span>
+  <span class="pill">最佳<b id="best">—</b></span>
 </div>
-<div id="boardWrap">
-  <div id="board">
-    <div id="exitGate">出口</div>
+<div class="ctrl" id="lvlRow"></div>
+<div class="stage">
+  <div class="board" id="board"></div>
+  <div class="exit-mark" aria-hidden="true"></div>
+  <div id="overlay" class="overlay hidden">
+    <div class="box">
+      <h2>🎉 曹操逃脱！</h2>
+      <p id="ovText"></p>
+      <button id="ovBtn" type="button">再战一局</button>
+    </div>
   </div>
 </div>
-<div id="overlay" class="overlay hidden">
-  <div class="overlay-box">
-    <h2 id="overlayTitle"></h2>
-    <p id="overlayText"></p>
-    <button id="overlayBtn">再玩一次</button>
-  </div>
+<div class="ctrl">
+  <button id="btnUndo" type="button">↩ 撤销</button>
+  <button id="btnReset" type="button">重开</button>
 </div>
+<p class="hint">拖动或轻点棋子向空位滑动 · 把「曹操」移到最下方出口</p>
+<a class="back" href="/games/">← 返回小游戏</a>
+
 <script>
-(function () {
+(() => {
   'use strict';
+  const LEVELS = [
+    { name: '横刀立马', pieces: [
+      { id:'cao', t:'曹操', c:'p-cao', x:1, y:0, w:2, h:2 },
+      { id:'zf',  t:'张飞', c:'p-gen', x:0, y:0, w:1, h:2 },
+      { id:'zy',  t:'赵云', c:'p-gen', x:3, y:0, w:1, h:2 },
+      { id:'mc',  t:'马超', c:'p-gen', x:0, y:2, w:1, h:2 },
+      { id:'hz',  t:'黄忠', c:'p-gen', x:3, y:2, w:1, h:2 },
+      { id:'gy',  t:'关羽', c:'p-guan',x:1, y:2, w:2, h:1 },
+      { id:'b1',  t:'兵',   c:'p-sol', x:1, y:3, w:1, h:1 },
+      { id:'b2',  t:'兵',   c:'p-sol', x:2, y:3, w:1, h:1 },
+      { id:'b3',  t:'兵',   c:'p-sol', x:0, y:4, w:1, h:1 },
+      { id:'b4',  t:'兵',   c:'p-sol', x:3, y:4, w:1, h:1 },
+    ]},
+    { name: '指挥若定', pieces: [
+      { id:'cao', t:'曹操', c:'p-cao', x:1, y:0, w:2, h:2 },
+      { id:'zf',  t:'张飞', c:'p-gen', x:0, y:0, w:1, h:2 },
+      { id:'zy',  t:'赵云', c:'p-gen', x:3, y:0, w:1, h:2 },
+      { id:'gy',  t:'关羽', c:'p-guan',x:1, y:2, w:2, h:1 },
+      { id:'mc',  t:'马超', c:'p-gen', x:0, y:3, w:1, h:2 },
+      { id:'hz',  t:'黄忠', c:'p-gen', x:3, y:3, w:1, h:2 },
+      { id:'b1',  t:'兵',   c:'p-sol', x:0, y:2, w:1, h:1 },
+      { id:'b2',  t:'兵',   c:'p-sol', x:3, y:2, w:1, h:1 },
+      { id:'b3',  t:'兵',   c:'p-sol', x:1, y:3, w:1, h:1 },
+      { id:'b4',  t:'兵',   c:'p-sol', x:2, y:3, w:1, h:1 },
+    ]},
+    { name: '近在咫尺', pieces: [
+      { id:'cao', t:'曹操', c:'p-cao', x:1, y:0, w:2, h:2 },
+      { id:'zf',  t:'张飞', c:'p-gen', x:0, y:0, w:1, h:2 },
+      { id:'zy',  t:'赵云', c:'p-gen', x:3, y:0, w:1, h:2 },
+      { id:'mc',  t:'马超', c:'p-gen', x:0, y:2, w:1, h:2 },
+      { id:'hz',  t:'黄忠', c:'p-gen', x:1, y:2, w:1, h:2 },
+      { id:'gy',  t:'关羽', c:'p-guan',x:2, y:2, w:2, h:1 },
+      { id:'b1',  t:'兵',   c:'p-sol', x:2, y:3, w:1, h:1 },
+      { id:'b2',  t:'兵',   c:'p-sol', x:3, y:3, w:1, h:1 },
+      { id:'b3',  t:'兵',   c:'p-sol', x:2, y:4, w:1, h:1 },
+      { id:'b4',  t:'兵',   c:'p-sol', x:3, y:4, w:1, h:1 },
+    ]},
+  ];
+  const board = document.getElementById('board'), mvEl = document.getElementById('mv'), bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay'), ovText = document.getElementById('ovText');
+  const lvlRow = document.getElementById('lvlRow');
 
-  // ---- 经典华容道「横刀立马」：曹操(2x2)从底部出口逃脱 ----
-  var COLS = 4, ROWS = 5;
-  var EXIT_C = 1;              // 出口占底部第 1~2 列
-
-  function initialPieces() {
-    return [
-      { id: 'cao',   name: '曹操', w: 2, h: 2, r: 0, c: 1, cls: 'cao' },
-      { id: 'guan',  name: '关羽', w: 2, h: 1, r: 2, c: 1, cls: 'guan' },
-      { id: 'zhang', name: '张飞', w: 1, h: 2, r: 0, c: 0, cls: 'zhang' },
-      { id: 'zhao',  name: '赵云', w: 1, h: 2, r: 0, c: 3, cls: 'zhao' },
-      { id: 'ma',    name: '马超', w: 1, h: 2, r: 2, c: 0, cls: 'ma' },
-      { id: 'huang', name: '黄忠', w: 1, h: 2, r: 2, c: 3, cls: 'huang' },
-      { id: 's1',    name: '兵',  w: 1, h: 1, r: 3, c: 1, cls: 'soldier' },
-      { id: 's2',    name: '兵',  w: 1, h: 1, r: 3, c: 2, cls: 'soldier' },
-      { id: 's3',    name: '兵',  w: 1, h: 1, r: 4, c: 0, cls: 'soldier' },
-      { id: 's4',    name: '兵',  w: 1, h: 1, r: 4, c: 3, cls: 'soldier' }
-    ];
-  }
-
-  // ---- DOM ----
-  var boardEl = document.getElementById('board');
-  var boardWrapEl = document.getElementById('boardWrap');
-  var stepsPill = document.getElementById('stepsPill');
-  var bestPill = document.getElementById('bestPill');
-  var restartBtn = document.getElementById('restartBtn');
-  var overlay = document.getElementById('overlay');
-  var overlayTitle = document.getElementById('overlayTitle');
-  var overlayText = document.getElementById('overlayText');
-  var overlayBtn = document.getElementById('overlayBtn');
-
-  // ---- kit 音效（kit 在本脚本之后加载，调用时再取） ----
-  function sfx(n) {
-    try { if (window.mfKit && window.mfKit.sfx) window.mfKit.sfx(n); } catch (e) {}
-  }
+  const sfx = (n) => { try { window.mfKit && mfKit.sfx(n); } catch (e) {} };
   function readBest() {
     try {
-      if (window.mfKit && window.mfKit.getBest) return window.mfKit.getBest('huarong') || 0;
+      if (window.mfKit && mfKit.getBest) return mfKit.getBest('huarong') || 0;
       return +(localStorage.getItem('mfhry_best_huarong') || localStorage.getItem('mfhry_huarong_best') || 0) || 0;
     } catch (e) { return 0; }
   }
-  var lastSfxAt = 0;
-  function clickSfx() {
-    var now = Date.now();
-    if (now - lastSfxAt < 55) return;   // 拖动时防音效刷屏
-    lastSfxAt = now;
-    sfx('move');
+  function saveBest(v) {
+    try {
+      const cur = readBest();
+      if (!cur || v < cur) localStorage.setItem('mfhry_best_huarong', String(v));
+    } catch (e) {}
   }
 
-  // ---- 状态 ----
-  var pieces = [];
-  var selected = null;
-  var steps = 0;
-  var won = false;
-  var cell = 56;
-  var drag = null;
+  let best = readBest(); bestEl.textContent = best ? best + ' 步' : '—';
+  let curLvl = 0, pieces = [], hist = [], moves = 0, won = false, els = {};
 
-  function caoPiece() {
-    for (var i = 0; i < pieces.length; i++) if (pieces[i].id === 'cao') return pieces[i];
-    return null;
-  }
-  function occupiedBy(r, c, self) {
-    for (var i = 0; i < pieces.length; i++) {
-      var p = pieces[i];
-      if (p === self) continue;
-      if (r >= p.r && r < p.r + p.h && c >= p.c && c < p.c + p.w) return true;
-    }
-    return false;
-  }
-  function canMove(p, dr, dc) {
-    var nr = p.r + dr, nc = p.c + dc;
-    if (nr < 0 || nc < 0 || nr + p.h > ROWS || nc + p.w > COLS) return false;
-    for (var r = nr; r < nr + p.h; r++) {
-      for (var c = nc; c < nc + p.w; c++) {
-        if (occupiedBy(r, c, p)) return false;
-      }
+  function canMove(p, dx, dy) {
+    const nx = p.x + dx, ny = p.y + dy;
+    if (nx < 0 || ny < 0 || nx + p.w > 4 || ny + p.h > 5) return false;
+    for (const o of pieces) {
+      if (o.id === p.id) continue;
+      if (nx < o.x + o.w && nx + p.w > o.x && ny < o.y + o.h && ny + p.h > o.y) return false;
     }
     return true;
   }
 
-  // ---- 渲染 ----
-  function cellSize() {
-    var availW = Math.max(140, boardWrapEl.clientWidth - 8);
-    var availH = Math.max(180, window.innerHeight - 205);
-    var s = Math.floor(Math.min(availW / COLS, availH / ROWS, 66));
-    return Math.max(34, Math.min(s, 66));
-  }
-  function placePiece(p) {
-    p.el.style.left = (p.c * cell) + 'px';
-    p.el.style.top = (p.r * cell) + 'px';
-    p.el.style.width = (p.w * cell) + 'px';
-    p.el.style.height = (p.h * cell) + 'px';
-  }
   function render() {
-    cell = cellSize();
-    boardEl.style.setProperty('--cell', cell + 'px');
-    boardEl.style.width = (COLS * cell) + 'px';
-    boardEl.style.height = (ROWS * cell) + 'px';
-    for (var i = 0; i < pieces.length; i++) placePiece(pieces[i]);
-  }
-  function select(p) {
-    if (selected && selected.el) selected.el.classList.remove('selected');
-    selected = p || null;
-    if (selected && selected.el) selected.el.classList.add('selected');
+    for (const p of pieces) {
+      const el = els[p.id];
+      el.style.left = `calc(${p.x * 25}% + 2px)`;
+      el.style.top = `calc(${p.y * 20}% + 2px)`;
+      el.style.width = `calc(${p.w * 25}% - 4px)`;
+      el.style.height = `calc(${p.h * 20}% - 4px)`;
+    }
   }
 
-  function refreshBest() {
-    var b = readBest();
-    bestPill.textContent = '最佳 ' + (b ? b + ' 步' : '—');
-  }
-
-  // ---- 移动 ----
-  function tryMove(p, dr, dc) {
-    if (won || !p) return false;
-    if (!canMove(p, dr, dc)) return false;
-    p.r += dr; p.c += dc;
-    placePiece(p);
-    steps++;
-    stepsPill.textContent = '步数 ' + steps;
-    clickSfx();
-    checkWin();
+  function movePiece(p, dx, dy) {
+    if (won || !canMove(p, dx, dy)) return false;
+    hist.push(pieces.map((o) => ({ id: o.id, x: o.x, y: o.y })));
+    p.x += dx; p.y += dy; moves++; mvEl.textContent = moves;
+    render(); sfx('click');
+    if (p.id === 'cao' && p.x === 1 && p.y === 3) {
+      won = true; saveBest(moves); best = readBest(); bestEl.textContent = best + ' 步';
+      ovText.textContent = `「${LEVELS[curLvl].name}」通关，共用 ${moves} 步！`;
+      overlay.classList.remove('hidden'); sfx('win');
+    }
     return true;
   }
 
-  function resetGame() {
-    pieces = initialPieces();
-    steps = 0;
-    won = false;
-    stepsPill.textContent = '步数 0';
-    select(null);
-    buildPieces();
+  function bindDrag(el, p) {
+    let sx = 0, sy = 0, moved = false;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      sx = e.clientX; sy = e.clientY; moved = false;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (moved || !el.hasPointerCapture(e.pointerId)) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.hypot(dx, dy) < 22) return;
+      moved = true;
+      if (Math.abs(dx) > Math.abs(dy)) movePiece(p, dx > 0 ? 1 : -1, 0);
+      else movePiece(p, 0, dy > 0 ? 1 : -1);
+    });
+    el.addEventListener('pointerup', () => {
+      if (moved) return;
+      // Single tap: move toward the unique open direction
+      const dirs = [[0,1],[0,-1],[1,0],[-1,0]].filter(([dx,dy]) => canMove(p, dx, dy));
+      if (dirs.length === 1) movePiece(p, dirs[0][0], dirs[0][1]);
+    });
+  }
+
+  function load(i) {
+    curLvl = i; won = false; moves = 0; hist = []; mvEl.textContent = 0;
+    overlay.classList.add('hidden');
+    pieces = LEVELS[i].pieces.map((p) => ({ ...p }));
+    board.innerHTML = ''; els = {};
+    for (const p of pieces) {
+      const el = document.createElement('div');
+      el.className = 'piece ' + p.c; el.textContent = p.t;
+      board.appendChild(el); els[p.id] = el;
+      bindDrag(el, p);
+    }
+    document.querySelectorAll('#lvlRow button').forEach((b, k) => b.classList.toggle('on', k === i));
     render();
-    hideOverlay();
   }
 
-  function buildPieces() {
-    boardEl.querySelectorAll('.piece').forEach(function (n) { n.remove(); });
-    for (var i = 0; i < pieces.length; i++) {
-      (function (p) {
-        var el = document.createElement('div');
-        el.className = 'piece ' + p.cls;
-        el.dataset.pid = p.id;
-        var tile = document.createElement('div');
-        tile.className = 'tile';
-        tile.textContent = p.name;
-        el.appendChild(tile);
-        boardEl.appendChild(el);
-        p.el = el;
-      })(pieces[i]);
-    }
-  }
-
-  // ---- 胜利 ----
-  function checkWin() {
-    if (won) return;
-    var cao = caoPiece();
-    if (!cao) return;
-    if (cao.r === ROWS - cao.h && cao.c === EXIT_C) {
-      won = true;
-      var prev = readBest();
-      var isNew = !prev || steps < prev;
-      // 本站无华容道榜：mfhryScore 包装只记本机最佳（kit 按步数越小越好）
-      if (window.mfhryScore) { try { window.mfhryScore('huarong', steps); } catch (e) {} }
-      if (!isNew) sfx('win'); // 新纪录时 kit 包装会播 win，避免双重音效
-      refreshBest();
-      overlayTitle.textContent = '🎉 曹操出关！';
-      overlayText.textContent = '共 ' + steps + ' 步' + (isNew ? ' · 新纪录' : (prev ? ' · 最佳 ' + prev + ' 步' : ''));
-      overlay.classList.remove('hidden');
-    }
-  }
-  function hideOverlay() { overlay.classList.add('hidden'); }
-
-  // ---- 输入：点击 / 拖动（Pointer Events 覆盖鼠标 + 触屏）----
-  var emptyTap = null;
-  function legalDirs(p) {
-    var out = [], ds = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-    for (var i = 0; i < ds.length; i++) {
-      if (canMove(p, ds[i][0], ds[i][1])) out.push(ds[i]);
-    }
-    return out;
-  }
-  function tapMove(p) {
-    // 轻点棋子：只有唯一合法方向时直接走过去
-    var ds = legalDirs(p);
-    if (ds.length === 1) tryMove(p, ds[0][0], ds[0][1]);
-  }
-
-  boardEl.addEventListener('pointerdown', function (e) {
-    if (won) return;
-    emptyTap = null;
-    var el = e.target.closest ? e.target.closest('.piece') : null;
-    if (!el) { emptyTap = { x: e.clientX, y: e.clientY }; return; }
-    var p = null;
-    for (var i = 0; i < pieces.length; i++) if (pieces[i].el === el) { p = pieces[i]; break; }
-    if (!p) return;
-    select(p);
-    drag = { piece: p, startX: e.clientX, startY: e.clientY, axis: null, offset: 0, moved: false };
-    p.el.classList.add('dragging');
-    try { p.el.setPointerCapture(e.pointerId); } catch (err) {}
-    e.preventDefault();
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = lv.name;
+    b.addEventListener('click', () => load(i));
+    lvlRow.appendChild(b);
   });
-  boardEl.addEventListener('pointermove', function (e) {
-    if (!drag) return;
-    var p = drag.piece;
-    var dx = (e.clientX - drag.startX) / cell;
-    var dy = (e.clientY - drag.startY) / cell;
-    if (!drag.axis) {
-      if (Math.abs(dx) < 0.45 && Math.abs(dy) < 0.45) return;
-      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      drag.startX = e.clientX; drag.startY = e.clientY; drag.offset = 0;
-    }
-    var target = Math.round(drag.axis === 'x' ? (e.clientX - drag.startX) / cell : (e.clientY - drag.startY) / cell);
-    while (drag.offset !== target) {
-      var dir = target > drag.offset ? 1 : -1;
-      var ok = drag.axis === 'x' ? tryMove(p, 0, dir) : tryMove(p, dir, 0);
-      if (!ok) { drag.startX = e.clientX; drag.startY = e.clientY; drag.offset = 0; break; }
-      drag.offset += dir; drag.moved = true;
-    }
+  document.getElementById('btnUndo').addEventListener('click', () => {
+    const prev = hist.pop(); if (!prev || won) return;
+    prev.forEach((s) => { const p = pieces.find((o) => o.id === s.id); if (p) { p.x = s.x; p.y = s.y; } });
+    moves = Math.max(0, moves - 1); mvEl.textContent = moves; render(); sfx('click');
   });
-  function endDrag() {
-    if (!drag) return;
-    var p = drag.piece;
-    p.el.classList.remove('dragging');
-    var moved = drag.moved;
-    drag = null;
-    return moved ? p : null;
-  }
-  boardEl.addEventListener('pointerup', function (e) {
-    if (drag) {
-      var p = drag.piece;
-      var moved = drag.moved;
-      endDrag();
-      if (!moved) tapMove(p);
-      return;
-    }
-    if (!emptyTap) return;
-    emptyTap = null;
-    if (!selected) return;
-    var rect = boardEl.getBoundingClientRect();
-    var r = Math.floor((e.clientY - rect.top) / cell);
-    var c = Math.floor((e.clientX - rect.left) / cell);
-    if (r < 0 || c < 0 || r >= ROWS || c >= COLS) { select(null); return; }
-    var p2 = selected;
-    var dr = 0, dc = 0;
-    if (r >= p2.r && r < p2.r + p2.h && c === p2.c - 1) dc = -1;
-    else if (r >= p2.r && r < p2.r + p2.h && c === p2.c + p2.w) dc = 1;
-    else if (c >= p2.c && c < p2.c + p2.w && r === p2.r - 1) dr = -1;
-    else if (c >= p2.c && c < p2.c + p2.w && r === p2.r + p2.h) dr = 1;
-    // 点空白处：朝该方向挪一格，不合法则取消选中
-    if ((dr || dc) && tryMove(p2, dr, dc)) return;
-    select(null);
-  });
-  boardEl.addEventListener('pointercancel', function () { endDrag(); emptyTap = null; });
-
-  // ---- 输入：键盘移动选中棋子 ----
-  var keyMap = {
-    ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1],
-    w: [-1, 0], s: [1, 0], a: [0, -1], d: [0, 1],
-    W: [-1, 0], S: [1, 0], A: [0, -1], D: [0, 1]
-  };
-  document.addEventListener('keydown', function (e) {
-    if (keyMap[e.key]) {
-      e.preventDefault();
-      if (selected) tryMove(selected, keyMap[e.key][0], keyMap[e.key][1]);
-    }
-  });
-
-  // ---- 重新开始（按钮 + kit R 键都会走到这里）----
-  // 按钮点击音效已由 kit 的全局 pointerdown 处理器负责，这里不再重复放
-  restartBtn.addEventListener('click', function () { resetGame(); });
-  overlayBtn.addEventListener('click', function () { resetGame(); });
-  window.mfRestart = resetGame;
-
-  // ---- 窗口变化重排 ----
-  window.addEventListener('resize', render);
-  window.addEventListener('orientationchange', function () { setTimeout(render, 200); });
-
-  // ---- 启动 ----
-  refreshBest();
-  resetGame();
-  window.addEventListener('load', refreshBest); // kit 加载完再按统一 key 刷新一次
+  document.getElementById('btnReset').addEventListener('click', () => load(curLvl));
+  document.getElementById('ovBtn').addEventListener('click', () => load((curLvl + 1) % LEVELS.length));
+  load(0);
 })();
 </script>
 <script src="/games/kit.js"></script>
-<script src="/errlog.js"></script>
 </body>
 </html>

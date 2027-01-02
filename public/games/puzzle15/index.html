@@ -2,239 +2,216 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>数字华容道 · mfhry.store</title>
 <style>
-  :root{--bg:#0b0e11;--fg:#eaecef;--muted:#8b939c;--accent:#7fd1b0}
+  :root{
+    --bg:#090d16; --accent:#38bdf8; --good:#4ade80;
+    --panel:rgba(15,23,36,.88); --border:rgba(148,163,184,.18); --text:#f1f5f9; --muted:#94a3b8;
+  }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  body{background:var(--bg);color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-  .wrap{width:min(94vw,440px)}
-  .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:10px;flex-wrap:wrap}
-  h1{font-size:22px}
-  .stat{background:#161d24;border-radius:10px;padding:6px 14px;font-size:14px}
-  .stat b{color:var(--accent)}
-  .bar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
-  .chip{background:#161d24;border-radius:10px;padding:7px 12px;font-size:13px;color:var(--muted)}
-  .chip b{color:var(--fg)}
-  .bar button{margin-left:auto}
-  button{font:inherit;padding:8px 16px;border-radius:10px;border:1px solid #2a3540;background:#161d24;
-    color:var(--fg);cursor:pointer;font-size:14px}
-  button:hover{background:rgba(127,209,176,.12)}
-  .board{position:relative;width:100%;aspect-ratio:1;background:#121820;border-radius:14px;touch-action:manipulation}
-  .tile{position:absolute;width:calc(25% - 12px);height:calc(25% - 12px);margin:6px;border-radius:10px;
-    background:#1e2a34;border:1px solid #2b3a46;display:flex;align-items:center;justify-content:center;
-    font-size:clamp(20px,7vw,30px);font-weight:600;cursor:pointer;
-    transition:left .12s ease,top .12s ease,background .12s}
-  .tile:hover{background:#25333f}
-  .tile.ok{background:#182e2a;border-color:#2f5f52;color:var(--accent)}
-  .tile.press{transform:scale(.95);background:#26343f}
-  .overlay{position:fixed;inset:0;background:rgba(5,7,9,.8);display:none;align-items:center;justify-content:center;
-    flex-direction:column;gap:14px;text-align:center;padding:24px}
-  .overlay.on{display:flex}
-  .overlay h2{font-size:22px}
-  .overlay p{color:var(--muted);font-size:14px}
-  .hint{margin-top:12px;font-size:12px;color:var(--muted)}
-  .back-link{display:inline-block;margin-top:8px;font-size:12px;color:var(--muted);text-decoration:none}
-  @media (max-width:380px){.tile{margin:4px;width:calc(25% - 8px);height:calc(25% - 8px)}}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(circle at 50% 0%,#12253f 0%,var(--bg) 68%);
+    color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+    padding:14px 12px 16px;overflow:hidden;user-select:none;gap:10px;
+  }
+  header{display:flex;align-items:center;gap:10px}
+  h1{font-size:20px;font-weight:800;letter-spacing:3px;color:#fff}
+  .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.34)}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .pill{background:var(--panel);border:1px solid var(--border);padding:4px 12px;border-radius:999px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pill b{color:var(--accent);margin-left:4px}
+  .pill.g b{color:var(--good)}
+  .stage{
+    position:relative;width:min(92vw,380px);aspect-ratio:1/1;padding:12px;border-radius:20px;
+    background:var(--panel);border:1px solid var(--border);box-shadow:0 22px 55px rgba(0,0,0,.55);
+  }
+  .board{position:relative;width:100%;height:100%}
+  .tile{
+    position:absolute;width:calc(25% - 6px);height:calc(25% - 6px);
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(22px,6.5vw,30px);font-weight:800;color:#fff;
+    border:none;border-radius:14px;cursor:pointer;
+    background:linear-gradient(145deg,#1e3a5f,#132843);
+    box-shadow:0 6px 14px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.15);
+    transition:left .14s cubic-bezier(.22,1,.36,1), top .14s cubic-bezier(.22,1,.36,1), transform .1s, background .2s;
+  }
+  .tile:active{transform:scale(.94)}
+  .tile.ok{background:linear-gradient(145deg,#0f4c3a,#0a3629);color:#bbf7d0;box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 1px 0 rgba(74,222,128,.35)}
+  .ctrl{display:flex;gap:8px}
+  .ctrl button{
+    background:var(--panel);border:1px solid var(--border);color:var(--text);
+    font:inherit;font-size:13px;font-weight:600;padding:8px 18px;border-radius:10px;cursor:pointer;
+  }
+  .ctrl button:hover{border-color:rgba(56,189,248,.5);color:var(--accent)}
+  .overlay{
+    position:absolute;inset:0;border-radius:20px;background:rgba(6,10,18,.74);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    display:flex;align-items:center;justify-content:center;padding:18px;z-index:10;
+  }
+  .overlay.hidden{display:none}
+  .box{
+    background:rgba(15,23,36,.96);border:1px solid var(--border);border-radius:18px;
+    padding:22px 26px;text-align:center;width:min(88%,280px);
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .box h2{color:var(--good);font-size:21px;font-weight:800}
+  .box p{color:var(--muted);font-size:13px}
+  .box button{
+    width:100%;background:linear-gradient(135deg,#38bdf8,#0ea5e9);color:#041521;
+    font:inherit;font-size:15px;font-weight:800;border:none;border-radius:12px;padding:11px 20px;cursor:pointer;
+  }
+  .hint{font-size:12px;color:var(--muted);text-align:center}
+  .back{font-size:12px;color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--accent)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>数字华容道</h1>
-    <div class="stat">最少步数 <b id="best">--</b></div>
-  </div>
-  <div class="bar">
-    <span class="chip">步数 <b id="moves">0</b></span>
-    <span class="chip">时间 <b id="time">0</b>s</span>
-    <button id="reset">打乱</button>
-  </div>
-  <div class="board" id="board"></div>
-  <div class="hint">点空格旁边的数字，或用方向键推动；1–15 归位即通关</div>
-  <a class="back-link" href="/games/">← 返回小游戏</a>
+<header><h1>数字华容道</h1><span class="badge">重制版</span></header>
+<div class="hud">
+  <span class="pill">步数<b id="mv">0</b></span>
+  <span class="pill">时间<b id="tm">0:00</b></span>
+  <span class="pill g">最佳步数<b id="best">—</b></span>
 </div>
-<div class="overlay" id="ov"><h2 id="ovt">拼好了 🎉</h2><p id="ovs"></p><button id="again">再来一局</button></div>
+<div class="stage">
+  <div class="board" id="board"></div>
+  <div id="overlay" class="overlay hidden">
+    <div class="box">
+      <h2 id="ovTitle">复原成功！</h2>
+      <p id="ovText"></p>
+      <button id="ovBtn" type="button">再来一局</button>
+    </div>
+  </div>
+</div>
+<div class="ctrl">
+  <button id="btnNew" type="button">🔀 打乱重开</button>
+</div>
+<p class="hint">点击空位旁的方块滑入 · 也支持方向键 / W·A·S·D · 绿色表示已在正确位置</p>
+<a class="back" href="/games/">← 返回小游戏</a>
+
 <script src="/games/score.js"></script>
 <script>
 (() => {
-  const N = 4, TOTAL = N * N;
+  'use strict';
   const board = document.getElementById('board');
-  const $moves = document.getElementById('moves');
-  const $time = document.getElementById('time');
-  const $best = document.getElementById('best');
-  const ov = document.getElementById('ov'), ovt = document.getElementById('ovt'), ovs = document.getElementById('ovs');
+  const mvEl = document.getElementById('mv'), tmEl = document.getElementById('tm'), bestEl = document.getElementById('best');
+  const overlay = document.getElementById('overlay'), ovTitle = document.getElementById('ovTitle');
+  const ovText = document.getElementById('ovText'), ovBtn = document.getElementById('ovBtn');
 
-  const SOLVED = Array.from({ length: TOTAL }, (_, i) => (i + 1) % TOTAL);
-
-  let values = SOLVED.slice();
-  let tiles = [];
-  let blank = TOTAL - 1;
-  let moves = 0, seconds = 0, timer = null, playable = false, solved = false, paused = false;
-  let lastMoveAt = 0;
-
-  function sfx(name) {
-    try { if (window.mfKit) window.mfKit.sfx(name); } catch (e) {}
-  }
-
-  // 最佳统一读 mfhry_best_puzzle15（回退旧 key，不写旧 key）
+  const sfx = (n) => { try { window.mfKit && mfKit.sfx(n); } catch (e) {} };
+  const buzz = (n) => { try { window.mfKit && mfKit.vibrate(n); } catch (e) {} };
   function readBest() {
     try {
-      const v = +(localStorage.getItem('mfhry_best_puzzle15') || localStorage.getItem('mfhry_puzzle_best') || 0);
+      const v = +(localStorage.getItem('mfhry_best_puzzle15') || localStorage.getItem('mfhry_puzzle_best') || 0) || 0;
       return v > 0 ? v : 0;
     } catch (e) { return 0; }
   }
-  function renderBest() {
-    const b = readBest();
-    $best.textContent = b ? b + ' 步' : '--';
+  function saveBest(v) {
+    try {
+      const cur = readBest();
+      if (!cur || v < cur) localStorage.setItem('mfhry_best_puzzle15', String(v));
+    } catch (e) {}
   }
 
-  function build() {
-    board.innerHTML = '';
-    tiles = [];
-    for (let i = 0; i < TOTAL; i++) {
-      const el = document.createElement('div');
-      el.className = 'tile';
-      el.dataset.i = i;
-      board.appendChild(el);
-      tiles.push(el);
-    }
-  }
+  let best = readBest();
+  bestEl.textContent = best ? best + ' 步' : '—';
 
-  function place() {
-    values.forEach((v, i) => {
-      const el = tiles[i];
-      if (!v) { el.style.display = 'none'; return; }
-      el.style.display = 'flex';
-      el.textContent = v;
-      el.style.left = ((i % N) * 25) + '%';
-      el.style.top = (((i / N) | 0) * 25) + '%';
+  let state = [], tiles = {}, moves = 0, secs = 0, timer = null, won = false;
+
+  function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+  function render() {
+    for (let i = 0; i < 16; i++) {
+      const v = state[i];
+      if (!v) continue;
+      const el = tiles[v];
+      const r = Math.floor(i / 4), c = i % 4;
+      el.style.left = (c * 25 + 1.5) + '%';
+      el.style.top = (r * 25 + 1.5) + '%';
       el.classList.toggle('ok', v === i + 1);
-    });
-  }
-
-  const neighborsOf = (i) => {
-    const x = i % N, y = (i / N) | 0, out = [];
-    if (x > 0) out.push(i - 1);
-    if (x < N - 1) out.push(i + 1);
-    if (y > 0) out.push(i - N);
-    if (y < N - 1) out.push(i + N);
-    return out;
-  };
-
-  const isSolved = () => values.every((v, i) => v === (i + 1) % TOTAL);
-
-  function shuffle() {
-    let prev = -1;
-    for (let n = 0; n < 240; n++) {
-      const opts = neighborsOf(blank).filter((x) => x !== prev);
-      const pick = opts[(Math.random() * opts.length) | 0];
-      prev = blank;
-      values[blank] = values[pick];
-      values[pick] = 0;
-      blank = pick;
     }
-    if (isSolved()) shuffle();
   }
 
-  function stopTimer() {
-    if (timer) { clearInterval(timer); timer = null; }
-  }
-  function startTimer() {
-    stopTimer();
-    if (solved || paused) return;
-    timer = setInterval(() => {
-      if (solved || paused) return;
-      seconds++;
-      $time.textContent = seconds;
-    }, 1000);
+  function isSolved() {
+    for (let i = 0; i < 15; i++) if (state[i] !== i + 1) return false;
+    return true;
   }
 
-  function reset() {
-    stopTimer();
-    values = SOLVED.slice();
-    blank = TOTAL - 1;
-    moves = 0; seconds = 0; solved = false; playable = true; paused = false;
-    lastMoveAt = 0;
-    $moves.textContent = 0;
-    $time.textContent = 0;
-    ov.classList.remove('on');
-    renderBest();
-    shuffle();
-    place();
-    startTimer();
-    sfx('swipe');
+  function tryMove(idx) {
+    if (won) return;
+    const z = state.indexOf(0);
+    const zr = Math.floor(z / 4), zc = z % 4;
+    const r = Math.floor(idx / 4), c = idx % 4;
+    if (Math.abs(zr - r) + Math.abs(zc - c) !== 1) return;
+    if (!timer) {
+      timer = setInterval(() => { secs++; tmEl.textContent = fmt(secs); }, 1000);
+    }
+    [state[z], state[idx]] = [state[idx], state[z]];
+    moves++; mvEl.textContent = moves;
+    render(); sfx('click'); buzz(10);
+    if (isSolved()) {
+      won = true; clearInterval(timer); timer = null;
+      const prev = readBest();
+      const isNew = !prev || moves < prev;
+      saveBest(moves); best = readBest(); bestEl.textContent = best + ' 步';
+      try { if (window.mfKit) window.mfKit.setScore(moves); } catch (e) {}
+      ovTitle.textContent = isNew ? '🏆 刷新最佳步数！' : '🎉 复原成功！';
+      ovText.textContent = `共用 ${moves} 步 · 用时 ${fmt(secs)}`;
+      overlay.classList.remove('hidden');
+      sfx('win'); buzz([25, 35, 45]);
+    }
   }
 
-  function move(i) {
-    if (!playable || solved) return;
-    if (!neighborsOf(blank).includes(i)) return;
-    const now = performance.now();
-    if (now - lastMoveAt < 45) return; // 防连点重复计步
-    lastMoveAt = now;
-    const dest = blank;
-    values[blank] = values[i];
-    values[i] = 0;
-    blank = i;
-    moves++;
-    $moves.textContent = moves;
-    place();
-    const el = tiles[dest];
-    el.classList.add('press');
-    setTimeout(() => el.classList.remove('press'), 90);
-    sfx('move');
-    if (isSolved()) win();
+  function init() {
+    clearInterval(timer); timer = null;
+    moves = 0; secs = 0; won = false;
+    mvEl.textContent = 0; tmEl.textContent = '0:00';
+    overlay.classList.add('hidden');
+    state = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 0];
+    // Shuffle via legal moves so it's always 100% solvable
+    let z = 15, last = -1;
+    for (let k = 0; k < 220; k++) {
+      const zr = Math.floor(z / 4), zc = z % 4;
+      const nbrs = [];
+      if (zr > 0) nbrs.push(z - 4);
+      if (zr < 3) nbrs.push(z + 4);
+      if (zc > 0) nbrs.push(z - 1);
+      if (zc < 3) nbrs.push(z + 1);
+      const pool = nbrs.filter((n) => n !== last);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      [state[z], state[pick]] = [state[pick], state[z]];
+      last = z; z = pick;
+    }
+    if (isSolved()) [state[14], state[15]] = [state[15], state[14]];
+    render();
   }
 
-  function win() {
-    solved = true;
-    playable = false;
-    stopTimer();
-    const prev = readBest();
-    if (window.mfhryScore) { try { window.mfhryScore('puzzle15', moves); } catch (e) {} }
-    try { if (window.mfKit) window.mfKit.setScore(moves); } catch (e) {}
-    const isNew = !prev || moves < prev;
-    if (!isNew) sfx('win'); // 新纪录时 kit 包装会播 win，避免双重音效
-    renderBest();
-    ovt.textContent = '拼好了 🎉';
-    ovs.textContent = moves + ' 步 · ' + seconds + ' 秒' + (isNew ? ' · 新纪录' : '');
-    ov.classList.add('on');
+  // Create tiles once for silky CSS slide transitions
+  for (let v = 1; v <= 15; v++) {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'tile'; el.textContent = String(v);
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      tryMove(state.indexOf(v));
+    });
+    board.appendChild(el);
+    tiles[v] = el;
   }
 
-  board.addEventListener('pointerdown', (e) => {
-    const el = e.target.closest('.tile');
-    if (!el) return;
-    e.preventDefault();
-    move(+el.dataset.i);
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyR') { init(); return; }
+    const z = state.indexOf(0), zr = Math.floor(z / 4), zc = z % 4;
+    if ((e.code === 'ArrowUp' || e.code === 'KeyW') && zr < 3) { e.preventDefault(); tryMove(z + 4); }
+    else if ((e.code === 'ArrowDown' || e.code === 'KeyS') && zr > 0) { e.preventDefault(); tryMove(z - 4); }
+    else if ((e.code === 'ArrowLeft' || e.code === 'KeyA') && zc < 3) { e.preventDefault(); tryMove(z + 1); }
+    else if ((e.code === 'ArrowRight' || e.code === 'KeyD') && zc > 0) { e.preventDefault(); tryMove(z - 1); }
   });
-
-  document.addEventListener('keydown', (e) => {
-    const delta = { ArrowLeft: 1, ArrowRight: -1, ArrowUp: N, ArrowDown: -N }[e.key];
-    if (delta === undefined) return;
-    e.preventDefault();
-    const target = blank + delta;
-    if (target < 0 || target >= TOTAL) return;
-    if (Math.abs(delta) === 1 && ((target / N) | 0) !== ((blank / N) | 0)) return;
-    move(target);
-  });
-
-  document.getElementById('reset').addEventListener('click', reset);
-  document.getElementById('again').addEventListener('click', reset);
-  window.mfRestart = reset;
-
-  // 暂停/恢复：停表续表，先清再起避免叠加 interval
-  window.addEventListener('mf:pause', () => { paused = true; stopTimer(); });
-  window.addEventListener('mf:resume', () => { paused = false; startTimer(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { paused = true; stopTimer(); }
-    else if (!document.body.classList.contains('mf-paused')) { paused = false; startTimer(); }
-  });
-
-  build();
-  reset();
+  document.getElementById('btnNew').addEventListener('click', init);
+  ovBtn.addEventListener('click', init);
+  init();
 })();
 </script>
 <script src="/games/kit.js"></script>
-<script src="/errlog.js"></script>
 </body>
 </html>

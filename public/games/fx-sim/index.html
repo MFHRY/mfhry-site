@@ -1074,7 +1074,7 @@
         cache: 'no-store',
         signal: controller.signal,
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || '共享行情不可用');
       const candles = (data.candles || []).map(c => ({ t: Number(c.t), o: Number(c.o), h: Number(c.h), l: Number(c.l), c: Number(c.c) }));
       candleCache.set(key, { candles, serverTime: data.serverTime });
@@ -1164,7 +1164,7 @@
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ game: 'fx-sim', score: earned }),
     })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json().catch(() => null) : null))
       .then((d) => {
         if (!d || !d.stored) return;
         if (d.board === 'losers') showToast('已记入赌狗榜 · 累计亏损 ' + fmtUsd(-earned), 'lose', 1800);

@@ -38,6 +38,7 @@ const pageTitle = `${title} · ${site.name}`;
     <meta name="generator" content={Astro.generator} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline src="/vplayer.js" defer></script>
     <title>{pageTitle}</title>

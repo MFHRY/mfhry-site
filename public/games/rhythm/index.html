@@ -418,7 +418,9 @@
       try {
         const r = await fetch(MIRROR + '/search?query=' + encodeURIComponent(q) + '&limit=12');
         if (!r.ok) throw new Error('镜像返回 ' + r.status);
-        const list = rankSets(await r.json(), q);
+        const raw = await r.json().catch(() => null);
+        if (!Array.isArray(raw)) throw new Error('镜像响应格式异常');
+        const list = rankSets(raw, q);
         lastSets = list;
         setsOpen = false;
         renderSets(list);
@@ -645,7 +647,9 @@
     const blob = new Blob([bytes]);
     if (audioUrl) URL.revokeObjectURL(audioUrl);
     audioUrl = URL.createObjectURL(blob);
-    const ab = await (await fetch(audioUrl)).arrayBuffer();
+    const res = await fetch(audioUrl);
+    if (!res.ok) throw new Error('音频读取失败');
+    const ab = await res.arrayBuffer();
     buf = await ac().decodeAudioData(ab);
     songLen = buf.duration;
   }

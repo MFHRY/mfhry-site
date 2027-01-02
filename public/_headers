@@ -53,13 +53,7 @@
 /games/score.js
   Cache-Control: public, max-age=86400
 
-/games/gta-3d/three.module.min.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/games/minecraft/three.module.min.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/games/cs16/assets/three.module.min.js
+/games/vendor/three.module.min.js
   Cache-Control: public, max-age=31536000, immutable
 
 /games/*

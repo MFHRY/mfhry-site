@@ -50,6 +50,7 @@
     }
     .ap-lybox::-webkit-scrollbar{ width:0; height:0; display:none; }
     .ap-lyinner{
+      position:relative;
       display:flex; flex-direction:column; gap:clamp(10px,2.2vh,24px);
       /* 上下留白≈半个容器高：当前行能滚到正中，与全屏字幕同构 */
       padding:170px 0;
@@ -165,6 +166,12 @@
       :host([fs]) .ap-line{ font-size:clamp(17px, 1.75vw, 23px); }
       :host([fs]) .ap-line .ap-zh{ font-size:clamp(14px, 1.4vw, 19px); }
       :host([fs]) .ap-line.ap-cur{ transform:scale(1.16); }
+      :host([fs][data-align="left"]) .ap-line{
+        text-align:left;
+        padding-left:0; padding-right:10%;
+        transform-origin:left center;
+      }
+      :host([fs][data-align="left"]) .ap-lyempty{ text-align:left; }
     }
     @media (prefers-reduced-motion:reduce){
       :host([fs]) .ap-lyinner{ transition:none; }
@@ -290,6 +297,9 @@
       var self = this;
       var req = ++this._reqId;
       this._lines = null; this._cur = -1;
+      this._ty = undefined; this._tyTarget = undefined;
+      this._q('box').scrollTop = 0;
+      this._q('inner').style.transform = '';
       this._q('inner').innerHTML = '';
       this._q('cnt').textContent = '';
       if (!t || !t.lyrics) {
@@ -440,6 +450,9 @@
 
       /* 用户刚滚过 → 3s 内不抢滚动位置 */
       if (!force && Date.now() - this._userScrollAt < 3000) return;
+
+      /* 防止原生 scrollTop 与 transform 叠加导致双重偏移 */
+      if (box.scrollTop !== 0) box.scrollTop = 0;
 
       var p = this._positions[ni];
       var h = box.clientHeight || 320;
